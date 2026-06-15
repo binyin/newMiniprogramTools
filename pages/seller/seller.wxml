@@ -18,6 +18,19 @@
     </view>
   </view>
 
+  <view class="config-panel" wx:if="{{presets[currentIndex].configurable}}">
+    <view class="config-row">
+      <text class="config-label">单价</text>
+      <input class="config-input" type="digit" placeholder="{{presets[currentIndex].basePrice}}" value="{{customPrice}}" bindinput="onCustomPrice" />
+      <text class="config-unit">元/{{presets[currentIndex].baseWeight}}g</text>
+    </view>
+    <view class="config-row">
+      <text class="config-label">基准重量</text>
+      <input class="config-input" type="digit" placeholder="{{presets[currentIndex].baseWeight}}" value="{{customWeight}}" bindinput="onCustomWeight" />
+      <text class="config-unit">g</text>
+    </view>
+  </view>
+
   <view class="calc-card" style="border-color: {{presets[currentIndex].color}}">
     <view class="mode-header">
       <text class="mode-tips">{{modeTips}}</text>
@@ -46,9 +59,8 @@
 
     <view class="shortcuts-grid">
       <block wx:if="{{isAmountMode}}">
-        <view class="shortcut-item" bindtap="addValue" data-val="1">+1元</view>
-        <view class="shortcut-item" bindtap="addValue" data-val="2">+2元</view>
-        <view class="shortcut-item" bindtap="addValue" data-val="5">+5元</view>
+        <view class="shortcut-item" bindtap="addValue" data-val="-1">-1</view>
+        <view class="shortcut-item" bindtap="addValue" data-val="1">+1</view>
         <view class="shortcut-item clear-btn" bindtap="clearValue">清空</view>
       </block>
       <block wx:else>

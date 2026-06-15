@@ -1,7 +1,7 @@
 const PRESETS = [
   { name: '牛奶小馒头', basePrice: 4, baseWeight: 150, color: '#00f0ff' },
   { name: '彩色小馒头', basePrice: 5, baseWeight: 200, color: '#bd00ff' },
-  { name: '通用散装件', basePrice: 10, baseWeight: 500, color: '#39ff14' }
+  { name: '通用散装件', basePrice: 10, baseWeight: 500, color: '#39ff14', configurable: true }
 ];
 
 Page({
@@ -13,7 +13,9 @@ Page({
     resultValue: '0.0',
     inputLabel: '¥',
     resultUnit: '克 (g)',
-    modeTips: '当前模式：输入金额算重量'
+    modeTips: '当前模式：输入金额算重量',
+    customPrice: '',
+    customWeight: ''
   },
 
   switchType(e) {
@@ -42,13 +44,29 @@ Page({
     this.doCalculation();
   },
 
+  onCustomPrice(e) {
+    this.setData({ customPrice: e.detail.value });
+    this.doCalculation();
+  },
+
+  onCustomWeight(e) {
+    this.setData({ customWeight: e.detail.value });
+    this.doCalculation();
+  },
+
   doCalculation() {
     const input = parseFloat(this.data.inputValue);
     if (!input || input <= 0) {
       this.setData({ resultValue: this.data.isAmountMode ? '0.0' : '0.00' });
       return;
     }
-    const { basePrice, baseWeight } = PRESETS[this.data.currentIndex];
+    const preset = PRESETS[this.data.currentIndex];
+    let basePrice = preset.basePrice;
+    let baseWeight = preset.baseWeight;
+    if (preset.configurable) {
+      if (this.data.customPrice) basePrice = parseFloat(this.data.customPrice);
+      if (this.data.customWeight) baseWeight = parseFloat(this.data.customWeight);
+    }
     if (this.data.isAmountMode) {
       this.setData({ resultValue: (input * (baseWeight / basePrice)).toFixed(1) });
     } else {
