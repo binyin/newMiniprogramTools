@@ -1,84 +1,62 @@
 <view class="container">
   <view class="header">
-    <text class="title">贩卖器</text>
-    <text class="desc">金额/重量 互算工具</text>
+    <text class="title">贝塔计重矩阵</text>
+    <text class="subtitle">极速计重结算器</text>
   </view>
 
-  <!-- 商品配置区 -->
-  <view class="card">
-    <view class="card-title">商品设置</view>
-    <view class="form-item">
-      <text class="label">商品名称</text>
-      <input class="input" placeholder="如: 牛奶小馒头" value="{{productName}}" bindinput="onProductNameInput" />
+  <scroll-view class="type-selector" scroll-x enable-flex>
+    <view
+      class="type-capsule {{currentIndex === index ? 'active' : ''}}"
+      wx:for="{{presets}}"
+      wx:key="name"
+      style="--theme-color: {{item.color}}"
+      data-index="{{index}}"
+      bindtap="switchType"
+    >
+      <text>{{item.name}}</text>
+      <text class="base-price">{{item.basePrice}}元/{{item.baseWeight}}g</text>
     </view>
-    <view class="row">
-      <view class="form-item flex-1">
-        <text class="label">单价(元)</text>
-        <input class="input" type="digit" placeholder="4" value="{{unitPrice}}" bindinput="onUnitPriceInput" />
-      </view>
-      <view class="form-item flex-1">
-        <text class="label">规格(克)</text>
-        <input class="input" type="digit" placeholder="150" value="{{weightSpec}}" bindinput="onWeightSpecInput" />
-      </view>
-    </view>
-  </view>
+  </scroll-view>
 
-  <!-- 计算模式切换 -->
-  <view class="mode-tabs">
-    <view class="mode-tab {{mode === 'amount' ? 'active' : ''}}" bindtap="switchMode" data-mode="amount">
-      输入金额 → 算重量
+  <view class="calc-card" style="border-color: {{presets[currentIndex].color}}">
+    <view class="mode-header">
+      <text class="mode-tips">{{modeTips}}</text>
+      <view class="switch-btn" bindtap="toggleMode">⇄</view>
     </view>
-    <view class="mode-tab {{mode === 'weight' ? 'active' : ''}}" bindtap="switchMode" data-mode="weight">
-      输入重量 → 算金额
-    </view>
-  </view>
 
-  <!-- 计算区 -->
-  <view class="card">
-    <view class="card-title">计算</view>
-    
-    <!-- 金额模式 -->
-    <view wx:if="{{mode === 'amount'}}">
-      <view class="form-item">
-        <text class="label">购买金额(元)</text>
-        <input class="input input-lg" type="digit" placeholder="2" value="{{inputAmount}}" bindinput="onAmountInput" />
+    <view class="display-section">
+      <view class="input-row">
+        <text class="unit-label">{{inputLabel}}</text>
+        <input
+          class="main-input"
+          type="digit"
+          placeholder="0"
+          value="{{inputValue}}"
+          bindinput="onInput"
+        />
       </view>
-      <view class="result" wx:if="{{resultWeight > 0}}">
-        <text class="result-label">应结算重量</text>
-        <text class="result-value">{{resultWeight}} 克</text>
+
+      <view class="divider"></view>
+
+      <view class="result-row">
+        <text class="result-value">{{resultValue}}</text>
+        <text class="result-unit">{{resultUnit}}</text>
       </view>
     </view>
 
-    <!-- 重量模式 -->
-    <view wx:if="{{mode === 'weight'}}">
-      <view class="form-item">
-        <text class="label">购买重量(克)</text>
-        <input class="input input-lg" type="digit" placeholder="500" value="{{inputWeight}}" bindinput="onWeightInput" />
-      </view>
-      <view class="result" wx:if="{{resultAmount > 0}}">
-        <text class="result-label">应付款</text>
-        <text class="result-value">¥ {{resultAmount}}</text>
-      </view>
-    </view>
-  </view>
-
-  <!-- 商品列表 -->
-  <view class="card">
-    <view class="card-header">
-      <text class="card-title">常用商品</text>
-      <text class="btn-text" bindtap="addProduct">+ 添加</text>
-    </view>
-    <view class="product-list">
-      <view class="product-item" wx:for="{{products}}" wx:key="id" bindtap="selectProduct" data-index="{{index}}">
-        <view class="product-info">
-          <text class="product-name">{{item.name}}</text>
-          <text class="product-spec">¥{{item.price}}/{{item.weight}}g</text>
-        </view>
-        <text class="product-delete" catchtap="deleteProduct" data-index="{{index}}">✕</text>
-      </view>
-      <view class="empty-tip" wx:if="{{products.length === 0}}">
-        <text>暂无商品，请添加</text>
-      </view>
+    <view class="shortcuts-grid">
+      <block wx:if="{{isAmountMode}}">
+        <view class="shortcut-item" bindtap="addValue" data-val="1">+1元</view>
+        <view class="shortcut-item" bindtap="addValue" data-val="2">+2元</view>
+        <view class="shortcut-item" bindtap="addValue" data-val="5">+5元</view>
+        <view class="shortcut-item clear-btn" bindtap="clearValue">清空</view>
+      </block>
+      <block wx:else>
+        <view class="shortcut-item" bindtap="addValue" data-val="50">+50g</view>
+        <view class="shortcut-item" bindtap="addValue" data-val="100">+100g</view>
+        <view class="shortcut-item" bindtap="addValue" data-val="500">+500g</view>
+        <view class="shortcut-item clear-btn" bindtap="clearValue">清空</view>
+      </block>
     </view>
   </view>
 </view>

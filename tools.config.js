@@ -25,10 +25,10 @@ module.exports = [
   },
   {
     id: 'seller',
-    name: '贩卖器',
+    name: '计重矩阵',
     icon: '⚖️',
-    desc: '金额/重量互算工具',
+    desc: '极速计重结算器',
     page: '/pages/seller/seller',
-    themeColor: '#FF9500'
+    themeColor: '#00f0ff'
   }
 ]

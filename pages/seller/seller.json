@@ -1,4 +1,6 @@
 {
   "usingComponents": {},
-  "navigationBarTitleText": "贩卖器"
+  "navigationBarTitleText": "计重矩阵",
+  "navigationBarBackgroundColor": "#050508",
+  "navigationBarTextStyle": "white"
 }

@@ -1,128 +1,71 @@
-const STORAGE_KEY = 'seller_products';
-
-function getInitialData() {
-  return {
-    mode: 'amount',
-    productName: '',
-    unitPrice: '',
-    weightSpec: '',
-    inputAmount: '',
-    inputWeight: '',
-    resultWeight: 0,
-    resultAmount: 0,
-    products: []
-  };
-}
-
-function loadProducts() {
-  return wx.getStorageSync(STORAGE_KEY) || [];
-}
-
-function saveProducts(products) {
-  wx.setStorageSync(STORAGE_KEY, products);
-}
-
-function calcAmountToWeight(amount, unitPrice, weightSpec) {
-  if (!amount || !unitPrice || !weightSpec) return 0;
-  return ((amount / unitPrice) * weightSpec).toFixed(1);
-}
-
-function calcWeightToAmount(weight, unitPrice, weightSpec) {
-  if (!weight || !unitPrice || !weightSpec) return 0;
-  return ((weight / weightSpec) * unitPrice).toFixed(1);
-}
+const PRESETS = [
+  { name: '牛奶小馒头', basePrice: 4, baseWeight: 150, color: '#00f0ff' },
+  { name: '彩色小馒头', basePrice: 5, baseWeight: 200, color: '#bd00ff' },
+  { name: '通用散装件', basePrice: 10, baseWeight: 500, color: '#39ff14' }
+];
 
 Page({
   data: {
-    ...getInitialData()
+    presets: PRESETS,
+    currentIndex: 0,
+    isAmountMode: true,
+    inputValue: '',
+    resultValue: '0.0',
+    inputLabel: '¥',
+    resultUnit: '克 (g)',
+    modeTips: '当前模式：输入金额算重量'
   },
 
-  onLoad() {
-    const products = loadProducts();
-    this.setData({ products });
+  switchType(e) {
+    const index = e.currentTarget.dataset.index;
+    if (index === this.data.currentIndex) return;
+    wx.vibrateShort({ type: 'light' });
+    this.setData({ currentIndex: index });
+    this.doCalculation();
   },
 
-  onProductNameInput(e) {
-    this.setData({ productName: e.detail.value });
+  toggleMode() {
+    wx.vibrateShort({ type: 'light' });
+    const isAmountMode = !this.data.isAmountMode;
+    this.setData({
+      isAmountMode,
+      inputLabel: isAmountMode ? '¥' : 'g',
+      resultUnit: isAmountMode ? '克 (g)' : '元 (¥)',
+      modeTips: isAmountMode ? '当前模式：输入金额算重量' : '当前模式：输入重量算金额',
+      inputValue: '',
+      resultValue: isAmountMode ? '0.0' : '0.00'
+    });
   },
 
-  onUnitPriceInput(e) {
-    this.setData({ unitPrice: e.detail.value });
-    this.recalculate();
+  onInput(e) {
+    this.setData({ inputValue: e.detail.value });
+    this.doCalculation();
   },
 
-  onWeightSpecInput(e) {
-    this.setData({ weightSpec: e.detail.value });
-    this.recalculate();
-  },
-
-  onAmountInput(e) {
-    this.setData({ inputAmount: e.detail.value });
-    this.recalculate();
-  },
-
-  onWeightInput(e) {
-    this.setData({ inputWeight: e.detail.value });
-    this.recalculate();
-  },
-
-  switchMode(e) {
-    this.setData({ mode: e.currentTarget.dataset.mode });
-    this.recalculate();
-  },
-
-  recalculate() {
-    const { mode, inputAmount, inputWeight, unitPrice, weightSpec } = this.data;
-    if (mode === 'amount') {
-      const resultWeight = calcAmountToWeight(inputAmount, unitPrice, weightSpec);
-      this.setData({ resultWeight });
-    } else {
-      const resultAmount = calcWeightToAmount(inputWeight, unitPrice, weightSpec);
-      this.setData({ resultAmount });
-    }
-  },
-
-  addProduct() {
-    const { productName, unitPrice, weightSpec, products } = this.data;
-    if (!productName || !unitPrice || !weightSpec) {
-      wx.showToast({ title: '请填写完整商品信息', icon: 'none' });
+  doCalculation() {
+    const input = parseFloat(this.data.inputValue);
+    if (!input || input <= 0) {
+      this.setData({ resultValue: this.data.isAmountMode ? '0.0' : '0.00' });
       return;
     }
-    const newProduct = {
-      id: Date.now(),
-      name: productName,
-      price: parseFloat(unitPrice),
-      weight: parseFloat(weightSpec)
-    };
-    const newProducts = [...products, newProduct];
-    saveProducts(newProducts);
-    this.setData({
-      products: newProducts,
-      productName: '',
-      unitPrice: '',
-      weightSpec: ''
-    });
-    wx.showToast({ title: '添加成功', icon: 'success' });
+    const { basePrice, baseWeight } = PRESETS[this.data.currentIndex];
+    if (this.data.isAmountMode) {
+      this.setData({ resultValue: (input * (baseWeight / basePrice)).toFixed(1) });
+    } else {
+      this.setData({ resultValue: (input * (basePrice / baseWeight)).toFixed(2) });
+    }
   },
 
-  selectProduct(e) {
-    const product = this.data.products[e.currentTarget.dataset.index];
-    this.setData({
-      productName: product.name,
-      unitPrice: String(product.price),
-      weightSpec: String(product.weight),
-      inputAmount: '',
-      inputWeight: '',
-      resultWeight: 0,
-      resultAmount: 0
-    });
+  addValue(e) {
+    wx.vibrateShort({ type: 'light' });
+    const val = parseFloat(e.currentTarget.dataset.val);
+    const current = parseFloat(this.data.inputValue) || 0;
+    this.setData({ inputValue: String(current + val) });
+    this.doCalculation();
   },
 
-  deleteProduct(e) {
-    const index = e.currentTarget.dataset.index;
-    const newProducts = this.data.products.filter((_, i) => i !== index);
-    saveProducts(newProducts);
-    this.setData({ products: newProducts });
-    wx.showToast({ title: '已删除', icon: 'success' });
+  clearValue() {
+    wx.vibrateShort({ type: 'light' });
+    this.setData({ inputValue: '', resultValue: this.data.isAmountMode ? '0.0' : '0.00' });
   }
 });

@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>贝塔工具箱 - 极速计重结算器</title>
+    <style>
+        :root {
+            --bg-color: #050508;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-main: #f5f5f7;
+            --text-dim: #86868b;
+            --neon-cyan: #00f0ff;
+            --neon-green: #39ff14;
+            --neon-purple: #bd00ff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+            padding: 24px 16px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            margin-bottom: 24px;
+            padding-left: 8px;
+        }
+
+        h1 {
+            font-size: 26px;
+            font-weight: 600;
+            background: linear-gradient(135deg, #ffffff 0%, #86868b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-top: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        /* 商品选择横滑轨道 */
+        .type-selector {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+            scrollbar-width: none; /* Firefox */
+        }
+        .type-selector::-webkit-scrollbar {
+            display: none; /* Chrome/Safari */
+        }
+
+        .type-capsule {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: 10px 18px;
+            border-radius: 20px;
+            font-size: 14px;
+            color: var(--text-dim);
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .type-capsule.active {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--theme-color);
+            box-shadow: 0 0 12px var(--theme-color);
+        }
+        .base-price {
+            font-size: 11px;
+            opacity: 0.6;
+            margin-left: 4px;
+        }
+
+        /* 主计算卡片 */
+        .calc-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 24px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            position: relative;
+            transition: border-color 0.3s ease;
+        }
+
+        .mode-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .mode-tips {
+            font-size: 13px;
+            color: var(--text-dim);
+            font-weight: 500;
+        }
+
+        .switch-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            color: var(--neon-cyan);
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+        .switch-btn:active {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* 主输入与显示大屏 */
+        .display-section {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            margin-bottom: 24px;
+        }
+
+        .input-row {
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+        .unit-label {
+            font-size: 28px;
+            color: var(--text-dim);
+            margin-right: 12px;
+            font-weight: 600;
+            width: 30px;
+        }
+
+        .main-input {
+            background: transparent;
+            border: none;
+            outline: none;
+            font-size: 40px;
+            font-weight: 700;
+            color: #fff;
+            width: 100%;
+            font-family: 'Consolas', monospace;
+        }
+
+        .divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.08);
+            margin: 16px 0;
+        }
+
+        .result-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+        }
+
+        .result-value {
+            font-size: 46px;
+            font-weight: 800;
+            color: var(--neon-green);
+            text-shadow: 0 0 16px rgba(57, 255, 20, 0.2);
+            font-family: 'Consolas', monospace;
+        }
+
+        .result-unit {
+            font-size: 14px;
+            color: var(--text-dim);
+            font-weight: 500;
+        }
+
+        /* 大拇指极速快捷键键位 */
+        .shortcuts-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .shortcut-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+            padding: 14px 0;
+            text-align: center;
+            font-size: 14px;
+            color: var(--text-main);
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.1s;
+        }
+        .shortcut-item:active {
+            background: rgba(255, 255, 255, 0.15);
+        }
+        .clear-btn {
+            color: #ff3b30;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>贝塔计重矩阵</h1>
+        <div class="subtitle">黑客工具，危险！ / Hacker Tools, Dangerous!</div>
+    </header>
+
+    <div class="type-selector" id="typeSelector"></div>
+
+    <div class="calc-card" id="calcCard">
+        <div class="mode-header">
+            <span class="mode-tips" id="modeTips">当前模式：输入金额算重量</span>
+            <button class="switch-btn" onclick="toggleMode()">⇄</button>
+        </div>
+
+        <div class="display-section">
+            <div class="input-row">
+                <span class="unit-label" id="inputUnit">¥</span>
+                <input class="main-input" type="number" id="mainInput" placeholder="0" step="any" oninput="doCalculation()">
+            </div>
+            
+            <div class="divider"></div>
+
+            <div class="result-row">
+                <span class="result-value" id="resultValue">0.0</span>
+                <span class="result-unit" id="resultUnit">克 (g)</span>
+            </div>
+        </div>
+
+        <div class="shortcuts-grid" id="shortcutsGrid"></div>
+    </div>
+
+    <script>
+        // 1. 直观计算器配置矩阵（支持随时动态扩充）
+        const presetList = [
+            { name: '牛奶小馒头', basePrice: 4, baseWeight: 150, color: '#00f0ff' },
+            { name: '彩色小馒头', basePrice: 5, baseWeight: 200, color: '#bd00ff' },
+            { name: '通用散装件', basePrice: 10, baseWeight: 500, color: '#39ff14' }
+        ];
+
+        let currentTypeIndex = 0;
+        let isAmountInputMode = true; // true: 输入金钱 ➔ 克数, false: 输入克数 ➔ 金钱
+
+        // 2. 初始化渲染
+        function init() {
+            renderTabs();
+            switchType(0);
+        }
+
+        // 渲染顶部商品选项
+        function renderTabs() {
+            const container = document.getElementById('typeSelector');
+            container.innerHTML = presetList.map((item, index) => `
+                <div class="type-capsule" id="tab-${index}" style="--theme-color: ${item.color}" onclick="switchType(${index})">
+                    ${item.name}<span class="base-price">${item.basePrice}元/${item.baseWeight}g</span>
+                </div>
+            `).join('');
+        }
+
+        // 切换品类
+        function switchType(index) {
+            triggerHaptic();
+            document.getElementById(`tab-${currentTypeIndex}`).classList.remove('active');
+            currentTypeIndex = index;
+            const activeTab = document.getElementById(`tab-${currentTypeIndex}`);
+            activeTab.classList.add('active');
+
+            // 同步调整卡片呼吸色
+            const item = presetList[index];
+            document.getElementById('calcCard').style.borderColor = item.color;
+            
+            // 刷新计算
+            doCalculation();
+            // 刷新动态快门键位
+            renderShortcuts();
+        }
+
+        // 切换“金额/重量”双向模式
+        function toggleMode() {
+            triggerHaptic();
+            isAmountInputMode = !isAmountInputMode;
+            
+            // UI 语义翻转
+            document.getElementById('modeTips').innerText = isAmountInputMode ? '当前模式：输入金额算重量' : '当前模式：输入重量算金额';
+            document.getElementById('inputUnit').innerText = isAmountInputMode ? '¥' : 'g';
+            document.getElementById('resultUnit').innerText = isAmountInputMode ? '克 (g)' : '元 (¥)';
+            
+            // 清空重置
+            document.getElementById('mainInput').value = '';
+            document.getElementById('resultValue').innerText = isAmountInputMode ? '0.0' : '0.00';
+            
+            renderShortcuts();
+        }
+
+        // 🛠️ 自动化双向计算引擎
+        function doCalculation() {
+            const inputEl = document.getElementById('mainInput');
+            const resultEl = document.getElementById('resultValue');
+            const input = parseFloat(inputEl.value);
+
+            if (!input || input <= 0) {
+                resultEl.innerText = isAmountInputMode ? '0.0' : '0.00';
+                return;
+            }
+
+            const { basePrice, baseWeight } = presetList[currentTypeIndex];
+            
+            if (isAmountInputMode) {
+                // 算法 1：输入金钱 ➔ 重量
+                let weightResult = input * (baseWeight / basePrice);
+                resultEl.innerText = weightResult.toFixed(1);
+            } else {
+                // 算法 2：输入重量 ➔ 金钱
+                let priceResult = input * (basePrice / baseWeight);
+                resultEl.innerText = priceResult.toFixed(2);
+            }
+        }
+
+        // 渲染单手高效快捷键面板
+        function renderShortcuts() {
+            const grid = document.getElementById('shortcutsGrid');
+            if (isAmountInputMode) {
+                grid.innerHTML = `
+                    <div class="shortcut-item" onclick="addValue(1)">+1元</div>
+                    <div class="shortcut-item" onclick="addValue(2)">+2元</div>
+                    <div class="shortcut-item" onclick="addValue(5)">+5元</div>
+                    <div class="shortcut-item clear-btn" onclick="clearValue()">清空</div>
+                `;
+            } else {
+                grid.innerHTML = `
+                    <div class="shortcut-item" onclick="addValue(50)">+50g</div>
+                    <div class="shortcut-item" onclick="addValue(100)">+100g</div>
+                    <div class="shortcut-item" onclick="addValue(500)">+500g</div>
+                    <div class="shortcut-item clear-btn" onclick="clearValue()">清空</div>
+                `;
+            }
+        }
+
+        // 快捷键值累加
+        function addValue(val) {
+            triggerHaptic();
+            const inputEl = document.getElementById('mainInput');
+            const current = parseFloat(inputEl.value) || 0;
+            inputEl.value = (current + val);
+            doCalculation();
+        }
+
+        function clearValue() {
+            triggerHaptic();
+            document.getElementById('mainInput').value = '';
+            doCalculation();
+        }
+
+        // 📳 封装触觉反馈（在支持的手机浏览器上模拟原生震动）
+        function triggerHaptic() {
+            if (navigator.vibrate) {
+                navigator.vibrate(15);
+            }
+        }
+
+        // 启动矩阵
+        init();
+    </script>
+</body>
+</html>
