@@ -22,5 +22,13 @@ module.exports = [
     desc: '每日主食自动化预约流',
     page: '/pages/bread/bread',
     themeColor: '#bd00ff'
+  },
+  {
+    id: 'seller',
+    name: '贩卖器',
+    icon: '⚖️',
+    desc: '金额/重量互算工具',
+    page: '/pages/seller/seller',
+    themeColor: '#FF9500'
   }
 ]
