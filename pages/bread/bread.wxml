@@ -21,10 +21,11 @@
   <section class="ai-section">
     <view class="ai-card">
       <textarea class="ai-input" 
-        placeholder="粘贴接龙名单..." 
+        placeholder="从微信群复制接龙文本，粘贴到这里..." 
         value="{{rawText}}" 
         bindinput="onRawTextInput"
-        auto-height="{{false}}" />
+        auto-height="{{true}}"
+        maxlength="-1" />
       <button class="ai-btn" bindtap="handleAiProcess" loading="{{isLoading}}" disabled="{{isLoading || !rawText}}">
         {{isLoading ? '正在深度解析数据...' : '🚀 AI 智能理单'}}
       </button>
