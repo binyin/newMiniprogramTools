@@ -1,0 +1,10 @@
+{
+  "appid": "wx8dd1aa386f419c31",
+  "compileType": "miniprogram",
+  "libVersion": "2.25.4",
+  "setting": {
+    "es6": true,
+    "enhance": true,
+    "urlCheck": false
+  }
+}

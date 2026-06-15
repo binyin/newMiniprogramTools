@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Matrix Core - 私人工具集</title>
+    <style>
+        :root {
+            --bg-color: #050508;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-main: #f5f5f7;
+            --text-sub: #86868b;
+            
+            /* 赛博朋克霓虹色线 */
+            --neon-blue: #00f0ff;
+            --neon-green: #39ff14;
+            --neon-purple: #bd00ff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+            padding: 24px 16px;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 240, 255, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(189, 0, 255, 0.05) 0%, transparent 40%);
+            background-attachment: fixed;
+        }
+
+        /* 苹果风细腻页头 */
+        header {
+            margin-bottom: 32px;
+            padding-left: 8px;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #fff 0%, var(--text-sub) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: var(--text-sub);
+            margin-top: 6px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* 拖拽列表容器 */
+        .tools-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* 赛博苹果风卡片 */
+        .tool-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 18px; /* 经典苹果圆角 */
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            overflow: hidden;
+            cursor: grab;
+            touch-action: none; /* 禁用浏览器默认手势，优化移动端拖拽 */
+        }
+
+        /* 赛博边缘微发光 */
+        .tool-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 4px; height: 100%;
+            background: transparent;
+            transition: background 0.3s;
+        }
+
+        /* 针对不同工具赋予不同的赛博主题色 */
+        .tool-card[data-id="opencode"]::before { background: var(--neon-blue); box-shadow: 0 0 10px var(--neon-blue); }
+        .tool-card[data-id="finance"]::before { background: var(--neon-green); box-shadow: 0 0 10px var(--neon-green); }
+        .tool-card[data-id="bread"]::before { background: var(--neon-purple); box-shadow: 0 0 10px var(--neon-purple); }
+
+        /* 激活/拖拽态 */
+        .tool-card.dragging {
+            opacity: 0.5;
+            transform: scale(0.98);
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .tool-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* 纯黑胶囊 Icon */
+        .tool-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .tool-info .title {
+            font-size: 17px;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .tool-info .desc {
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-top: 4px;
+        }
+
+        /* 拖拽手柄（右侧三条杠） */
+        .drag-handle {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 10px;
+            cursor: move;
+        }
+
+        .drag-handle span {
+            width: 16px;
+            height: 2px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 1px;
+            transition: background 0.3s;
+        }
+        
+        .tool-card:active .drag-handle span {
+            background-color: rgba(255, 255, 255, 0.6);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>贝塔工具箱</h1>
+        <div class="subtitle">Hacker Tools, Dangerous!</div>
+    </header>
+
+    <div class="tools-list" id="sortable-list">
+        
+        <div class="tool-card" draggable="true" data-id="opencode" onclick="launchTool('opencode')">
+            <div class="tool-left">
+                <div class="tool-icon">🤖</div>
+                <div class="tool-info">
+                    <div class="title">OpenCode</div>
+                    <div class="desc">AI 智能体研发工作台</div>
+                </div>
+            </div>
+            <div class="drag-handle">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+
+        <div class="tool-card" draggable="true" data-id="finance" onclick="launchTool('finance')">
+            <div class="tool-left">
+                <div class="tool-icon">📉</div>
+                <div class="tool-info">
+                    <div class="title">小账</div>
+                    <div class="desc">极简私人资产与流水追踪</div>
+                </div>
+            </div>
+            <div class="drag-handle">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+
+        <div class="tool-card" draggable="true" data-id="bread" onclick="launchTool('bread')">
+            <div class="tool-left">
+                <div class="tool-icon">🍞</div>
+                <div class="tool-info">
+                    <div class="title">馒头预订</div>
+                    <div class="desc">每日主食自动化预约流</div>
+                </div>
+            </div>
+            <div class="drag-handle">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ==================== 拖拽排序核心逻辑 ====================
+        const list = document.getElementById('sortable-list');
+        let draggingElement = null;
+
+        // 从 LocalStorage 读取历史顺序并恢复
+        const savedOrder = JSON.parse(localStorage.getItem('tools_order'));
+        if (savedOrder) {
+            const currentCards = Array.from(list.children);
+            savedOrder.forEach(id => {
+                const card = currentCards.find(c => c.getAttribute('data-id') === id);
+                if (card) list.appendChild(card);
+            });
+        }
+
+        // 拖拽开始
+        list.addEventListener('dragstart', (e) => {
+            draggingElement = e.target.closest('.tool-card');
+            if (draggingElement) {
+                draggingElement.classList.add('dragging');
+            }
+        });
+
+        // 拖拽结束
+        list.addEventListener('dragend', (e) => {
+            if (draggingElement) {
+                draggingElement.classList.remove('dragging');
+                draggingElement = null;
+                // 保存新顺序到本地
+                const newOrder = Array.from(list.children).map(card => card.getAttribute('data-id'));
+                localStorage.setItem('tools_order', JSON.stringify(newOrder));
+            }
+        });
+
+        // 拖拽经过（核心计算位置逻辑）
+        list.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            if (!draggingElement) return;
+
+            const afterElement = getDragAfterElement(list, e.clientY);
+            if (afterElement == null) {
+                list.appendChild(draggingElement);
+            } else {
+                list.insertBefore(draggingElement, afterElement);
+            }
+        });
+
+        // 兼容移动端 Touch 事件的拖拽支持
+        list.addEventListener('touchmove', (e) => {
+            e.preventDefault(); // 阻止滚动
+            const touch = e.touches[0];
+            const targetCard = document.elementFromPoint(touch.clientX, touch.clientY)?.closest('.tool-card');
+            
+            if (draggingElement && targetCard && targetCard !== draggingElement) {
+                const rect = targetCard.getBoundingClientRect();
+                const next = (touch.clientY - rect.top) / (rect.bottom - rect.top) > 0.5;
+                list.insertBefore(draggingElement, next ? targetCard.nextSibling : targetCard);
+            }
+        }, { passive: false });
+
+        list.addEventListener('touchstart', (e) => {
+            const card = e.target.closest('.tool-card');
+            if (e.target.closest('.drag-handle')) { // 只有点手柄才能拖
+                draggingElement = card;
+                card.classList.add('dragging');
+            }
+        });
+
+        list.addEventListener('touchend', (e) => {
+            if (draggingElement) {
+                draggingElement.classList.remove('dragging');
+                const newOrder = Array.from(list.children).map(card => card.getAttribute('data-id'));
+                localStorage.setItem('tools_order', JSON.stringify(newOrder));
+                draggingElement = null;
+            }
+        });
+
+        // 计算当前鼠标在哪个元素上方
+        function getDragAfterElement(container, y) {
+            const draggableElements = [...container.querySelectorAll('.tool-card:not(.dragging)')];
+
+            return draggableElements.reduce((closest, child) => {
+                const box = child.getBoundingClientRect();
+                const offset = y - box.top - box.height / 2;
+                if (offset < 0 && offset > closest.offset) {
+                    return { offset: offset, element: child };
+                } else {
+                    return closest;
+                }
+            }, { offset: Number.NEGATIVE_INFINITY }).element;
+        }
+
+        // ==================== 工具跳转逻辑 ====================
+        function launchTool(id) {
+            // 如果正在拖拽，不触发点击
+            if (draggingElement) return;
+
+            // 针对不同工具执行跳转或者唤醒
+            switch(id) {
+                case 'opencode':
+                    // 直接在当前 web-view 内重定向到你的 opencode web 服务端口
+                    window.location.href = 'http://' + window.location.hostname + ':4096';
+                    break;
+                case 'finance':
+                    alert('正在进入小账系统...');
+                    // window.location.href = '/finance';
+                    break;
+                case 'bread':
+                    alert('正在进入馒头预订...');
+                    // window.location.href = '/bread';
+                    break;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<view class="login-container" wx:if="{{!showWeb}}">
+  <view class="login-card">
+    <view class="logo">🤖</view>
+    <view class="title">OpenCode 连接</view>
+    <view class="subtitle">连接你的 AI 工作台</view>
+
+    <view class="form">
+      <view class="input-group">
+        <text class="label">服务器地址</text>
+        <input class="input" value="{{host}}" disabled />
+      </view>
+      <view class="input-group">
+        <text class="label">用户名</text>
+        <input class="input" placeholder="请输入用户名" value="{{username}}" bindinput="onUsernameInput" />
+      </view>
+      <view class="input-group">
+        <text class="label">密码</text>
+        <input class="input" placeholder="请输入密码" password="{{true}}" value="{{password}}" bindinput="onPasswordInput" />
+      </view>
+      <button class="btn-login" bindtap="onLogin">登 录</button>
+    </view>
+  </view>
+</view>
+
+<web-view wx:if="{{showWeb}}" src="{{webUrl}}"></web-view>
+<cover-view class="fab-logout" wx:if="{{showWeb}}" bindtap="onLogout">
+  <cover-view class="fab-text">退出</cover-view>
+</cover-view>

@@ -1,0 +1,13 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/opencode/opencode"
+  ],
+  "window": {
+    "navigationBarTitleText": "贝塔工具箱",
+    "navigationBarBackgroundColor": "#050508",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#050508",
+    "backgroundTextStyle": "light"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "projectname": "mytool",
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "compileHotReLoad": true,
+    "ignoreDevUnusedFiles": true
+  },
+  "libVersion": "2.25.4"
+}
