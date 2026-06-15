@@ -1,10 +1,106 @@
 <view class="container">
-  <view class="header">
-    <text class="title">馒头预订</text>
-    <text class="desc">每日主食自动化预约流</text>
-  </view>
-  
-  <view class="content">
-    <text class="placeholder">功能开发中...</text>
-  </view>
+  <!-- 头部统计 -->
+  <header class="header">
+    <view class="header-left">
+      <text class="title">馒头助手</text>
+      <text class="subtitle">MOBILE SYNC READY</text>
+    </view>
+    <view class="header-right">
+      <view class="stat-box">
+        <text class="stat-label">预计</text>
+        <text class="stat-value">¥{{stats.totalPrice}}</text>
+      </view>
+      <view class="stat-box">
+        <text class="stat-label">已收</text>
+        <text class="stat-value collected">¥{{stats.collectedPrice}}</text>
+      </view>
+    </view>
+  </header>
+
+  <!-- AI理单区 -->
+  <section class="ai-section">
+    <view class="ai-card">
+      <textarea class="ai-input" 
+        placeholder="粘贴接龙名单..." 
+        value="{{rawText}}" 
+        bindinput="onRawTextInput"
+        auto-height="{{false}}" />
+      <button class="ai-btn" bindtap="handleAiProcess" loading="{{isLoading}}" disabled="{{isLoading || !rawText}}">
+        {{isLoading ? '正在深度解析数据...' : '🚀 AI 智能理单'}}
+      </button>
+    </view>
+  </section>
+
+  <!-- 待取货统计 -->
+  <section class="stats-section" wx:if="{{orders.length > 0}}">
+    <text class="section-title">待取货统计</text>
+    <view class="stats-list">
+      <view class="stats-item" wx:for="{{inventoryStats}}" wx:key="name">
+        <view class="stats-item-header">
+          <text class="stats-item-name">{{item.name}}</text>
+          <text class="stats-item-badge">{{item.pending}} 件待取</text>
+        </view>
+        <view class="stats-item-details">
+          <text wx:for="{{item.details}}" wx:for-item="detail" wx:key="customer" 
+            wx:for-index="didx">@{{detail.customer}}({{detail.count}}){{didx === item.details.length - 1 ? '' : '、'}}</text>
+        </view>
+      </view>
+    </view>
+  </section>
+
+  <!-- 客户清单 -->
+  <section class="orders-section" wx:if="{{orders.length > 0}}">
+    <view class="section-header">
+      <text class="section-title">客户清单 (待取优先)</text>
+      <text class="section-hint">自动根据状态重排</text>
+    </view>
+    
+    <view class="orders-list">
+      <view class="order-item {{item.status === 'picked' ? 'picked' : item.status === 'cancelled' ? 'cancelled' : ''}}" 
+        wx:for="{{sortedOrders}}" wx:key="id" 
+        style="border-left-color: {{item.status === 'normal' ? '#007AFF' : '#e5e5ea'}}">
+        
+        <view class="order-header">
+          <input class="order-name-input" value="{{item.customerName}}" 
+            bindinput="onCustomerNameInput" data-id="{{item.id}}" />
+          <text class="order-price">¥{{item.totalPrice}}</text>
+        </view>
+
+        <view class="order-items">
+          <view class="order-item-row" wx:for="{{item.items}}" wx:for-item="prod" wx:key="name">
+            <input class="item-name-input" value="{{prod.name}}" 
+              bindinput="onItemNameInput" data-order-id="{{item.id}}" data-item-idx="{{index}}" />
+            <view class="item-count-box">
+              <button class="count-btn" bindtap="decrementItem" data-order-id="{{item.id}}" data-item-idx="{{index}}">-</button>
+              <input class="item-count-input" type="number" value="{{prod.count}}" 
+                bindinput="onItemCountInput" data-order-id="{{item.id}}" data-item-idx="{{index}}" />
+              <button class="count-btn" bindtap="incrementItem" data-order-id="{{item.id}}" data-item-idx="{{index}}">+</button>
+            </view>
+          </view>
+        </view>
+
+        <view class="order-actions">
+          <button wx:if="{{item.status === 'normal'}}" class="action-btn primary" 
+            bindtap="markPicked" data-id="{{item.id}}">确认取走</button>
+          <button wx:if="{{item.status === 'normal'}}" class="action-btn secondary" 
+            bindtap="markCancelled" data-id="{{item.id}}">取消</button>
+          <button wx:if="{{item.status !== 'normal'}}" class="action-btn reset" 
+            bindtap="resetStatus" data-id="{{item.id}}">重置状态</button>
+        </view>
+      </view>
+    </view>
+  </section>
+
+  <!-- 底部同步栏 -->
+  <footer class="sync-bar">
+    <view class="sync-header">
+      <text class="sync-label">数据同步快照 (JSON)</text>
+      <view class="sync-actions">
+        <text class="sync-btn" bindtap="copySyncData">复制快照</text>
+        <text class="sync-btn" bindtap="parseSyncData">解析还原</text>
+      </view>
+    </view>
+    <input class="sync-input" placeholder="粘贴快照代码到此处，点击解析..." 
+      value="{{syncJson}}" bindinput="onSyncJsonInput" />
+  </footer>
 </view>

@@ -1,34 +1,390 @@
 .container {
-  padding: 48rpx 32rpx;
+  padding: 32rpx;
   min-height: 100vh;
+  background: #f5f5f7;
+  padding-bottom: 200rpx;
 }
 
 .header {
-  margin-bottom: 64rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 40rpx;
+  padding: 0 8rpx;
+}
+
+.header-left {
+  flex: 1;
 }
 
 .title {
   font-size: 48rpx;
-  font-weight: 600;
-  color: #f5f5f7;
+  font-weight: 700;
+  color: #1d1d1f;
   display: block;
 }
 
-.desc {
-  font-size: 26rpx;
+.subtitle {
+  font-size: 18rpx;
   color: #86868b;
-  margin-top: 12rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+  margin-top: 4rpx;
   display: block;
 }
 
-.content {
+.header-right {
+  display: flex;
+  gap: 32rpx;
+}
+
+.stat-box {
+  text-align: right;
+}
+
+.stat-label {
+  font-size: 18rpx;
+  color: #86868b;
+  font-weight: 600;
+  display: block;
+}
+
+.stat-label:last-child {
+  color: #007AFF;
+}
+
+.stat-value {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #1d1d1f;
+  display: block;
+}
+
+.stat-value.collected {
+  color: #007AFF;
+}
+
+/* AI理单区 */
+.ai-section {
+  margin-bottom: 48rpx;
+}
+
+.ai-card {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(20px);
+  border-radius: 24rpx;
+  padding: 32rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.4);
+}
+
+.ai-input {
+  width: 100%;
+  height: 224rpx;
+  font-size: 28rpx;
+  color: #1d1d1f;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.ai-btn {
+  width: 100%;
+  height: 96rpx;
+  background: #000;
+  color: #fff;
+  border-radius: 24rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  margin-top: 16rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 400rpx;
 }
 
-.placeholder {
-  font-size: 32rpx;
+.ai-btn[disabled] {
+  background: #e5e5ea;
   color: #86868b;
+}
+
+/* 统计区 */
+.section-title {
+  font-size: 20rpx;
+  color: #86868b;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+  margin-bottom: 24rpx;
+  display: block;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24rpx;
+}
+
+.section-header .section-title {
+  margin-bottom: 0;
+}
+
+.section-hint {
+  font-size: 18rpx;
+  color: #c7c7cc;
+}
+
+.stats-section {
+  margin-bottom: 48rpx;
+}
+
+.stats-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.stats-item {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(20px);
+  border-radius: 24rpx;
+  padding: 24rpx;
+}
+
+.stats-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+
+.stats-item-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1d1d1f;
+}
+
+.stats-item-badge {
+  background: #007AFF;
+  color: #fff;
+  font-size: 22rpx;
+  font-weight: 600;
+  padding: 6rpx 16rpx;
+  border-radius: 12rpx;
+}
+
+.stats-item-details {
+  font-size: 22rpx;
+  color: #86868b;
+  line-height: 1.6;
+}
+
+/* 客户清单 */
+.orders-section {
+  margin-bottom: 48rpx;
+}
+
+.orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.order-item {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(20px);
+  border-radius: 24rpx;
+  padding: 24rpx;
+  border-left: 8rpx solid #007AFF;
+  transition: all 0.3s;
+}
+
+.order-item.picked {
+  opacity: 0.4;
+  border-left-color: #e5e5ea;
+  background: #fafafa;
+}
+
+.order-item.cancelled {
+  opacity: 0.3;
+  border-left-color: #ff3b30;
+}
+
+.order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.order-name-input {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1d1d1f;
+  width: 60%;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.order-price {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #1d1d1f;
+}
+
+.order-items {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+  margin-bottom: 20rpx;
+}
+
+.order-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.4);
+  padding: 16rpx 20rpx;
+  border-radius: 16rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.5);
+}
+
+.item-name-input {
+  flex: 1;
+  font-size: 24rpx;
+  color: #636366;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.item-count-box {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  background: #fff;
+  border-radius: 12rpx;
+  padding: 4rpx;
+}
+
+.count-btn {
+  width: 56rpx;
+  height: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  color: #86868b;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  line-height: 1;
+}
+
+.count-btn::after {
+  border: none;
+}
+
+.item-count-input {
+  width: 68rpx;
+  text-align: center;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1d1d1f;
+  background: transparent;
+}
+
+.order-actions {
+  display: flex;
+  gap: 16rpx;
+}
+
+.action-btn {
+  flex: 1;
+  height: 80rpx;
+  border-radius: 20rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  line-height: 1;
+}
+
+.action-btn::after {
+  border: none;
+}
+
+.action-btn.primary {
+  background: #007AFF;
+  color: #fff;
+}
+
+.action-btn.secondary {
+  background: #f5f5f7;
+  color: #86868b;
+}
+
+.action-btn.reset {
+  background: #fff;
+  color: #636366;
+  border: 1rpx solid #e5e5ea;
+}
+
+/* 底部同步栏 */
+.sync-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(20px);
+  border-top: 1rpx solid #f5f5f7;
+  padding: 20rpx 32rpx;
+  padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
+}
+
+.sync-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.sync-label {
+  font-size: 18rpx;
+  color: #86868b;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+}
+
+.sync-actions {
+  display: flex;
+  gap: 32rpx;
+}
+
+.sync-btn {
+  font-size: 22rpx;
+  font-weight: 600;
+}
+
+.sync-btn:first-child {
+  color: #007AFF;
+}
+
+.sync-btn:last-child {
+  color: #FF9500;
+}
+
+.sync-input {
+  width: 100%;
+  height: 72rpx;
+  background: #f5f5f7;
+  border-radius: 12rpx;
+  padding: 0 20rpx;
+  font-size: 18rpx;
+  color: #86868b;
+  border: 1rpx solid #e5e5ea;
 }
