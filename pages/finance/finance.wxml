@@ -3,8 +3,48 @@
     <text class="title">小账</text>
     <text class="desc">极简私人资产与流水追踪</text>
   </view>
-  
-  <view class="content">
-    <text class="placeholder">功能开发中...</text>
+
+  <!-- 余额显示 -->
+  <view class="balance-card">
+    <text class="balance-label">当前余额</text>
+    <text class="balance-value {{balance >= 0 ? 'positive' : 'negative'}}">¥{{balance}}</text>
+  </view>
+
+  <!-- 添加记录 -->
+  <view class="add-section">
+    <view class="type-tabs">
+      <view class="type-tab {{type === 'expense' ? 'active expense' : ''}}" bindtap="switchType" data-type="expense">支出</view>
+      <view class="type-tab {{type === 'income' ? 'active income' : ''}}" bindtap="switchType" data-type="income">收入</view>
+    </view>
+    
+    <view class="input-row">
+      <input class="amount-input" type="digit" placeholder="金额" value="{{amount}}" bindinput="onAmountInput" />
+      <input class="desc-input" placeholder="备注（选填）" value="{{description}}" bindinput="onDescInput" />
+      <view class="add-btn" bindtap="addRecord">添加</view>
+    </view>
+  </view>
+
+  <!-- 流水记录 -->
+  <view class="records-section">
+    <view class="section-header">
+      <text class="section-title">流水记录</text>
+      <text class="clear-btn" bindtap="clearAllRecords" wx:if="{{records.length > 0}}">清空</text>
+    </view>
+
+    <view class="records-list" wx:if="{{records.length > 0}}">
+      <view class="record-item" wx:for="{{records}}" wx:key="id">
+        <view class="record-info">
+          <text class="record-desc">{{item.description || (item.type === 'income' ? '收入' : '支出')}}</text>
+          <text class="record-time">{{item.time}}</text>
+        </view>
+        <text class="record-amount {{item.type === 'income' ? 'income' : 'expense'}}">
+          {{item.type === 'income' ? '+' : '-'}}¥{{item.amount}}
+        </text>
+      </view>
+    </view>
+
+    <view class="empty-tip" wx:if="{{records.length === 0}}">
+      <text>暂无记录，快来记一笔吧</text>
+    </view>
   </view>
 </view>

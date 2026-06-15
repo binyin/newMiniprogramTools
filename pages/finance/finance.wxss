@@ -1,34 +1,201 @@
 .container {
-  padding: 48rpx 32rpx;
+  padding: 32rpx;
   min-height: 100vh;
+  background: #f5f5f7;
 }
 
 .header {
-  margin-bottom: 64rpx;
+  margin-bottom: 40rpx;
 }
 
 .title {
   font-size: 48rpx;
-  font-weight: 600;
-  color: #f5f5f7;
+  font-weight: 700;
+  color: #1d1d1f;
   display: block;
 }
 
 .desc {
-  font-size: 26rpx;
+  font-size: 24rpx;
   color: #86868b;
-  margin-top: 12rpx;
+  margin-top: 8rpx;
   display: block;
 }
 
-.content {
+/* 余额卡片 */
+.balance-card {
+  background: linear-gradient(135deg, #39ff14, #32cd32);
+  border-radius: 24rpx;
+  padding: 40rpx;
+  text-align: center;
+  margin-bottom: 32rpx;
+  box-shadow: 0 8rpx 24rpx rgba(57, 255, 20, 0.3);
+}
+
+.balance-label {
+  font-size: 24rpx;
+  color: rgba(0, 0, 0, 0.6);
+  display: block;
+  margin-bottom: 12rpx;
+}
+
+.balance-value {
+  font-size: 64rpx;
+  font-weight: 700;
+  color: #000;
+  display: block;
+}
+
+/* 添加记录区 */
+.add-section {
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 24rpx;
+  margin-bottom: 32rpx;
+}
+
+.type-tabs {
+  display: flex;
+  gap: 16rpx;
+  margin-bottom: 20rpx;
+}
+
+.type-tab {
+  flex: 1;
+  text-align: center;
+  padding: 16rpx 0;
+  border-radius: 12rpx;
+  font-size: 26rpx;
+  font-weight: 500;
+  color: #636366;
+  background: #f5f5f7;
+  transition: all 0.2s;
+}
+
+.type-tab.active {
+  color: #fff;
+}
+
+.type-tab.active.expense {
+  background: #ff3b30;
+}
+
+.type-tab.active.income {
+  background: #39ff14;
+  color: #000;
+}
+
+.input-row {
+  display: flex;
+  gap: 16rpx;
+}
+
+.amount-input {
+  width: 200rpx;
+  height: 80rpx;
+  background: #f5f5f7;
+  border-radius: 12rpx;
+  padding: 0 20rpx;
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.desc-input {
+  flex: 1;
+  height: 80rpx;
+  background: #f5f5f7;
+  border-radius: 12rpx;
+  padding: 0 20rpx;
+  font-size: 26rpx;
+}
+
+.add-btn {
+  height: 80rpx;
+  padding: 0 32rpx;
+  background: #000;
+  color: #fff;
+  border-radius: 12rpx;
+  font-size: 26rpx;
+  font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 400rpx;
 }
 
-.placeholder {
-  font-size: 32rpx;
+/* 流水记录 */
+.records-section {
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 24rpx;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.section-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1d1d1f;
+}
+
+.clear-btn {
+  font-size: 24rpx;
+  color: #ff3b30;
+}
+
+.records-list {
+  border-top: 1rpx solid #f5f5f7;
+}
+
+.record-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid #f5f5f7;
+}
+
+.record-item:last-child {
+  border-bottom: none;
+}
+
+.record-info {
+  flex: 1;
+}
+
+.record-desc {
+  font-size: 28rpx;
+  color: #1d1d1f;
+  display: block;
+}
+
+.record-time {
+  font-size: 22rpx;
   color: #86868b;
+  margin-top: 4rpx;
+  display: block;
+}
+
+.record-amount {
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.record-amount.income {
+  color: #39ff14;
+}
+
+.record-amount.expense {
+  color: #ff3b30;
+}
+
+.empty-tip {
+  text-align: center;
+  padding: 48rpx 0;
+  color: #86868b;
+  font-size: 26rpx;
 }
