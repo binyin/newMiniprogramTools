@@ -8,12 +8,12 @@ module.exports = [
     themeColor: '#00f0ff'
   },
   {
-    id: 'finance',
-    name: '小账',
-    icon: '📉',
-    desc: '极简私人资产与流水追踪',
-    page: '/pages/finance/finance',
-    themeColor: '#39ff14'
+    id: 'seller',
+    name: '计重矩阵',
+    icon: '⚖️',
+    desc: '极速计重结算器',
+    page: '/pages/seller/seller',
+    themeColor: '#00f0ff'
   },
   {
     id: 'bread',
@@ -22,13 +22,5 @@ module.exports = [
     desc: '每日主食自动化预约流',
     page: '/pages/bread/bread',
     themeColor: '#bd00ff'
-  },
-  {
-    id: 'seller',
-    name: '计重矩阵',
-    icon: '⚖️',
-    desc: '极速计重结算器',
-    page: '/pages/seller/seller',
-    themeColor: '#00f0ff'
   }
 ]

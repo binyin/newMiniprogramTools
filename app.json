@@ -2,9 +2,8 @@
   "pages": [
     "pages/index/index",
     "pages/opencode/opencode",
-    "pages/finance/finance",
-    "pages/bread/bread",
-    "pages/seller/seller"
+    "pages/seller/seller",
+    "pages/bread/bread"
   ],
   "window": {
     "navigationBarTitleText": "贝塔工具箱",
