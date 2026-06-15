@@ -1,7 +1,6 @@
 .container {
   padding: 32rpx 24rpx;
   min-height: 100vh;
-  background: #007aff;
 }
 
 .header {
