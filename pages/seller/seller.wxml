@@ -4,7 +4,7 @@
     <text class="subtitle">极速计重结算器</text>
   </view>
 
-  <scroll-view class="type-selector" scroll-x enable-flex>
+  <view class="type-selector">
     <view
       class="type-capsule {{currentIndex === index ? 'active' : ''}}"
       wx:for="{{presets}}"
@@ -16,7 +16,7 @@
       <text>{{item.name}}</text>
       <text class="base-price">{{item.basePrice}}元/{{item.baseWeight}}g</text>
     </view>
-  </scroll-view>
+  </view>
 
   <view class="calc-card" style="border-color: {{presets[currentIndex].color}}">
     <view class="mode-header">
@@ -59,4 +59,5 @@
       </block>
     </view>
   </view>
+  <view class="bottom-spacer"></view>
 </view>

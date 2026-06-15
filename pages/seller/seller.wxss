@@ -4,7 +4,7 @@
 }
 
 .header {
-  margin-bottom: 32rpx;
+  margin-bottom: 48rpx;
   padding-left: 12rpx;
 }
 
@@ -22,22 +22,24 @@
   display: block;
 }
 
-/* 商品横滑轨道 */
+/* 商品纵列车道 */
 .type-selector {
-  white-space: nowrap;
-  margin-bottom: 28rpx;
-  padding-bottom: 12rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 18rpx;
+  margin-bottom: 40rpx;
 }
 
 .type-capsule {
-  display: inline-block;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   background: rgba(255, 255, 255, 0.03);
   border: 1rpx solid rgba(255, 255, 255, 0.08);
-  padding: 18rpx 28rpx;
-  border-radius: 32rpx;
-  font-size: 26rpx;
+  padding: 30rpx 32rpx;
+  border-radius: 24rpx;
+  font-size: 28rpx;
   color: #86868b;
-  margin-right: 18rpx;
 }
 
 .type-capsule.active {
@@ -58,7 +60,7 @@
   background: rgba(255, 255, 255, 0.03);
   border: 1rpx solid rgba(255, 255, 255, 0.08);
   border-radius: 36rpx;
-  padding: 32rpx;
+  padding: 40rpx;
   overflow: hidden;
 }
 
@@ -174,4 +176,9 @@
 
 .clear-btn {
   color: #ff3b30;
+}
+
+/* 底部留白 */
+.bottom-spacer {
+  height: 60rpx;
 }
