@@ -2,7 +2,7 @@ Page({
   data: {
     tools: [
       { id: 'opencode', name: 'OpenCode', icon: '🤖', desc: 'AI 智能体研发工作台', page: '/pages/opencode/opencode' },
-      { id: 'finance', name: '小账', icon: '📉', desc: '极简私人资产与流水追踪', page: '/pages/finance/finance' },
+      { id: 'seller', name: '计重矩阵', icon: '⚖️', desc: '极速计重结算器', page: '/pages/seller/seller' },
       { id: 'bread', name: '馒头预订', icon: '🍞', desc: '每日主食自动化预约流', page: '/pages/bread/bread' }
     ]
   },
