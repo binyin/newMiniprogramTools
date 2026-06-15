@@ -1,6 +1,39 @@
 const STORAGE_KEY = 'bread_orders';
 const SYNC_KEY = 'bread_sync';
 
+const SILICONFLOW_KEY = "GwpDEAQIJx0kChkLABgfARMPEgUXLx04ARcWCAUAGRcFAA8dOAc2Ah4ZFhgGBgsUFg0T";
+const SILICONFLOW_URL = 'https://api.siliconflow.cn/v1/chat/completions';
+const SILICONFLOW_MODEL = 'deepseek-ai/DeepSeek-V3';
+
+function decodeApiKey(encoded, key) {
+  const decoded = decodeURIComponent(atob(encoded));
+  let result = "";
+  for (let i = 0; i < decoded.length; i++) {
+    result += String.fromCharCode(decoded.charCodeAt(i) ^ key.charCodeAt(i % key.length));
+  }
+  return result;
+}
+
+function cleanAiResponse(content) {
+  return content.replace(/```json/g, '').replace(/```/g, '').trim();
+}
+
+function standardizeOrders(aiResponse) {
+  const rawList = aiResponse.orders || (Array.isArray(aiResponse) ? aiResponse : []);
+  return rawList.map((entry, index) => ({
+    id: entry.id || 'ORD-' + Date.now() + '-' + index,
+    customerName: entry.userName || entry.customerName || "匿名",
+    items: entry.items.map(i => ({
+      name: i.name,
+      count: parseInt(i.count || 0),
+      price: parseFloat(i.price || 0)
+    })),
+    status: entry.status || 'normal',
+    totalPrice: 0,
+    originalIndex: entry.originalIndex !== undefined ? entry.originalIndex : index
+  }));
+}
+
 function getInitialData() {
   return {
     rawText: '',
@@ -166,12 +199,71 @@ Page({
     saveOrders(orders);
   },
 
-  handleAiProcess() {
+  async handleAiProcess() {
     if (!this.data.rawText.trim()) {
       wx.showToast({ title: '请先粘贴接龙文本', icon: 'none' });
       return;
     }
-    wx.showToast({ title: 'AI解析功能需配置API', icon: 'none' });
+
+    const apiKey = decodeApiKey(SILICONFLOW_KEY, "handleAiProcess");
+    if (!apiKey) {
+      wx.showToast({ title: 'API密钥无效', icon: 'none' });
+      return;
+    }
+
+    this.setData({ isLoading: true });
+
+    try {
+      const res = await new Promise((resolve, reject) => {
+        wx.request({
+          url: SILICONFLOW_URL,
+          method: 'POST',
+          header: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + apiKey
+          },
+          data: {
+            model: SILICONFLOW_MODEL,
+            messages: [
+              {
+                role: "user",
+                content: `你是一个高效的数据提取助手。请将微信群的馒头订购接龙数据结构化为 JSON 格式。
+
+### 任务要求：
+1. 提取所有用户的预订记录，严格对应产品名称、数量和价格。
+2. 价格依据【产品与价格清单】。如果接龙中产品名称不完整（如"青团豆沙1"），请自动匹配清单中最接近的产品全称（"青团豆沙/芽菜肉"）。
+3. 只返回纯 JSON 字符串，不要包含任何 Markdown 格式（如 \`\`\`json）或任何额外的解释文字。
+
+### 待处理接龙数据：
+${this.data.rawText}
+
+### 输出格式：
+{"orders":[{"userName":"用户名","items":[{"name":"产品全称","count":数量,"price":单价}]}]}`
+              }
+            ],
+            temperature: 0.9
+          },
+          success: (res) => resolve(res),
+          fail: (err) => reject(err)
+        });
+      });
+
+      if (res.statusCode === 200 && res.data.choices) {
+        const content = res.data.choices[0].message.content;
+        const cleaned = cleanAiResponse(content);
+        const parsed = JSON.parse(cleaned);
+        const orders = standardizeOrders(parsed);
+        this.updateOrdersData(orders);
+        wx.showToast({ title: '解析成功', icon: 'success' });
+      } else {
+        wx.showToast({ title: 'API返回错误', icon: 'none' });
+      }
+    } catch (err) {
+      console.error('AI解析失败:', err);
+      wx.showToast({ title: '解析失败', icon: 'none' });
+    } finally {
+      this.setData({ isLoading: false });
+    }
   },
 
   copySyncData() {
