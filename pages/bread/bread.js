@@ -53,11 +53,20 @@ function getInitialData() {
 }
 
 function saveOrders(orders) {
-  wx.setStorageSync(STORAGE_KEY, orders);
+  try {
+    wx.setStorageSync(STORAGE_KEY, orders);
+  } catch (err) {
+    console.error('[bread] saveOrders failed:', err, { key: STORAGE_KEY, count: orders && orders.length });
+  }
 }
 
 function loadOrders() {
-  return wx.getStorageSync(STORAGE_KEY) || [];
+  try {
+    return wx.getStorageSync(STORAGE_KEY) || [];
+  } catch (err) {
+    console.error('[bread] loadOrders failed:', err, { key: STORAGE_KEY });
+    return [];
+  }
 }
 
 function clearOrders() {
