@@ -26,7 +26,7 @@
         bindinput="onRawTextInput"
         auto-height="{{true}}"
         maxlength="-1" />
-      <button class="ai-btn" bindtap="handleAiProcess" loading="{{isLoading}}" disabled="{{isLoading || !rawText}}">
+      <button class="ai-btn" hover-class="ai-btn-hover" bindtap="handleAiProcess" loading="{{isLoading}}" disabled="{{isLoading || !rawText}}">
         {{isLoading ? '正在深度解析数据...' : '🚀 AI 智能理单'}}
       </button>
     </view>

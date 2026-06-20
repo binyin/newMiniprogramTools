@@ -109,6 +109,11 @@
   color: #86868b;
 }
 
+.ai-btn-hover {
+  background: #3a3a3c;
+  opacity: 0.9;
+}
+
 /* 统计区 */
 .section-title {
   font-size: 20rpx;
