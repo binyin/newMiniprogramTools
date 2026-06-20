@@ -396,3 +396,299 @@
   color: #86868b;
   border: 1rpx solid #e5e5ea;
 }
+
+/* 悬浮新增按钮 */
+.fab {
+  position: fixed;
+  right: 32rpx;
+  bottom: 200rpx;
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  background: #007AFF;
+  color: #fff;
+  font-size: 56rpx;
+  font-weight: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 24rpx rgba(0, 122, 255, 0.4);
+  z-index: 90;
+  line-height: 1;
+}
+
+.fab-hover {
+  background: #0066d6;
+  transform: scale(0.95);
+}
+
+/* 新增预订面板 */
+.sheet-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+  z-index: 100;
+}
+
+.sheet-mask.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #fff;
+  border-radius: 32rpx 32rpx 0 0;
+  padding: 24rpx 32rpx calc(48rpx + env(safe-area-inset-bottom));
+  transform: translateY(100%);
+  transition: transform 0.3s;
+  z-index: 101;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.sheet.show {
+  transform: translateY(0);
+}
+
+.sheet-handle {
+  width: 72rpx;
+  height: 8rpx;
+  background: #e5e5ea;
+  border-radius: 4rpx;
+  margin: 0 auto 24rpx;
+}
+
+.sheet-title {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #1d1d1f;
+  display: block;
+  text-align: center;
+  margin-bottom: 32rpx;
+}
+
+.field-label {
+  font-size: 22rpx;
+  color: #86868b;
+  font-weight: 600;
+  display: block;
+  margin-bottom: 12rpx;
+}
+
+.sheet-name-input {
+  width: 100%;
+  height: 88rpx;
+  background: #f5f5f7;
+  border-radius: 16rpx;
+  padding: 0 24rpx;
+  font-size: 30rpx;
+  color: #1d1d1f;
+  border: 2rpx solid transparent;
+  margin-bottom: 32rpx;
+  box-sizing: border-box;
+}
+
+.sheet-name-input:focus {
+  border-color: #007AFF;
+  background: #fff;
+}
+
+/* 品类行 */
+.form-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.form-row {
+  background: #f5f5f7;
+  border-radius: 20rpx;
+  padding: 20rpx;
+}
+
+.form-row-top {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.form-picker {
+  flex: 1;
+  min-width: 0;
+}
+
+.picker-display {
+  height: 72rpx;
+  line-height: 72rpx;
+  background: #fff;
+  border-radius: 12rpx;
+  border: 2rpx solid #e5e5ea;
+  padding: 0 20rpx;
+  font-size: 26rpx;
+  color: #1d1d1f;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.picker-display.placeholder {
+  color: #c7c7cc;
+}
+
+.custom-inputs {
+  flex: 1;
+  display: flex;
+  gap: 12rpx;
+  min-width: 0;
+}
+
+.custom-name-input {
+  flex: 1;
+  min-width: 0;
+  height: 72rpx;
+  background: #fff;
+  border-radius: 12rpx;
+  border: 2rpx solid #e5e5ea;
+  padding: 0 16rpx;
+  font-size: 26rpx;
+  color: #1d1d1f;
+}
+
+.custom-price-input {
+  width: 140rpx;
+  height: 72rpx;
+  background: #fff;
+  border-radius: 12rpx;
+  border: 2rpx solid #e5e5ea;
+  padding: 0 16rpx;
+  font-size: 26rpx;
+  color: #1d1d1f;
+}
+
+.qty-box {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border-radius: 12rpx;
+  border: 2rpx solid #e5e5ea;
+  flex-shrink: 0;
+}
+
+.qty-btn {
+  width: 56rpx;
+  height: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  color: #007AFF;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  line-height: 1;
+}
+
+.qty-btn::after {
+  border: none;
+}
+
+.qty-input {
+  width: 64rpx;
+  text-align: center;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1d1d1f;
+  background: transparent;
+}
+
+.row-del {
+  width: 56rpx;
+  height: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36rpx;
+  color: #ff3b30;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.form-row-info {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 16rpx;
+  padding: 0 8rpx;
+  font-size: 22rpx;
+  color: #86868b;
+}
+
+.row-subtotal {
+  color: #007AFF;
+  font-weight: 600;
+}
+
+.add-row-btn {
+  width: 100%;
+  height: 80rpx;
+  border: 2rpx dashed #007AFF;
+  background: transparent;
+  color: #007AFF;
+  border-radius: 16rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 24rpx 0;
+}
+
+.add-row-btn-hover {
+  background: rgba(0, 122, 255, 0.06);
+}
+
+.sheet-actions {
+  display: flex;
+  gap: 24rpx;
+}
+
+.sheet-btn {
+  flex: 1;
+  height: 96rpx;
+  border-radius: 20rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  line-height: 1;
+}
+
+.sheet-btn::after {
+  border: none;
+}
+
+.sheet-btn.cancel {
+  flex: 1;
+  background: #f5f5f7;
+  color: #636366;
+}
+
+.sheet-btn.submit {
+  flex: 2;
+  background: #000;
+  color: #fff;
+}
+
+.sheet-btn-hover {
+  opacity: 0.7;
+}

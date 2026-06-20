@@ -42,7 +42,13 @@ function getInitialData() {
     isLoading: false,
     stats: { totalPrice: '0', collectedPrice: '0' },
     inventoryStats: [],
-    sortedOrders: []
+    sortedOrders: [],
+    addSheetVisible: false,
+    productCatalog: [],
+    productCatalogNames: ['请选择品类'],
+    catalogEmpty: false,
+    addFormName: '',
+    addFormRows: []
   };
 }
 
@@ -103,6 +109,76 @@ function generateSyncJson(orders) {
     i: o.items.map(it => ({ n: it.name, c: it.count, p: it.price })),
     x: o.originalIndex
   })));
+}
+
+function extractProductCatalog(orders) {
+  const map = {};
+  orders.forEach(o => {
+    if (o.status === 'cancelled') return;
+    o.items.forEach(i => {
+      if (i.name && !map[i.name]) map[i.name] = { name: i.name, price: parseFloat(i.price) || 0 };
+    });
+  });
+  return Object.values(map).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function getCatalogNames(catalog) {
+  return ['请选择品类', ...catalog.map(c => c.name)];
+}
+
+function getMaxOriginalIndex(orders) {
+  if (!orders.length) return -1;
+  return Math.max(...orders.map(o => o.originalIndex || 0));
+}
+
+function buildEmptyFormRow() {
+  return {
+    tempId: Date.now() + '-' + Math.random().toString(36).substr(2, 6),
+    catalogIdx: 0,
+    customName: '',
+    customPrice: '',
+    qty: 1,
+    unitPrice: 0,
+    subtotal: '0.0'
+  };
+}
+
+function buildFormRows(count) {
+  return Array.from({ length: count }, () => buildEmptyFormRow());
+}
+
+function calcSubtotal(row, qty) {
+  return ((row.unitPrice || 0) * qty).toFixed(1);
+}
+
+function normalizeFormRow(row, catalog) {
+  if (catalog.length === 0) {
+    const name = (row.customName || '').trim();
+    const price = parseFloat(row.customPrice) || 0;
+    return { name, price, count: row.qty, valid: !!name && row.qty > 0 };
+  }
+  if (row.catalogIdx < 1 || row.catalogIdx > catalog.length) return null;
+  const p = catalog[row.catalogIdx - 1];
+  return { name: p.name, price: p.price, count: row.qty, valid: row.qty > 0 };
+}
+
+function buildNewOrder(name, items, maxOrigIdx) {
+  return {
+    id: generateId(),
+    customerName: name,
+    items: items.map(i => ({ name: i.name, count: i.count, price: i.price })),
+    status: 'normal',
+    totalPrice: items.reduce((s, i) => s + i.count * i.price, 0).toFixed(1),
+    originalIndex: maxOrigIdx + 1
+  };
+}
+
+function validateAddForm(name, formRows, catalog) {
+  if (!name.trim()) return { ok: false, msg: '请填写预订人姓名' };
+  const items = formRows.map(r => normalizeFormRow(r, catalog)).filter(Boolean);
+  const validItems = items.filter(i => i.valid);
+  if (!validItems.length) return { ok: false, msg: '至少填写一个有效品类' };
+  return { ok: true, items: validItems };
 }
 
 Page({
@@ -194,8 +270,10 @@ Page({
     const inventoryStats = calculateInventoryStats(orders);
     const sortedOrders = sortOrders(orders);
     const syncJson = generateSyncJson(orders);
+    const productCatalog = extractProductCatalog(orders);
+    const productCatalogNames = getCatalogNames(productCatalog);
 
-    this.setData({ orders, stats, inventoryStats, sortedOrders, syncJson });
+    this.setData({ orders, stats, inventoryStats, sortedOrders, syncJson, productCatalog, productCatalogNames });
     saveOrders(orders);
   },
 
@@ -296,7 +374,113 @@ ${this.data.rawText}
       this.updateOrdersData(orders);
       wx.showToast({ title: '状态还原成功', icon: 'success' });
     } catch (e) {
+      console.error('[bread] parseSyncData failed:', e);
       wx.showToast({ title: '快照代码无效', icon: 'none' });
+    }
+  },
+
+  openAddSheet() {
+    const catalog = this.data.productCatalog;
+    this.setData({
+      addSheetVisible: true,
+      catalogEmpty: catalog.length === 0,
+      addFormName: '',
+      addFormRows: buildFormRows(1)
+    });
+    console.log('[bread] openAddSheet catalogSize=', catalog.length);
+  },
+
+  closeAddSheet() {
+    this.setData({ addSheetVisible: false });
+  },
+
+  onAddFormNameInput(e) {
+    this.setData({ addFormName: e.detail.value });
+  },
+
+  onCatalogPick(e) {
+    const idx = parseInt(e.detail.value);
+    const rowIdx = e.currentTarget.dataset.rowIdx;
+    const rows = this.data.addFormRows.map((r, i) => {
+      if (i !== rowIdx) return r;
+      const p = idx > 0 ? this.data.productCatalog[idx - 1] : null;
+      const unitPrice = p ? p.price : 0;
+      return { ...r, catalogIdx: idx, unitPrice, subtotal: calcSubtotal({ unitPrice }, r.qty) };
+    });
+    this.setData({ addFormRows: rows });
+  },
+
+  onCustomNameInput(e) {
+    const rowIdx = e.currentTarget.dataset.rowIdx;
+    const value = e.detail.value;
+    const rows = this.data.addFormRows.map((r, i) => i === rowIdx ? { ...r, customName: value } : r);
+    this.setData({ addFormRows: rows });
+  },
+
+  onCustomPriceInput(e) {
+    const rowIdx = e.currentTarget.dataset.rowIdx;
+    const value = e.detail.value;
+    const rows = this.data.addFormRows.map((r, i) => {
+      if (i !== rowIdx) return r;
+      const price = parseFloat(value) || 0;
+      return { ...r, customPrice: value, unitPrice: price, subtotal: calcSubtotal({ unitPrice: price }, r.qty) };
+    });
+    this.setData({ addFormRows: rows });
+  },
+
+  updateRowQty(rowIdx, qty) {
+    const rows = this.data.addFormRows.map((r, i) =>
+      i === rowIdx ? { ...r, qty, subtotal: calcSubtotal(r, qty) } : r
+    );
+    this.setData({ addFormRows: rows });
+  },
+
+  onRowQtyInput(e) {
+    const rowIdx = e.currentTarget.dataset.rowIdx;
+    const value = Math.max(1, parseInt(e.detail.value) || 1);
+    this.updateRowQty(rowIdx, value);
+  },
+
+  incrementRowQty(e) {
+    const rowIdx = e.currentTarget.dataset.rowIdx;
+    this.updateRowQty(rowIdx, this.data.addFormRows[rowIdx].qty + 1);
+  },
+
+  decrementRowQty(e) {
+    const rowIdx = e.currentTarget.dataset.rowIdx;
+    this.updateRowQty(rowIdx, Math.max(1, this.data.addFormRows[rowIdx].qty - 1));
+  },
+
+  addFormRow() {
+    this.setData({ addFormRows: [...this.data.addFormRows, buildEmptyFormRow()] });
+  },
+
+  removeFormRow(e) {
+    const rowIdx = e.currentTarget.dataset.rowIdx;
+    if (this.data.addFormRows.length <= 1) return;
+    const rows = this.data.addFormRows.filter((_, i) => i !== rowIdx);
+    this.setData({ addFormRows: rows });
+  },
+
+  submitAddForm() {
+    const { addFormName: name, addFormRows: rows, productCatalog: catalog } = this.data;
+    const result = validateAddForm(name, rows, catalog);
+    if (!result.ok) {
+      console.warn('[bread] submitAddForm rejected:', result.msg, { name, rowsCount: rows.length });
+      wx.showToast({ title: result.msg, icon: 'none' });
+      return;
+    }
+    try {
+      const maxIdx = getMaxOriginalIndex(this.data.orders);
+      const newOrder = buildNewOrder(name, result.items, maxIdx);
+      const orders = [...this.data.orders, newOrder];
+      this.updateOrdersData(orders);
+      console.log('[bread] submitAddForm success:', { customer: name, items: result.items.length, orderId: newOrder.id });
+      this.setData({ addSheetVisible: false, addFormName: '', addFormRows: [] });
+      wx.showToast({ title: '预订成功', icon: 'success' });
+    } catch (err) {
+      console.error('[bread] submitAddForm failed:', err, { name, rows });
+      wx.showToast({ title: '提交失败', icon: 'none' });
     }
   }
 });

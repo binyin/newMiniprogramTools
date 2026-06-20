@@ -92,6 +92,9 @@
     </view>
   </section>
 
+  <!-- 悬浮新增按钮 -->
+  <view class="fab" hover-class="fab-hover" bindtap="openAddSheet">+</view>
+
   <!-- 底部同步栏 -->
   <footer class="sync-bar">
     <view class="sync-header">
@@ -104,4 +107,60 @@
     <input class="sync-input" placeholder="粘贴快照代码到此处，点击解析..." 
       value="{{syncJson}}" bindinput="onSyncJsonInput" />
   </footer>
+
+  <!-- 新增预订面板 -->
+  <view class="sheet-mask {{addSheetVisible ? 'show' : ''}}" bindtap="closeAddSheet"></view>
+  <view class="sheet {{addSheetVisible ? 'show' : ''}}">
+    <view class="sheet-handle"></view>
+    <text class="sheet-title">新增预订</text>
+
+    <text class="field-label">预订人姓名</text>
+    <input class="sheet-name-input" placeholder="请输入姓名" 
+      value="{{addFormName}}" bindinput="onAddFormNameInput" />
+
+    <text class="field-label">品类明细</text>
+    <view class="form-rows">
+      <view class="form-row" wx:for="{{addFormRows}}" wx:key="tempId">
+        <view class="form-row-top">
+          <!-- 有品类：picker 选择 -->
+          <picker wx:if="{{!catalogEmpty}}" class="form-picker" mode="selector" 
+            range="{{productCatalogNames}}" value="{{item.catalogIdx}}" 
+            bindchange="onCatalogPick" data-row-idx="{{index}}">
+            <view class="picker-display {{item.catalogIdx > 0 ? '' : 'placeholder'}}">
+              {{item.catalogIdx > 0 ? productCatalogNames[item.catalogIdx] : '请选择品类'}}
+            </view>
+          </picker>
+          <!-- 空品类降级：手动输入品类名+单价 -->
+          <view wx:else class="custom-inputs">
+            <input class="custom-name-input" placeholder="品类名" 
+              value="{{item.customName}}" bindinput="onCustomNameInput" data-row-idx="{{index}}" />
+            <input class="custom-price-input" type="digit" placeholder="单价" 
+              value="{{item.customPrice}}" bindinput="onCustomPriceInput" data-row-idx="{{index}}" />
+          </view>
+
+          <view class="qty-box">
+            <button class="qty-btn" bindtap="decrementRowQty" data-row-idx="{{index}}">-</button>
+            <input class="qty-input" type="number" value="{{item.qty}}" 
+              bindinput="onRowQtyInput" data-row-idx="{{index}}" />
+            <button class="qty-btn" bindtap="incrementRowQty" data-row-idx="{{index}}">+</button>
+          </view>
+
+          <view wx:if="{{addFormRows.length > 1}}" class="row-del" 
+            bindtap="removeFormRow" data-row-idx="{{index}}">×</view>
+        </view>
+
+        <view class="form-row-info" wx:if="{{item.unitPrice > 0}}">
+          <text class="row-unit">单价 ¥{{item.unitPrice}}</text>
+          <text class="row-subtotal">小计 ¥{{item.subtotal}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="add-row-btn" hover-class="add-row-btn-hover" bindtap="addFormRow">＋ 添加一行</view>
+
+    <view class="sheet-actions">
+      <button class="sheet-btn cancel" hover-class="sheet-btn-hover" bindtap="closeAddSheet">取消</button>
+      <button class="sheet-btn submit" hover-class="ai-btn-hover" bindtap="submitAddForm">提交预订</button>
+    </view>
+  </view>
 </view>
