@@ -1,0 +1,10 @@
+# 独立工程遗留：云端与运维脚本（云改造迁移到自有服务器前不入库）
+analyze_pipeline.py
+del_data_on_table.py
+deploy_*.sh
+init-cloud.sh
+logger-server.js
+gitNexus.md
+log-analysis.md
+log-architecture-proposal.html
+database/

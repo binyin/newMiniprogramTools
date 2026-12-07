@@ -1,0 +1,20 @@
+page,view,text,image,slider,switch,picker {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+page {
+  background: #000000;
+  color: #ffffff;
+}
+
+.container {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.ios-blue { color: #0A84FF; }
+.ios-green { color: #34C759; }
+.ios-gray { color: #8e8e93; }
+.ios-card { background: #1C1C1E; }
+.ios-input-bg { background: #2C2C2E; }

@@ -1,0 +1,273 @@
+const { logger, initRealtimeLog } = require('./utils/logger.js')
+const { MakeStoryController } = require('./services/makestory.controller')
+const { EntitlementService } = require('./services/entitlement.service')
+const { recoverCloudSession } = require('./utils/cloud-recovery.js')
+
+App({
+  entitlement: null,
+  _authReadyCallbacks: [],
+
+  async onLaunch() {
+    const bootStart = Date.now()
+    initRealtimeLog('panda')
+    logger.info('App', 'BootStart', { timestamp: bootStart })
+    try {
+      if (wx.cloud) {
+        const cloudStart = Date.now()
+        wx.cloud.init({
+          env: 'cloud1-0guiskpadbfb2681'
+        })
+        logger.info('App', 'CloudInitDone', { duration: Date.now() - cloudStart })
+      }
+      this.initUserAndAuth()
+      this.entitlement = new EntitlementService()
+      this.initStorage()
+      this.controller = new MakeStoryController({})      
+      this.initRecordingAuth()
+      logger.info('App', 'OnLaunchEnd', { duration: Date.now() - bootStart })
+    } catch (e) {
+      logger.error('App', 'onLaunch error', e, {})
+    }
+  },
+
+  async onShow(options) {
+    const rawQuery = options && options.query
+    let query = ''
+    if (typeof rawQuery === 'string') {
+      query = rawQuery
+    } else if (rawQuery && typeof rawQuery === 'object') {
+      const parts = []
+      for (const [k, v] of Object.entries(rawQuery)) {
+        if (v == null) continue
+        parts.push(k + '=' + (typeof v === 'string' ? v : String(v)))
+      }
+      query = parts.join('&')
+    } else if (rawQuery != null) {
+      query = String(rawQuery)
+    }
+    logger.info('App', 'OnShowReceived', {
+      hasQuery: !!query,
+      queryType: rawQuery == null ? 'null' : typeof rawQuery,
+      queryLength: query.length,
+      queryPreview: query.substring(0, 80),
+      source: !options ? 'undefined' : (options.query ? 'share_card_or_relaunch' : 'session_resume')
+    })
+    if (query) {
+      const app = getApp()
+      if (app && app.globalData) {
+        app.globalData.pendingShareQuery = { query, receivedAt: Date.now() }
+        logger.info('App', 'PendingShareQueryStored', {
+          queryLength: query.length,
+          queryPreview: query.substring(0, 80)
+        })
+      } else {
+        logger.warn('App', 'PendingShareQueryStoreFailed', { reason: 'no_globalData' })
+      }
+    }
+    await this.refreshSessionIfNeeded()
+  },
+
+  onHide() {
+  },
+
+  onError(error) {
+    logger.error('App', 'onError', error, {})
+  },
+
+  onPageNotFound(res) {
+  },
+
+  onUnhandledRejection(res) {
+    logger.error('App', 'onUnhandledRejection', new Error(res.reason), { promise: res.promise })
+  },
+
+  async refreshSessionIfNeeded() {
+    try {
+      const entitlement = this.entitlement
+      if (!entitlement) {
+        return
+      }
+
+      // auth 初始化未完成时跳过恢复，避免并发 getAuth 导致 token 互相 invalidate
+      if (!entitlement.getState()) {
+        logger.info('App', 'auth not initialized yet, skip recovery')
+        return
+      }
+
+      const openid = wx.getStorageSync('openid')
+      if (!openid) {
+        logger.info('App', 'init incomplete, skip session recovery')
+        return
+      }
+
+      const recovered = await recoverCloudSession()
+    } catch (e) {
+      logger.error('App', 'refreshSessionIfNeeded error', e, {})
+    }
+  },
+
+  initStorage() {
+    try {
+      const defaults = {
+        playbackSpeed: 1.0,
+        bgmRatio: 30,
+        darkMode: true,
+        currentStory: null,
+        playProgress: 0,
+        autoFadeMinutes: 30
+      }
+      for (const key in defaults) {
+        if (!wx.getStorageSync(key)) {
+          wx.setStorageSync(key, defaults[key])
+        }
+      }
+    } catch (e) {
+      logger.error('App', 'initStorage error', e, {})
+    }
+  },
+
+  async initUserAndAuth() {
+    const authStart = Date.now()
+    logger.info('App', 'GetAuthStart', { timestamp: authStart })
+    try {
+      const authResult = await wx.cloud.callFunction({
+        name: 'getAuth',
+        data: {}
+      })
+      const authData = authResult.result || {}
+      logger.info('App', 'GetAuthDone', { duration: Date.now() - authStart, code: authData.code })
+
+      if (authData.code === 0) {
+        const openid = authData.openid
+        if (!openid) {
+          logger.error('App', 'getAuth openid missing', new Error('getAuth openid missing'), {})
+          return
+        }
+        wx.setStorageSync('openid', openid)
+        this.globalData.authToken = authData.token
+        wx.setStorageSync('auth_data', authData)
+        wx.setStorageSync('userData', authData)
+
+        // 登录后获取自定义角色数量上限并缓存
+        this._loadAndCacheRoleLimit(authData)
+
+        this.entitlement?.init(authData)
+        this.controller?.setCredentials(openid, authData.token)
+        logger.info('App', 'getAuth suc', { msg: authData.msg })
+        this._notifyAuthReady()
+      } else {
+        logger.error('App', 'getAuth failed', new Error(authData.msg || 'getAuth failed'), { msg: authData.msg })
+      }
+    } catch (e) {
+      logger.error('App', 'initUserAndAuth error', e, {})
+    }
+  },
+
+  async _loadAndCacheRoleLimit(authData) {
+    const DEFAULT_CUSTOM_ROLE_LIMIT = 5
+    try {
+      const result = await wx.cloud.callFunction({
+        name: 'getConfig',
+        data: { key: 'custom_role_limit' }
+      })
+      const configRes = result.result || {}
+      const limit = (configRes.code === 0 && Number(configRes.config) > 0)
+        ? Number(configRes.config)
+        : DEFAULT_CUSTOM_ROLE_LIMIT
+      authData.custom_role_limit = limit
+      wx.setStorageSync('auth_data', authData)
+      logger.info('App', 'roleLimit cached', { limit })
+    } catch (e) {
+      logger.warn('App', 'getConfig roleLimit failed, fallback to default', { error: e.message })
+      authData.custom_role_limit = DEFAULT_CUSTOM_ROLE_LIMIT
+      wx.setStorageSync('auth_data', authData)
+    }
+  },
+
+  initMakeStoryController(openid, token) {
+    const t = Date.now()
+    this.controller = new MakeStoryController({})
+    this.controller.setCredentials(openid, token)
+    logger.info('App', 'ControllerCreated', { duration: Date.now() - t })
+  },
+
+  async checkMembership(openid) {
+    try {
+      const result = await wx.cloud.callFunction({
+        name: 'checkMembership',
+        data: { openid }
+      })
+      const r = result.result || {}
+      return {
+        membership_type: r.membership_type || 0,
+        remaining_quota: r.remaining_quota || 0,
+        expire_date: r.expire_date || null,
+        allowed: r.allowed
+      }
+    } catch (e) {
+      logger.error('App', 'checkMembership error', e, {})
+      return { membership_type: 0, remaining_quota: 0, expire_date: null }
+    }
+  },
+
+  async initRecordingAuth() {
+    const t0 = Date.now()
+    logger.info('App', 'RecordingAuthStart', { timestamp: t0 })
+    try {
+      const setting = await wx.getSetting()
+      const authSetting = setting.authSetting || {}
+      logger.info('App', 'GetSettingDone', { duration: Date.now() - t0, record: authSetting['scope.record'] })
+      
+      if (authSetting['scope.record'] === true) {
+        wx.setStorageSync('recordingAuth', 'authorized')
+        logger.info('App', 'RecordingAuthDone', { duration: Date.now() - t0, result: 'authorized' })
+        return
+      }
+      
+      if (authSetting['scope.record'] === false) {
+        wx.setStorageSync('recordingAuth', 'denied')
+        try {
+          await wx.authorize({ scope: 'scope.record' })
+          wx.setStorageSync('recordingAuth', 'authorized')
+          logger.info('App', 'RecordingAuthDone', { duration: Date.now() - t0, result: 'authorized_after_prompt' })
+          return
+        } catch (e) {
+          logger.info('App', 'AuthorizeRecordPromptDenied', { duration: Date.now() - t0 })
+        }
+        logger.info('App', 'RecordingAuthDone', { duration: Date.now() - t0, result: 'denied' })
+        return
+      }
+      
+      await wx.authorize({ scope: 'scope.record' })
+      wx.setStorageSync('recordingAuth', 'authorized')
+      logger.info('App', 'RecordingAuthDone', { duration: Date.now() - t0, result: 'authorized_first' })
+    } catch (e) {
+      wx.setStorageSync('recordingAuth', 'denied')
+      logger.info('App', 'RecordingAuthDone', { duration: Date.now() - t0, result: 'error' })
+    }
+  },
+
+  _notifyAuthReady() {
+    this.globalData.authReady = true
+    for (const cb of this._authReadyCallbacks) {
+      cb()
+    }
+    this._authReadyCallbacks = []
+  },
+
+  onAuthReady(callback) {
+    if (this.globalData.authReady) {
+      callback()
+    } else {
+      this._authReadyCallbacks.push(callback)
+    }
+  },
+
+  globalData: {
+    storyManager: null,
+    audioContext: null,
+    authToken: null,
+    authReady: false,
+    pendingShareQuery: null
+  }
+})
