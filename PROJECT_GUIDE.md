@@ -15,7 +15,10 @@ core/log.js                    # 结构化日志
 core/storage.js                # 命名空间存储 createStore()
 core/tool-session.js           # 工具资源袋 createToolSession()
 core/recent.js                 # 最近使用读写
-scripts/check-architecture.js  # 架构守卫
+scripts/check-architecture.js  # 架构守卫（分包注册 / 禁 globalData / 禁跨包 require / 页面路径前缀 / 云实例边界）
+scripts/check-package-size.js  # 分包体积守卫（按 packOptions.ignore 统计有效体积，上限 1.8M）
+scripts/lib/pack-ignore.js     # 打包忽略规则解析（folder/file/suffix/prefix）
+scripts/tests/                 # 守卫自身的回归测试（node --test scripts/tests/）
 ```
 
 ### 加载与隔离
@@ -33,7 +36,9 @@ scripts/check-architecture.js  # 架构守卫
 2. 在 `app.json` 的 `subPackages` 注册 `{ "root": "packages/{tool}", "pages": [...] }`。
 3. 在 `config/tools.js` 增加 `{ id, name, icon, desc, page, themeColor }`，`page` 指向入口页，数组顺序即目录顺序。
 4. 页面接入 `createToolSession` 与 `createStore`，在 `onUnload` 释放。
-5. 运行 `node scripts/check-architecture.js`。
+5. 运行 `node scripts/check-architecture.js` 与 `node scripts/check-package-size.js`。
+6. 分包内所有页面路径（`navigateTo`/`redirectTo`/`reLaunch`/分享 `path`）必须带 `/packages/{tool}/` 前缀；守卫会拦截漏写前缀的跳转。
+7. 新增文件若不该随小程序上传，在 `project.config.json` 的 `packOptions.ignore` 登记（体积守卫与真实打包共用这份清单）。
 
 ## Tools in This Collection
 
