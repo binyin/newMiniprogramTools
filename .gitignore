@@ -8,3 +8,4 @@ npm.test.txt
 debug/
 minitest/
 openspec/
+packages/*/cloudfunctions/

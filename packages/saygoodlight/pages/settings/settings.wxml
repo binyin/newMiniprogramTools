@@ -1,0 +1,221 @@
+<view class="container">
+
+  <!-- 模块一：会员中心 (将会员状态与兑换功能融合) -->
+  <view class="setting-section">
+    <text class="section-title">会员中心</text>
+    <view class="card premium-card">
+      
+      <!-- 会员状态横幅 -->
+      <view class="vip-status">
+        <view class="vip-info">
+          <text class="vip-value {{isVip ? 'is-vip' : ''}}">
+            {{isVip ? '会员 (至 ' + expireDate + ')' : '未开通'}}
+          </text>
+        </view>
+      </view>
+
+      <view class="divider"></view>
+
+      <!-- 兑换码区域：内嵌式无缝设计 -->
+      <view class="redeem-box">
+        <text class="redeem-desc">拥有兑换码？立即激活故事特权</text>
+        <view class="redeem-input-group">
+          <input 
+            class="redeem-input" 
+            placeholder="输入 12 位兑换码" 
+            placeholder-class="ph-color" 
+            maxlength="12" 
+            value="{{redeemCode}}" 
+            bindinput="onRedeemCodeInput"
+            bindblur="onRedeemCodeBlur"
+          />
+          <button 
+            class="redeem-btn {{redeemCode.length > 0 ? 'active' : ''}}" 
+            bindtap="onRedeemSubmit" 
+            loading="{{redeemLoading}}">
+            兑换
+          </button>
+        </view>
+        <text class="redeem-message" wx:if="{{redeemMessage}}">{{redeemMessage}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 模块二：声音角色选择 -->
+  <view class="setting-section">
+    <text class="section-title">声音角色</text>
+    <view class="card role-selection-card">
+      <view class="role-grid">
+        <view
+          wx:for="{{allRoles}}"
+          wx:key="id"
+          class="role-item {{selectedRoleId === item.id ? 'selected' : ''}}"
+          bindtap="onRoleSelect"
+          data-id="{{item.id}}"
+        >
+          <view class="role-icon">
+            <image class="role-icon-img" src="{{item.icon}}" mode="aspectFit"></image>
+          </view>
+          <text class="role-name">{{item.name}}</text>
+          <text class="role-style" wx:if="{{item.style}}">{{item.style}}</text>
+
+          <view
+            wx:if="{{!item.isBuiltIn}}"
+            class="delete-btn"
+            catchtap="onDeleteCustomRole"
+            data-id="{{item.rawId}}"
+            data-name="{{item.name}}"
+          >
+            <text class="delete-icon">✕</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 添加角色按钮 -->
+      <view class="add-role-section">
+        <view class="divider"></view>
+        <view class="add-role-btn" bindtap="onShowAddRoleModal">
+          <text class="add-icon">+</text>
+          <text class="add-text">添加自定义角色</text>
+          <text class="quota-text">剩余{{customRoleLimit - customRoleCount}}个</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 声纹使用同意弹窗 -->
+  <view class="modal-mask" wx:if="{{showConsentModal}}">
+    <view class="modal-mask-bg" bindtap="onHideConsentModal"></view>
+    <view class="modal-content">
+      <view class="modal-header">
+        <text class="modal-title">声纹使用授权</text>
+        <view class="modal-close" bindtap="onHideConsentModal">
+          <text>✕</text>
+        </view>
+      </view>
+
+      <view class="modal-body">
+        <view class="consent-content">
+          <text class="consent-text">为了创建您的个性化音色，我们需要使用您的声纹信息。</text>
+          <text class="consent-text">声纹信息将仅用于生成您的专属音色，不会用于其他用途。</text>
+          <text class="consent-text">根据微信平台要求，使用声纹信息前需要获得您的明确同意。</text>
+          
+          <view class="consent-checkbox" bindtap="onConsentCheckChange">
+            <view class="checkbox-icon {{consentChecked ? 'checked' : ''}}">
+              <text wx:if="{{consentChecked}}">✓</text>
+            </view>
+            <text class="checkbox-label">我已阅读并同意使用我的声纹信息</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="modal-footer">
+        <button class="modal-btn cancel" bindtap="onHideConsentModal">取消</button>
+        <button class="modal-btn confirm" bindtap="onConsentConfirm">确认</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 添加自定义角色弹窗 -->
+  <view class="modal-mask" wx:if="{{showAddRoleModal}}">
+    <view class="modal-mask-bg" bindtap="onHideAddRoleModal"></view>
+    <view class="modal-content">
+      <view class="modal-header">
+        <text class="modal-title">添加自定义角色</text>
+        <view class="modal-close" bindtap="onHideAddRoleModal">
+          <text>✕</text>
+        </view>
+      </view>
+
+      <view class="modal-body">
+        <view class="input-group">
+          <text class="input-label">角色名称</text>
+          <input 
+            class="modal-input" 
+            placeholder="请输入角色名称" 
+            value="{{newRoleName}}" 
+            bindinput="onNewRoleNameInput"
+            maxlength="10"
+          />
+        </view>
+
+        <view class="recording-section">
+          <text class="recording-title">录制你的专属声音</text>
+          <text class="recording-tip">请找一个安静环境，用普通话朗读，读完立即点击"停止录音"</text>
+
+          <view class="recording-script">
+            <text class="recording-script-label">照着朗读（7–12 秒）</text>
+            <text class="recording-script-text">在一无所知中，梦里的一天结束了。一个新的轮回便会开始，让我们一起走进故事世界。</text>
+          </view>
+
+          <view class="recording-controls">
+            <view class="record-btn {{isRecording ? 'recording' : ''}}" bindtap="{{isRecording ? 'onStopRecording' : 'onStartRecording'}}">
+              <text class="record-text">{{isRecording ? recordingDuration + '秒 · 停止录音' : '开始录音'}}</text>
+            </view>
+
+            <view class="preview-btn {{recordedFilePath ? '' : 'disabled'}}" bindtap="onPreviewRecording">
+              <text class="preview-text">试听</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="modal-footer">
+        <button class="modal-btn cancel" bindtap="onHideAddRoleModal">取消</button>
+        <button class="modal-btn confirm" bindtap="onSubmitNewRole">确认添加</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 模块三：播放体验 (滑块与选择器) -->
+  <view class="setting-section">
+    <text class="section-title">睡眠与播放</text>
+    <view class="card">
+      
+      <view class="row-item">
+        <text class="row-label">自动淡出</text>
+        <picker mode="selector" value="{{autoFadeMinutes === 15 ? 0 : autoFadeMinutes === 30 ? 1 : autoFadeMinutes === 45 ? 2 : 3}}" range="{{[15, 30, 45, 60]}}" bindchange="onAutoFadeChange">
+          <view class="value-with-arrow">
+            <text>{{autoFadeMinutes}} 分钟</text>
+            <view class="arrow"></view>
+          </view>
+        </picker>
+      </view>
+
+      <view class="slider-item">
+        <view class="slider-header">
+          <text class="row-label">语速</text>
+          <text class="slider-value-text">{{playbackSpeed}}x</text>
+        </view>
+        <view class="slider-track-box">
+          <slider class="custom-slider" block-size="16" block-color="#fff" activeColor="#0A84FF" backgroundColor="#3A3A3C" min="0.8" max="1.5" step="0.1" value="{{playbackSpeed}}" bindchange="onSpeedChange"/>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 模块四：帮助与反馈 -->
+  <view class="setting-section">
+    <text class="section-title">帮助与反馈</text>
+    <view class="card">
+      <view class="row-item">
+        <view class="feedback-text">
+          <text class="row-label">意见反馈</text>
+          <text class="feedback-desc">公众号获取更多优惠信息</text>
+        </view>       
+      </view>
+      <view class="row-item no-border">
+        <view class="official-account-text">
+          <text class="row-label">关注公众号</text>
+          <text class="official-account-desc">开发者公众号:游牧码族</text>
+        </view>
+      </view>
+      <official-account class="official-account-component"></official-account>
+    </view>
+  </view>
+
+  <!-- 底部版本水印 -->
+  <view class="footer-version">
+    <text>晚安故事 v1.0.0</text>
+  </view>
+</view>

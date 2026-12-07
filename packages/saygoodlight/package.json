@@ -1,0 +1,19 @@
+{
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.0",
+    "miniprogram-automator": "^0.12.1",
+    "msedge-tts": "^2.1.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.6",
+    "wx-server-sdk": "^3.0.4"
+  },
+  "dependencies": {
+    "axios": "^1.16.0",
+    "crypto-js": "^4.2.0"
+  }
+}

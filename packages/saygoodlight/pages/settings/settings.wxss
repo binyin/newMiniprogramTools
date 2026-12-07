@@ -1,0 +1,706 @@
+/* 沉浸式纯黑底色与全局字体 */
+page {
+  background-color: #000000;
+  background-image: linear-gradient(to bottom, #0f0f1a 0%, #000000 60px);
+  background-repeat: no-repeat;
+  color: #F2F2F7;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  box-sizing: border-box;
+}
+
+.container {
+  padding: 0 16px 24px;
+}
+
+/* 模块标题 */
+.section-title {
+  font-size: 17px;
+  color: #F2F2F7;
+  font-weight: 600;
+  margin-left: 16px;
+  margin-bottom: 8px;
+  display: block;
+}
+
+/* 模块化圆角卡片 */
+.setting-section {
+  margin-bottom: 24px;
+}
+.card {
+  background-color: #1C1C1E;
+  border-radius: 16px;
+  padding: 4px 0;
+  overflow: hidden;
+}
+
+/* --- 账户与兑换码专属设计 --- */
+.premium-card {
+  background: #1C1C1E;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.vip-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 20px;
+}
+.vip-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.vip-value {
+  font-size: 17px;
+  font-weight: 600;
+  color: #F2F2F7;
+}
+.vip-value.is-vip {
+  color: #F2F2F7;
+}
+
+.divider {
+  height: 1px;
+  background-color: rgba(255, 255, 255, 0.08);
+  margin: 0 20px;
+}
+
+.redeem-box {
+  padding: 12px 20px 16px;
+}
+.redeem-desc {
+  font-size: 12px;
+  color: #8E8E93;
+  margin-bottom: 12px;
+  display: block;
+}
+
+/* 核心优化：内嵌式输入框与按钮 */
+.redeem-input-group {
+  display: flex;
+  align-items: center;
+  background-color: #000000;
+  border-radius: 12px;
+  padding: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.redeem-input {
+  flex: 1;
+  height: 44px;
+  padding: 0 16px;
+  font-size: 14px;
+  color: #F2F2F7;
+}
+.ph-color {
+  color: #8E8E93;
+}
+.redeem-btn {
+  height: 38px;
+  line-height: 38px;
+  margin: 0;
+  padding: 0 20px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 8px;
+  background-color: #1C1C1E;
+  color: #8E8E93;
+  transition: all 0.2s ease;
+}
+.redeem-btn::after {
+  border: none;
+}
+.redeem-btn.active {
+  background-color: #0A84FF;
+  color: #F2F2F7;
+}
+
+.redeem-message {
+  display: block;
+  margin-top: 12px;
+  font-size: 12px;
+  color: #F2F2F7;
+  text-align: center;
+}
+
+/* --- 标准设置行 --- */
+.row-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 20px;
+  position: relative;
+}
+.row-item:not(.no-border)::after,
+.slider-item:not(.no-border)::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 20px;
+  right: 0;
+  height: 0.5px;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.row-label {
+  font-size: 17px;
+  color: #F2F2F7;
+}
+
+.value-with-arrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #8E8E93;
+  font-size: 17px;
+}
+
+.arrow {
+  width: 6px;
+  height: 6px;
+  border-top: 2px solid #8E8E93;
+  border-right: 2px solid #8E8E93;
+  transform: rotate(45deg);
+}
+
+/* --- 滑块布局优化 --- */
+.slider-item {
+  padding: 16px 20px;
+  position: relative;
+}
+.slider-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.slider-value-text {
+  font-size: 14px;
+  color: #0A84FF;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.slider-track-box {
+  display: flex;
+  align-items: center;
+}
+.custom-slider {
+  flex: 1;
+  margin: 0;
+}
+
+/* --- 角色选择卡片 --- */
+.role-selection-card {
+  padding: 8px 12px;
+}
+.role-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.role-item {
+  background-color: #1C1C1E;
+  border-radius: 12px;
+  padding: 12px 6px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.2s ease;
+  border: 2px solid transparent;
+  min-width: 0;
+  position: relative;
+}
+.role-item.selected {
+  border-color: #0A84FF;
+  background-color: #1C1C1E;
+}
+.role-icon {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.role-icon-img {
+  width: 36px;
+  height: 36px;
+}
+.role-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #F2F2F7;
+  text-align: center;
+  line-height: 1.2;
+  word-break: break-all;
+}
+.role-style {
+  font-size: 12px;
+  color: #8E8E93;
+  text-align: center;
+  line-height: 1.2;
+}
+.role-hint {
+  margin-top: 8px;
+  padding: 8px;
+  text-align: center;
+}
+.hint-text {
+  font-size: 12px;
+  color: #F2F2F7;
+}
+
+/* --- 自定义角色区域 --- */
+.custom-roles-section {
+  margin-top: 8px;
+}
+
+.sub-title {
+  font-size: 12px;
+  color: #8E8E93;
+  margin: 12px 8px 8px;
+  display: block;
+}
+
+.custom-role-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 0;
+}
+
+.custom-role-item {
+  background-color: #1C1C1E;
+  border-radius: 12px;
+  padding: 12px 6px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.2s ease;
+  border: 2px solid transparent;
+  position: relative;
+  min-width: 0;
+}
+
+.custom-role-item.selected {
+  border-color: #0A84FF;
+  background-color: #1C1C1E;
+}
+
+.delete-btn {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: #0A84FF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.delete-icon {
+  color: #F2F2F7;
+  font-size: 12px;
+  line-height: 12px;
+}
+
+.add-role-section {
+  margin-top: 8px;
+}
+
+.add-role-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  margin: 8px;
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+.add-icon {
+  font-size: 22px;
+  line-height: 22px;
+  color: #0A84FF;
+}
+
+.add-text {
+  font-size: 14px;
+  color: #0A84FF;
+}
+
+.quota-text {
+  font-size: 12px;
+  color: #8E8E93;
+}
+
+/* --- 弹窗样式 --- */
+.modal-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-mask-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.7);
+}
+
+.modal-content {
+  position: relative;
+  z-index: 1;
+  width: 85%;
+  max-width: 340px;
+  background-color: #1C1C1E;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.modal-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: #F2F2F7;
+}
+
+.modal-close {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  color: #8E8E93;
+}
+
+.modal-body {
+  padding: 20px;
+}
+
+.consent-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.consent-text {
+  font-size: 14px;
+  color: #F2F2F7;
+  line-height: 1.5;
+}
+
+.consent-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 12px;
+  background-color: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+}
+
+.checkbox-icon {
+  width: 20px;
+  height: 20px;
+  border: 2px solid #0A84FF;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: #F2F2F7;
+}
+
+.checkbox-icon.checked {
+  background-color: #0A84FF;
+}
+
+.checkbox-label {
+  font-size: 14px;
+  color: #F2F2F7;
+}
+
+.input-group {
+  margin-bottom: 20px;
+}
+
+.input-label {
+  font-size: 12px;
+  color: #8E8E93;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.modal-input {
+  width: 100%;
+  height: 44px;
+  background-color: #000000;
+  border-radius: 8px;
+  padding: 0 12px;
+  font-size: 14px;
+  color: #F2F2F7;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.recording-section {
+  margin-top: 20px;
+}
+
+.recording-title {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+  color: #F2F2F7;
+  margin-bottom: 6px;
+  line-height: 1.4;
+}
+
+.recording-tip {
+  display: block;
+  font-size: 12px;
+  color: #8E8E93;
+  background-color: rgba(255, 255, 255, 0.05);
+  padding: 8px 12px;
+  border-radius: 6px;
+  border-left: 3px solid #8E8E93;
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+.recording-script {
+  background-color: #1C1C1E;
+  border-radius: 10px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.recording-script-label {
+  display: block;
+  font-size: 12px;
+  color: #8E8E93;
+  margin-bottom: 10px;
+  letter-spacing: 0.5px;
+}
+
+.recording-script-text {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: #F2F2F7;
+  line-height: 1.7;
+  letter-spacing: 0.3px;
+}
+
+.recording-controls {
+  display: flex;
+  gap: 12px;
+}
+
+.record-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 52px;
+  background-color: #0A84FF;
+  border-radius: 12px;
+  border: none;
+  box-shadow: 0 2px 8px rgba(10, 132, 255, 0.3);
+}
+
+.record-btn.recording {
+  background-color: #8E8E93;
+  box-shadow: none;
+  animation: recordPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes recordPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.85; }
+}
+
+.record-text {
+  font-size: 14px;
+  font-weight: 600;
+  color: #F2F2F7;
+  letter-spacing: 0.3px;
+}
+
+.preview-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 88px;
+  height: 52px;
+  background-color: #1C1C1E;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.preview-btn.disabled {
+  opacity: 0.5;
+}
+
+.preview-text {
+  font-size: 14px;
+  color: #F2F2F7;
+}
+
+.modal-footer {
+  display: flex;
+  gap: 16px;
+  padding: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.modal-btn {
+  flex: 1;
+  height: 48px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-btn.cancel {
+  background-color: #2C2C2E;
+  color: #F2F2F7;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.modal-btn.confirm {
+  background-color: #0A84FF;
+  color: #F2F2F7;
+  box-shadow: 0 2px 8px rgba(10, 132, 255, 0.25);
+}
+
+/* --- 反馈模块样式 --- */
+.feedback-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.feedback-desc {
+  font-size: 12px;
+  color: #8E8E93;
+}
+
+.feedback-btn {
+  background-color: #1C1C1E;
+  color: #F2F2F7;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px 16px;
+  line-height: 1.5;
+}
+
+.feedback-btn::after {
+  border: none;
+}
+
+/* --- 关注公众号模块样式 --- */
+.official-account-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.official-account-desc {
+  font-size: 12px;
+  color: #8E8E93;
+}
+
+.official-account-component {
+  margin: 0 16px 16px;
+}
+
+/* --- 底部版本信息 --- */
+.footer-version {
+  text-align: center;
+  padding: 20px 0;
+  font-size: 12px;
+  color: #8E8E93;
+}
+
+.my-shares-section {
+  margin: 24rpx 32rpx;
+  padding: 24rpx;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 16rpx;
+}
+
+.my-shares-section .section-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #F2F2F7;
+  margin-bottom: 16rpx;
+}
+
+.my-shares-loading,
+.my-shares-empty {
+  font-size: 12px;
+  color: #8E8E93;
+  text-align: center;
+  padding: 16rpx 0;
+}
+
+.my-share-item {
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid rgba(255, 255, 255, 0.06);
+}
+
+.my-share-item:last-child {
+  border-bottom: none;
+}
+
+.my-share-prompt {
+  font-size: 14px;
+  color: #F2F2F7;
+  line-height: 1.4;
+  margin-bottom: 8rpx;
+  word-break: break-all;
+}
+
+.my-share-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: #8E8E93;
+}
+
+.my-share-voice-tag.default {
+  color: #8E8E93;
+}
+
+.my-share-time {
+  color: #8E8E93;
+}

@@ -53,6 +53,7 @@ function initStorage(): void {
 /** 申请录音权限并记录结果 */
 async function initRecordingAuth(): Promise<void> {
   const started = Date.now()
+  logger.info('App', 'RecordingAuthStart', { timestamp: started })
   try {
     const setting = await wx.getSetting()
     const authSetting = setting.authSetting || {}
@@ -208,7 +209,9 @@ export function boot(): void {
   initCloud()
   state.entitlement = new EntitlementService()
   initStorage()
+  const controllerStarted = Date.now()
   state.controller = new MakeStoryController({})
+  logger.info('App', 'ControllerCreated', { duration: Date.now() - controllerStarted })
   initRecordingAuth()
   initUserAndAuth()
   logger.info('App', 'OnLaunchEnd', { duration: Date.now() - started })

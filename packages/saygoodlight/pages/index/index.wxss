@@ -1,0 +1,153 @@
+/* 全局背景：深邃的午夜蓝黑 */
+page {
+  background: radial-gradient(circle at center, #1a1a2e 0%, #0f0f1a 100%);
+  overflow: hidden;
+}
+
+.header-minimal { position: fixed; top: 0; left: 0; right: 0; z-index: 200; display: flex; align-items: center; justify-content: space-between; padding: 100rpx 40rpx 20rpx; }
+.setting-icon { padding: 10rpx; opacity: 1; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.setting-icon-img { width: 44rpx; height: 44rpx; }
+.share-icon { display: flex; align-items: center; justify-content: center; padding: 6rpx; flex-shrink: 0; opacity: 1; }
+.share-icon-img { width: 44rpx; height: 44rpx; }
+
+/* --- 原有的 disk-section 和 whisper-zone 样式保持不变 --- */
+.disk-section { flex: 1; display: flex; justify-content: center; align-items: center; }
+.disk-wrapper { position: relative; width: 500rpx; height: 500rpx; border-radius: 50%; padding: 10rpx; background: #222; box-shadow: 0 20rpx 80rpx rgba(0,0,0,0.6), 0 0 0 10rpx rgba(255,255,255,0.05); transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+.main-cover { width: 100%; height: 100%; border-radius: 50%; opacity: 0.7; }
+.is-playing { animation: rotateDisk 30s linear infinite; animation-play-state: running; box-shadow: 0 0 100rpx rgba(245, 245, 220, 0.1); }
+.is-paused { animation: rotateDisk 30s linear infinite; animation-play-state: paused; box-shadow: 0 20rpx 80rpx rgba(0,0,0,0.6), 0 0 0 10rpx rgba(255,255,255,0.05); }
+.play-state-indicator { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+
+.header-title { color: #F5F5DC; font-size: 28rpx; letter-spacing: 4rpx; opacity: 0.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; text-align: center; }
+.whisper-zone { position: fixed; bottom: 100rpx; width: 100%; height: 330rpx; display: flex; align-items: center; justify-content: center; }
+.whisper-content { width: 80%; max-height: 330rpx; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.whisper-status { color: #F5F5DC; font-size: 34rpx; text-align: center; opacity: 0.5; display: flex; flex-direction: column; align-items: center; gap: 16rpx; }
+.whisper-status-text { display: block; }
+.auth-loading-blocks { display: flex; flex-direction: row; align-items: center; gap: 8rpx; }
+.auth-block { width: 8rpx; height: 8rpx; background: rgba(245, 245, 220, 0.2); border-radius: 2rpx; transition: background 0.2s ease; }
+.auth-block.is-active { background: #F5A89A; box-shadow: 0 0 8rpx rgba(245, 168, 154, 0.4); }
+.whisper-subtitle { color: #F5F5DC; font-size: 34rpx; line-height: 1.6; text-align: center; word-wrap: break-word; transition: opacity 0.3s; opacity: 0.5; }
+
+
+/* ================= 新增/修改的抽屉样式 ================= */
+.history-drawer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: rgba(26, 26, 46, 0.9);
+  border-top-left-radius: 40rpx;
+  border-top-right-radius: 40rpx;
+  backdrop-filter: blur(10px);
+  z-index: 100;
+  box-shadow: 0 -10rpx 40rpx rgba(0, 0, 0, 0.5);
+  transition: opacity 0.3s;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.history-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30rpx 0 20rpx;
+}
+
+.drawer-handle {
+  width: 80rpx;
+  height: 8rpx;
+  background-color: rgba(245, 245, 220, 0.3);
+  border-radius: 4rpx;
+}
+
+.history-strip {
+  display: flex;
+  justify-content: center;
+  gap: 25rpx;
+  overflow: hidden;
+  transition: max-height 0.3s ease, opacity 0.3s;
+}
+
+.history-strip.expanded {
+  max-height: 200rpx;
+  opacity: 1;
+  padding-bottom: 40rpx;
+}
+
+.history-strip.collapsed {
+  max-height: 0;
+  opacity: 0;
+}
+
+.history-empty { color: rgba(245, 245, 220, 0.3); font-size: 24rpx; padding: 20rpx; }
+.history-thumb { width: 80rpx; height: 80rpx; border-radius: 50%; border: 2rpx solid rgba(245, 245, 220, 0.2); filter: grayscale(40%); }
+
+/* ================= 新增/修改的水波纹特效 ================= */
+.ripple-wrapper {
+  position: fixed;
+  width: 0;
+  height: 0;
+  z-index: 999;
+  pointer-events: none;
+}
+
+/* 内圈波纹：从手指触摸面积开始扩散 */
+.ripple {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(10, 132, 255, 0.5) 0%, rgba(10, 132, 255, 0.15) 40%, rgba(10, 132, 255, 0) 70%);
+  opacity: 0;
+}
+
+/* 外圈波纹：同心圆扩散 */
+.ripple-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  border: 3rpx solid rgba(10, 132, 255, 0.3);
+  opacity: 0;
+}
+
+.vibe-active .ripple {
+  animation: rippleInner 2.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+}
+.vibe-active .ripple-delay-1 {
+  animation-delay: 0.8s;
+}
+.vibe-active .ripple-delay-2 {
+  animation-delay: 1.6s;
+}
+
+.vibe-active .ripple-ring {
+  animation: rippleOuter 2.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+}
+.vibe-active .ripple-ring.ring-delay-1 {
+  animation-delay: 0.8s;
+}
+.vibe-active .ripple-ring.ring-delay-2 {
+  animation-delay: 1.6s;
+}
+
+@keyframes rotateDisk { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+
+/* 内圈波纹：从触摸面积(120rpx)开始，扩散到更大范围 */
+@keyframes rippleInner {
+  0% { width: 120rpx; height: 120rpx; opacity: 0.9; }
+  30% { opacity: 0.6; }
+  100% { width: 1200rpx; height: 1200rpx; opacity: 0; }
+}
+
+/* 外圈波纹：边框式同心圆扩散 */
+@keyframes rippleOuter {
+  0% { width: 100rpx; height: 100rpx; opacity: 0.7; border-width: 4rpx; }
+  50% { opacity: 0.4; border-width: 2rpx; }
+  100% { width: 1500rpx; height: 1500rpx; opacity: 0; border-width: 1rpx; }
+}

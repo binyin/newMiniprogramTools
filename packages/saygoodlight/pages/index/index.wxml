@@ -1,0 +1,44 @@
+<view class="container app-page" bindtouchstart="onTouchStart" bindtouchmove="onTouchMove" bindtouchend="onTouchEnd" bindtouchcancel="onTouchCancel">
+  
+  <!-- 1. 标题栏：左设置 / 中标题 -->
+  <view class="header-minimal">
+    <view class="icon-btn setting-icon" bindtap="toggleSettings">
+      <image class="setting-icon-img" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiM4RkE4OUEiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjMiLz48cGF0aCBkPSJNMTkuNCAxNWExLjY1IDEuNjUgMCAwIDAgLjMzIDEuODJsLjA2LjA2YTIgMiAwIDEgMS0yLjgzIDIuODNsLS4wNi0uMDZhMS42NSAxLjY1IDAgMCAwLTEuODItLjMzIDEuNjUgMS42NSAwIDAgMC0xIDEuNTFWMjFhMiAyIDAgMCAxLTQgMHYtLjA5YTEuNjUgMS42NSAwIDAgMC0xLTEuNTEgMS42NSAxLjY1IDAgMCAwLTEuODIuMzNsLS4wNi4wNmEyIDIgMCAxIDEtMi44My0yLjgzbC4wNi0uMDZhMS42NSAxLjY1IDAgMCAwIC4zMy0xLjgyIDEuNjUgMS42NSAwIDAgMC0xLjUxLTFIM2EyIDIgMCAwIDEgMC00aC4wOWExLjY1IDEuNjUgMCAwIDAgMS41MS0xIDEuNjUgMS42NSAwIDAgMC0uMzMtMS44MmwtLjA2LS4wNmEyIDIgMCAxIDEgMi44My0yLjgzbC4wNi4wNmExLjY1IDEuNjUgMCAwIDAgMS44Mi4zM2gwYTEuNjUgMS42NSAwIDAgMCAxLTEuNTFWM2EyIDIgMCAwIDEgNCAwdi4wOWExLjY1IDEuNjUgMCAwIDAgMSAxLjUxaDBhMS42NSAxLjY1IDAgMCAwIDEuODItLjMzbC4wNi0uMDZhMiAyIDAgMSAxIDIuODMgMi44M2wtLjA2LjA2YTEuNjUgMS42NSAwIDAgMC0uMzMgMS44MnYwYTEuNjUgMS42NSAwIDAgMCAxLjUxIDFIMjFhMiAyIDAgMCAxIDAgNGgtLjA5YTEuNjUgMS42NSAwIDAgMC0xLjUxIDF6Ii8+PC9zdmc+" mode="aspectFit"></image>
+    </view>
+    <view class="header-title">{{displayTitle || 'Panda睡前故事'}}</view>
+  </view>
+
+  <!-- 2. 封面与播放一体化 (黑胶唱片模式) -->
+  <view class="disk-section">
+    <view class="disk-wrapper {{isPlaying ? 'is-playing' : 'is-paused'}} {{recordingActive ? 'is-blur' : ''}}" bindtap="togglePlay">
+      <image class="main-cover" src="{{storyCover}}" mode="aspectFill"></image>
+    </view>
+  </view>
+
+  <!-- 4. 底部故事字幕区 (多行静态，段落切换淡入淡出) -->
+  <view class="whisper-zone">
+    <view class="whisper-content">
+      <view wx:if="{{statusText}}" class="whisper-status">
+        <text class="whisper-status-text">{{statusText}}</text>
+        <view class="auth-loading-blocks" wx:if="{{authLoadingBlocks.length > 0}}">
+          <view wx:for="{{authLoadingBlocks}}" wx:key="$index" class="auth-block {{item ? 'is-active' : ''}}"></view>
+        </view>
+      </view>
+      <view wx:else class="whisper-subtitle" style="opacity: {{fadeOpacity}};">
+        {{currentParagraphText}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 5. 录音时的触点水面波纹扩散效果 -->
+  <view class="ripple-wrapper {{recordingActive ? 'vibe-active' : ''}}" style="left: {{rippleX}}px; top: {{rippleY}}px;">
+    <block wx:if="{{recordingActive}}">
+      <view class="ripple"></view>
+      <view class="ripple ripple-delay-1"></view>
+      <view class="ripple ripple-delay-2"></view>
+      <view class="ripple-ring"></view>
+      <view class="ripple-ring ring-delay-1"></view>
+      <view class="ripple-ring ring-delay-2"></view>
+    </block>
+  </view>
+</view>
