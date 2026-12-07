@@ -256,8 +256,9 @@ Page({
     this.setData({ authLoadingBlocks: [] })
   },
 
-  onShow() {
-    bootstrap.handleShow().catch((e) => {
+  onShow(options) {
+    // 透传页面参数：暖启动（分享卡片再次进入）时 runtime 才能拿到新的 query
+    bootstrap.handleShow(options).catch((e) => {
       logger.error('Page', 'handleShow error', e)
     })
     const activeSession = this.controller?.getActiveSession?.()
