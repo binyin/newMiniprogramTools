@@ -655,7 +655,7 @@ export const APP_CONFIG = {
   }
 } as const;
 
-/** 固定开支默认项（与设计稿 demo-index.html 一致） */
+/** 固定开支默认项（与设计稿 docs/design/demo-index.html 一致） */
 export const DEFAULT_EXPENSES: FixedExpense[] = [
   { id: 1, name: '房租', amount: 3000, kind: 'monthly' },
   { id: 2, name: '人工', amount: 4000, kind: 'monthly' },
@@ -664,7 +664,7 @@ export const DEFAULT_EXPENSES: FixedExpense[] = [
   { id: 5, name: '燃气/油费', amount: 400, kind: 'monthly' }
 ];
 
-/** 产品默认种子（与设计稿 demo-index.html 一致；原「每件材料」落入 unitMaterials） */
+/** 产品默认种子（与设计稿 docs/design/demo-index.html 一致；原「每件材料」落入 unitMaterials） */
 export const DEFAULT_PRODUCTS: Product[] = [
   {
     id: 1,

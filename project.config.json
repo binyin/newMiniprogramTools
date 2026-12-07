@@ -30,33 +30,74 @@
   "simulatorPluginLibVersion": {},
   "packOptions": {
     "ignore": [
-      { "type": "folder", "value": "docs" },
-      { "type": "folder", "value": "scripts" },
-      { "type": "folder", "value": "packages/onlycost/hub" },
-      { "type": "folder", "value": "packages/onlycost/node_modules" },
-      { "type": "folder", "value": "packages/onlycost/src" },
-      { "type": "folder", "value": "packages/onlycost/tests" },
-      { "type": "folder", "value": "packages/onlycost/docs" },
-      { "type": "file", "value": "AGENTS.md" },
-      { "type": "file", "value": "PROJECT_GUIDE.md" },
-      { "type": "file", "value": "request.md" },
-      { "type": "file", "value": "packages/onlycost/AGENTS.md" },
-      { "type": "file", "value": "packages/onlycost/PROJECT.md" },
-      { "type": "file", "value": "packages/onlycost/README.md" },
-      { "type": "file", "value": "packages/onlycost/TASKS.md" },
-      { "type": "file", "value": "packages/onlycost/request.md" },
-      { "type": "file", "value": "packages/onlycost/demo-index.html" },
-      { "type": "file", "value": "packages/onlycost/package.json" },
-      { "type": "file", "value": "packages/onlycost/package-lock.json" },
-      { "type": "file", "value": "packages/onlycost/project.config.json" },
-      { "type": "file", "value": "packages/onlycost/project.private.config.json" },
-      { "type": "file", "value": "packages/onlycost/sitemap.json" },
-      { "type": "file", "value": "packages/onlycost/tsconfig.json" },
-      { "type": "file", "value": "main-index.html" },
-      { "type": "file", "value": "calc.html" },
-      { "type": "file", "value": "opencode_c.html" },
-      { "type": "file", "value": "馒头订单v2.html" },
-      { "type": "file", "value": "1180809969.jpg" }
+      {
+        "type": "folder",
+        "value": "docs"
+      },
+      {
+        "type": "folder",
+        "value": "scripts"
+      },
+      {
+        "type": "folder",
+        "value": "packages/onlycost/node_modules"
+      },
+      {
+        "type": "folder",
+        "value": "packages/onlycost/src"
+      },
+      {
+        "type": "folder",
+        "value": "packages/onlycost/tests"
+      },
+      {
+        "type": "folder",
+        "value": "packages/onlycost/docs"
+      },
+      {
+        "type": "file",
+        "value": "AGENTS.md"
+      },
+      {
+        "type": "file",
+        "value": "PROJECT_GUIDE.md"
+      },
+      {
+        "type": "file",
+        "value": "request.md"
+      },
+      {
+        "type": "file",
+        "value": "packages/onlycost/AGENTS.md"
+      },
+      {
+        "type": "file",
+        "value": "packages/onlycost/PROJECT.md"
+      },
+      {
+        "type": "file",
+        "value": "packages/onlycost/README.md"
+      },
+      {
+        "type": "file",
+        "value": "packages/onlycost/TASKS.md"
+      },
+      {
+        "type": "file",
+        "value": "packages/onlycost/request.md"
+      },
+      {
+        "type": "file",
+        "value": "packages/onlycost/package.json"
+      },
+      {
+        "type": "file",
+        "value": "packages/onlycost/package-lock.json"
+      },
+      {
+        "type": "file",
+        "value": "packages/onlycost/tsconfig.json"
+      }
     ],
     "include": []
   },

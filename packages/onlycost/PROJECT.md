@@ -6,8 +6,8 @@
 
 本文档是**给 AI 编码代理用的施工图**，不是产品文档。
 
-- **唯一事实来源**：设计稿 `demo-index.html`（视觉）、`成本核算与定价工具需求规格说明书 PRD.md`（算法与功能）。
-- **冲突裁决规则**：视觉冲突 → 以 `demo-index.html` 为准；算法/数值冲突 → 以 PRD 为准。
+- **唯一事实来源**：设计稿 `docs/design/demo-index.html`（视觉）、`成本核算与定价工具需求规格说明书 PRD.md`（算法与功能）。
+- **冲突裁决规则**：视觉冲突 → 以 `docs/design/demo-index.html` 为准；算法/数值冲突 → 以 PRD 为准。
 - **实现现状**：原生微信小程序（不使用 Uni-app、不使用云开发），已完成 3 Tab 骨架与全部核心算法，本文档描述的是**当前已落地的真实契约**，供后续扩展时对齐。
 
 > ⚠️ 前置说明中的 Uni-app/NestJS 描述是**早期规划**，当前代码为**原生小程序 + 本地 Storage**。不要据此改造前端架构。
@@ -123,7 +123,7 @@ pages  ──►  logic/domain.js  ──►  logic/calc.js
 
 ## 3. 设计系统契约（`app.wxss`）
 
-`demo-index.html` 的 `:root` 变量映射为小程序 `page{}` 上的同名 CSS 变量。**数值必须完全一致**，rpx = px × 2。
+`docs/design/demo-index.html` 的 `:root` 变量映射为小程序 `page{}` 上的同名 CSS 变量。**数值必须完全一致**，rpx = px × 2。
 
 ### 3.1 颜色与尺寸变量
 
@@ -240,7 +240,7 @@ Storage Key：`cost_counting_store_v1`
 }
 ```
 
-### 4.1 种子数据（必须与 `demo-index.html` 一致）
+### 4.1 种子数据（必须与 `docs/design/demo-index.html` 一致）
 
 - 开支：房租 3000、人工 4000、水费 200、电费 600、燃气/油费 400（合计 8200）
 - `days: 30`、`estimatedDailyOutput: 400`、`targetMargin: 0.6`

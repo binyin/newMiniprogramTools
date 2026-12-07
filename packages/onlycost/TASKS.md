@@ -15,7 +15,7 @@
 
 ## 阶段 3：UI 适配（patch_ui 分支内）
 - [ ] 页面 JS 改为调用 logic-layer（不直接碰算法）
-- [ ] 保留现有设计（demo-index.html）
+- [ ] 保留现有设计（docs/design/demo-index.html）
 
 ## 阶段 4：验证与提交
 - [ ] 契约边界测试
