@@ -1,0 +1,241 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.refreshSessionIfNeeded = refreshSessionIfNeeded;
+exports.checkMembership = checkMembership;
+exports.handleLaunchQuery = handleLaunchQuery;
+exports.handleShow = handleShow;
+exports.boot = boot;
+exports.onAuthReady = onAuthReady;
+exports.getEntitlement = getEntitlement;
+/**
+ * 分包启动编排：替代独立小程序的 App()。
+ *
+ * 职责
+ *   - boot()：幂等启动（云初始化、默认存储、控制器、录音授权、登录）
+ *   - handleLaunchQuery(options)：保存分享 query，供暖启动消费
+ *   - handleShow(options)：回到前台时保存 query 并恢复会话
+ *   - onAuthReady(cb)：登录就绪回调
+ *   - getEntitlement()：取会员权益服务
+ *
+ * 错误处理：所有失败只记日志，不抛出，避免阻断页面渲染。
+ */
+const logger_1 = require("../utils/logger");
+const makestory_controller_1 = require("../services/makestory.controller");
+const entitlement_service_1 = require("../services/entitlement.service");
+const cloud_recovery_1 = require("../utils/cloud-recovery");
+const config_1 = require("./config");
+const state_1 = require("./state");
+let booted = false;
+/** 初始化云开发（失败只记录，不阻断页面） */
+function initCloud() {
+    try {
+        if (!wx.cloud)
+            return;
+        const started = Date.now();
+        wx.cloud.init({ env: config_1.CLOUD_ENV });
+        logger_1.logger.info('App', 'CloudInitDone', { duration: Date.now() - started });
+    }
+    catch (e) {
+        logger_1.logger.error('App', 'initCloud error', e, {});
+    }
+}
+/** 写入本地默认配置 */
+function initStorage() {
+    try {
+        const defaults = {
+            playbackSpeed: 1.0,
+            bgmRatio: 30,
+            darkMode: true,
+            currentStory: null,
+            playProgress: 0,
+            autoFadeMinutes: 30
+        };
+        Object.keys(defaults).forEach((key) => {
+            if (!wx.getStorageSync(key))
+                wx.setStorageSync(key, defaults[key]);
+        });
+    }
+    catch (e) {
+        logger_1.logger.error('App', 'initStorage error', e, {});
+    }
+}
+/** 申请录音权限并记录结果 */
+async function initRecordingAuth() {
+    const started = Date.now();
+    try {
+        const setting = await wx.getSetting();
+        const authSetting = setting.authSetting || {};
+        logger_1.logger.info('App', 'GetSettingDone', { duration: Date.now() - started, record: authSetting['scope.record'] });
+        if (authSetting['scope.record'] === true) {
+            wx.setStorageSync('recordingAuth', 'authorized');
+            return;
+        }
+        await wx.authorize({ scope: 'scope.record' });
+        wx.setStorageSync('recordingAuth', 'authorized');
+    }
+    catch (e) {
+        wx.setStorageSync('recordingAuth', 'denied');
+        logger_1.logger.info('App', 'RecordingAuthDone', { duration: Date.now() - started, result: 'denied' });
+    }
+}
+/** 拉取并缓存自定义角色数量上限 */
+async function loadRoleLimit(authData) {
+    const DEFAULT_CUSTOM_ROLE_LIMIT = 5;
+    try {
+        const result = await wx.cloud.callFunction({ name: 'getConfig', data: { key: 'custom_role_limit' } });
+        const configRes = result.result || {};
+        const limit = configRes.code === 0 && Number(configRes.config) > 0 ? Number(configRes.config) : DEFAULT_CUSTOM_ROLE_LIMIT;
+        authData.custom_role_limit = limit;
+        wx.setStorageSync('auth_data', authData);
+        logger_1.logger.info('App', 'roleLimit cached', { limit });
+    }
+    catch (e) {
+        authData.custom_role_limit = DEFAULT_CUSTOM_ROLE_LIMIT;
+        wx.setStorageSync('auth_data', authData);
+        logger_1.logger.warn('App', 'getConfig roleLimit failed, fallback to default', { error: e.message });
+    }
+}
+/** 拉取登录态并初始化会员权益 */
+async function initUserAndAuth() {
+    const started = Date.now();
+    logger_1.logger.info('App', 'GetAuthStart', { timestamp: started });
+    try {
+        const authResult = await wx.cloud.callFunction({ name: 'getAuth', data: {} });
+        const authData = authResult.result || {};
+        logger_1.logger.info('App', 'GetAuthDone', { duration: Date.now() - started, code: authData.code });
+        if (authData.code !== 0) {
+            logger_1.logger.error('App', 'getAuth failed', new Error(authData.msg || 'getAuth failed'), { msg: authData.msg });
+            return;
+        }
+        if (!authData.openid) {
+            logger_1.logger.error('App', 'getAuth openid missing', new Error('getAuth openid missing'), {});
+            return;
+        }
+        wx.setStorageSync('openid', authData.openid);
+        (0, state_1.setAuthToken)(authData.token);
+        wx.setStorageSync('auth_data', authData);
+        wx.setStorageSync('userData', authData);
+        await loadRoleLimit(authData);
+        state_1.state.entitlement?.init(authData);
+        state_1.state.controller?.setCredentials(authData.openid, authData.token);
+        logger_1.logger.info('App', 'getAuth suc', { msg: authData.msg });
+        notifyAuthReady();
+    }
+    catch (e) {
+        logger_1.logger.error('App', 'initUserAndAuth error', e, {});
+    }
+}
+/** 通知所有等待登录就绪的回调 */
+function notifyAuthReady() {
+    (0, state_1.markAuthReady)().forEach((cb) => {
+        try {
+            cb();
+        }
+        catch (e) {
+            logger_1.logger.error('App', 'authReady callback error', e, {});
+        }
+    });
+}
+/** 恢复到前台时恢复云端会话 */
+async function refreshSessionIfNeeded() {
+    try {
+        const entitlement = state_1.state.entitlement;
+        if (!entitlement || !entitlement.getState())
+            return;
+        const openid = wx.getStorageSync('openid');
+        if (!openid)
+            return;
+        await (0, cloud_recovery_1.recoverCloudSession)();
+    }
+    catch (e) {
+        logger_1.logger.error('App', 'refreshSessionIfNeeded error', e, {});
+    }
+}
+/** 查询会员状态 */
+async function checkMembership(openid) {
+    try {
+        const result = await wx.cloud.callFunction({ name: 'checkMembership', data: { openid } });
+        const r = result.result || {};
+        return {
+            membership_type: r.membership_type || 0,
+            remaining_quota: r.remaining_quota || 0,
+            expire_date: r.expire_date || null,
+            allowed: r.allowed
+        };
+    }
+    catch (e) {
+        logger_1.logger.error('App', 'checkMembership error', e, {});
+        return { membership_type: 0, remaining_quota: 0, expire_date: null };
+    }
+}
+/** 把 options.query 规整为查询串 */
+function normalizeQuery(rawQuery) {
+    if (typeof rawQuery === 'string')
+        return rawQuery;
+    if (rawQuery && typeof rawQuery === 'object') {
+        const parts = [];
+        for (const key of Object.keys(rawQuery)) {
+            const value = rawQuery[key];
+            if (value == null)
+                continue;
+            parts.push(key + '=' + (typeof value === 'string' ? value : String(value)));
+        }
+        return parts.join('&');
+    }
+    if (rawQuery != null)
+        return String(rawQuery);
+    return '';
+}
+/** 保存分享 query（暖启动消费用） */
+function handleLaunchQuery(options) {
+    try {
+        const rawQuery = options ? options.query : null;
+        const query = normalizeQuery(rawQuery);
+        logger_1.logger.info('App', 'OnShowReceived', {
+            hasQuery: !!query,
+            queryType: rawQuery == null ? 'null' : typeof rawQuery,
+            queryLength: query.length,
+            queryPreview: query.substring(0, 80)
+        });
+        if (!query)
+            return;
+        (0, state_1.setPendingShareQuery)({ query, receivedAt: Date.now() });
+        logger_1.logger.info('App', 'PendingShareQueryStored', { queryLength: query.length });
+    }
+    catch (e) {
+        logger_1.logger.error('App', 'handleLaunchQuery error', e, {});
+    }
+}
+/** 回到前台：保存 query 并尝试恢复会话 */
+async function handleShow(options) {
+    handleLaunchQuery(options);
+    await refreshSessionIfNeeded();
+}
+/** 幂等启动分包运行时 */
+function boot() {
+    if (booted)
+        return;
+    booted = true;
+    const started = Date.now();
+    (0, logger_1.initRealtimeLog)(config_1.APP_LOG_TAG);
+    logger_1.logger.info('App', 'BootStart', { timestamp: started });
+    initCloud();
+    state_1.state.entitlement = new entitlement_service_1.EntitlementService();
+    initStorage();
+    state_1.state.controller = new makestory_controller_1.MakeStoryController({});
+    initRecordingAuth();
+    initUserAndAuth();
+    logger_1.logger.info('App', 'OnLaunchEnd', { duration: Date.now() - started });
+}
+/** 登录就绪回调：已就绪立即执行，否则排队 */
+function onAuthReady(callback) {
+    if (state_1.state.authReady) {
+        callback();
+        return;
+    }
+    state_1.state.authReadyCallbacks.push(callback);
+}
+/** 取会员权益服务 */
+function getEntitlement() {
+    return state_1.state.entitlement;
+}
