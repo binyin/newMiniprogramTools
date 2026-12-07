@@ -23,8 +23,27 @@
     {
       "root": "packages/bread",
       "pages": ["index"]
+    },
+    {
+      "root": "packages/saygoodlight",
+      "pages": ["pages/index/index", "pages/settings/settings"]
+    },
+    {
+      "root": "packages/china-order-new",
+      "pages": [
+        "miniprogram/pages/user/index",
+        "miniprogram/pages/user/setting",
+        "miniprogram/pages/user/history",
+        "miniprogram/pages/user/product-detail",
+        "miniprogram/pages/admin/login",
+        "miniprogram/pages/admin/products",
+        "miniprogram/pages/admin/menu",
+        "miniprogram/pages/admin/orders",
+        "miniprogram/pages/admin/history"
+      ]
     }
   ],
+  "requiredBackgroundModes": ["audio"],
   "lazyCodeLoading": "requiredComponents",
   "window": {
     "navigationBarTitleText": "贝塔工具箱",

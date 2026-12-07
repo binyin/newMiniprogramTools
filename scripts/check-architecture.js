@@ -30,7 +30,21 @@ function checkPageFiles(fileBase) {
   })
 }
 
-const SKIP_DIRS = new Set(['.git', '.codegraph', 'node_modules', 'hub', 'dist', 'docs', 'tests'])
+const SKIP_DIRS = new Set([
+  '.git',
+  '.codegraph',
+  '.aider.tags.cache.v4',
+  'node_modules',
+  'hub',
+  'dist',
+  'docs',
+  'tests',
+  'test',
+  'cloudfunctions',
+  'minitest',
+  'openspec',
+  'debug'
+])
 
 function walk(dir, result = []) {
   if (!fs.existsSync(dir)) return result

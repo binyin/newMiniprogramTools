@@ -32,5 +32,21 @@ module.exports = [
     desc: '每日主食自动化预约流',
     page: '/packages/bread/index',
     themeColor: '#bd00ff'
+  },
+  {
+    id: 'saygoodlight',
+    name: 'Panda睡前故事',
+    icon: '🐼',
+    desc: 'AI 睡前故事 · 语音陪伴',
+    page: '/packages/saygoodlight/pages/index/index',
+    themeColor: '#8b5cf6'
+  },
+  {
+    id: 'china-order-new',
+    name: '橙馨馒头',
+    icon: '🧁',
+    desc: '预订 · 订单 · 菜单管理',
+    page: '/packages/china-order-new/miniprogram/pages/user/index',
+    themeColor: '#f59e0b'
   }
 ]

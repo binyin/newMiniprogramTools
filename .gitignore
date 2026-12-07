@@ -1,3 +1,10 @@
 **/node_modules/
 .DS_Store
 *.log
+npm.test.txt
+.env*
+.codegraph/
+.aider*
+debug/
+minitest/
+openspec/

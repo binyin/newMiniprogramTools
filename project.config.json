@@ -97,6 +97,126 @@
       {
         "type": "file",
         "value": "packages/onlycost/tsconfig.json"
+      },
+      {
+        "type": "folder",
+        "value": "packages/saygoodlight/node_modules"
+      },
+      {
+        "type": "folder",
+        "value": "packages/saygoodlight/cloudfunctions"
+      },
+      {
+        "type": "folder",
+        "value": "packages/saygoodlight/test"
+      },
+      {
+        "type": "folder",
+        "value": "packages/saygoodlight/minitest"
+      },
+      {
+        "type": "folder",
+        "value": "packages/saygoodlight/openspec"
+      },
+      {
+        "type": "folder",
+        "value": "packages/saygoodlight/docs"
+      },
+      {
+        "type": "folder",
+        "value": "packages/saygoodlight/debug"
+      },
+      {
+        "type": "folder",
+        "value": "packages/saygoodlight/.codegraph"
+      },
+      {
+        "type": "folder",
+        "value": "packages/china-order-new/node_modules"
+      },
+      {
+        "type": "folder",
+        "value": "packages/china-order-new/cloudfunctions"
+      },
+      {
+        "type": "folder",
+        "value": "packages/china-order-new/tests"
+      },
+      {
+        "type": "folder",
+        "value": "packages/china-order-new/.aider.tags.cache.v4"
+      },
+      {
+        "type": "file",
+        "value": "packages/saygoodlight/package.json"
+      },
+      {
+        "type": "file",
+        "value": "packages/saygoodlight/package-lock.json"
+      },
+      {
+        "type": "file",
+        "value": "packages/saygoodlight/tsconfig.json"
+      },
+      {
+        "type": "file",
+        "value": "packages/saygoodlight/project.config.json"
+      },
+      {
+        "type": "file",
+        "value": "packages/saygoodlight/project.private.config.json"
+      },
+      {
+        "type": "file",
+        "value": "packages/saygoodlight/sitemap.json"
+      },
+      {
+        "type": "file",
+        "value": "packages/saygoodlight/cloudbaserc.json"
+      },
+      {
+        "type": "file",
+        "value": "packages/saygoodlight/.env.local"
+      },
+      {
+        "type": "file",
+        "value": "packages/saygoodlight/clean.log"
+      },
+      {
+        "type": "file",
+        "value": "packages/saygoodlight/npm.test.txt"
+      },
+      {
+        "type": "file",
+        "value": "packages/china-order-new/package.json"
+      },
+      {
+        "type": "file",
+        "value": "packages/china-order-new/package-lock.json"
+      },
+      {
+        "type": "file",
+        "value": "packages/china-order-new/project.config.json"
+      },
+      {
+        "type": "file",
+        "value": "packages/china-order-new/project.private.config.json"
+      },
+      {
+        "type": "file",
+        "value": "packages/china-order-new/sitemap.json"
+      },
+      {
+        "type": "file",
+        "value": "packages/china-order-new/cloudbaserc.json"
+      },
+      {
+        "type": "file",
+        "value": "packages/china-order-new/.env.local"
+      },
+      {
+        "type": "file",
+        "value": "packages/china-order-new/.aider.chat.history.md"
       }
     ],
     "include": []
