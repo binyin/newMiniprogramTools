@@ -217,6 +217,238 @@
       {
         "type": "file",
         "value": "packages/china-order-new/.aider.chat.history.md"
+      },
+      {
+        "type": "folder",
+        "value": "packages/china-order-new/docs"
+      },
+      {
+        "type": "folder",
+        "value": "packages/saygoodlight/scripts"
+      },
+      {
+        "type": "folder",
+        "value": "packages/saygoodlight/legacy"
+      },
+      {
+        "type": "folder",
+        "value": "packages/china-order-new/miniprogram/legacy"
+      },
+      {
+        "type": "folder",
+        "value": "packages/china-order-new/db_data"
+      },
+      {
+        "type": "folder",
+        "value": "packages/saygoodlight/database"
+      },
+      {
+        "type": "suffix",
+        "value": ".ts"
+      },
+      {
+        "type": "suffix",
+        "value": ".md"
+      },
+      {
+        "type": "suffix",
+        "value": ".log"
+      },
+      {
+        "type": "suffix",
+        "value": ".txt"
+      },
+      {
+        "type": "suffix",
+        "value": ".py"
+      },
+      {
+        "type": "suffix",
+        "value": ".sh"
+      },
+      {
+        "type": "file",
+        "value": "packages/china-order-new/AGENTS.md"
+      },
+      {
+        "type": "file",
+        "value": "packages/china-order-new/PROJECT_GUIDE.md"
+      },
+      {
+        "type": "file",
+        "value": "packages/china-order-new/README.md"
+      },
+      {
+        "type": "file",
+        "value": "packages/china-order-new/request.md"
+      },
+      {
+        "type": "file",
+        "value": "packages/china-order-new/ai_test_runner.js"
+      },
+      {
+        "type": "file",
+        "value": "packages/china-order-new/logger-server.js"
+      },
+      {
+        "type": "file",
+        "value": "packages/china-order-new/test-button-check.js"
+      },
+      {
+        "type": "file",
+        "value": "packages/china-order-new/test-orders.js"
+      },
+      {
+        "type": "file",
+        "value": "packages/china-order-new/clean-orders-wxss.py"
+      },
+      {
+        "type": "file",
+        "value": "packages/saygoodlight/AGENTS.md"
+      },
+      {
+        "type": "file",
+        "value": "packages/saygoodlight/PROJECT_GUIDE.md"
+      },
+      {
+        "type": "file",
+        "value": "packages/saygoodlight/log-std.md"
+      },
+      {
+        "type": "file",
+        "value": "packages/saygoodlight/request.md"
+      },
+      {
+        "type": "file",
+        "value": "packages/saygoodlight/tool-tcb-help.md"
+      },
+      {
+        "type": "file",
+        "value": "packages/saygoodlight/userstory.txt"
+      },
+      {
+        "type": "file",
+        "value": "packages/saygoodlight/logger-server.js"
+      },
+      {
+        "type": "folder",
+        "value": "packages/saygoodlight/.opencode"
+      },
+      {
+        "type": "folder",
+        "value": "packages/saygoodlight/.sisyphus"
+      },
+      {
+        "type": "folder",
+        "value": "packages/saygoodlight/.superpowers"
+      },
+      {
+        "type": "folder",
+        "value": "packages/saygoodlight/.claw"
+      },
+      {
+        "type": "folder",
+        "value": "packages/saygoodlight/.marscode"
+      },
+      {
+        "type": "folder",
+        "value": "packages/saygoodlight/.vscode"
+      },
+      {
+        "type": "folder",
+        "value": "packages/saygoodlight/.sandbox-home"
+      },
+      {
+        "type": "folder",
+        "value": "packages/saygoodlight/.sandbox-tmp"
+      },
+      {
+        "type": "folder",
+        "value": "packages/saygoodlight/.aider.tags.cache.v4"
+      },
+      {
+        "type": "folder",
+        "value": "packages/saygoodlight/cloudbase"
+      },
+      {
+        "type": "folder",
+        "value": "packages/china-order-new/.opencode"
+      },
+      {
+        "type": "folder",
+        "value": "packages/china-order-new/.sisyphus"
+      },
+      {
+        "type": "folder",
+        "value": "packages/china-order-new/.superpowers"
+      },
+      {
+        "type": "folder",
+        "value": "packages/china-order-new/.claw"
+      },
+      {
+        "type": "folder",
+        "value": "packages/china-order-new/.marscode"
+      },
+      {
+        "type": "folder",
+        "value": "packages/china-order-new/.vscode"
+      },
+      {
+        "type": "folder",
+        "value": "packages/china-order-new/.sandbox-home"
+      },
+      {
+        "type": "folder",
+        "value": "packages/china-order-new/.sandbox-tmp"
+      },
+      {
+        "type": "folder",
+        "value": "packages/china-order-new/.codegraph"
+      },
+      {
+        "type": "folder",
+        "value": "packages/china-order-new/cloudbase"
+      },
+      {
+        "type": "suffix",
+        "value": ".html"
+      },
+      {
+        "type": "suffix",
+        "value": ".mp3"
+      },
+      {
+        "type": "suffix",
+        "value": ".wav"
+      },
+      {
+        "type": "file",
+        "value": "packages/saygoodlight/.aiderignore"
+      },
+      {
+        "type": "file",
+        "value": "packages/saygoodlight/.opencodeignore"
+      },
+      {
+        "type": "file",
+        "value": "packages/saygoodlight/.aider.input.history"
+      },
+      {
+        "type": "file",
+        "value": "packages/saygoodlight/.aider.chat.history.md"
+      },
+      {
+        "type": "file",
+        "value": "packages/china-order-new/.aiderignore"
+      },
+      {
+        "type": "file",
+        "value": "packages/china-order-new/.opencodeignore"
+      },
+      {
+        "type": "file",
+        "value": "packages/china-order-new/.aider.input.history"
       }
     ],
     "include": []

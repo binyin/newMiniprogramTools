@@ -1,5 +1,6 @@
 // runtime/store.js - 分包运行时状态（替代独立小程序的 App 全局状态）
 const config = require('../config.js')
+const { callFunction } = require('./cloud.js')
 
 const state = {
   adminInfo: null,
@@ -15,7 +16,7 @@ function setAdminInfo(info) {
 
 function fetchOpenId() {
   return Promise.resolve()
-    .then(() => wx.cloud.callFunction({ name: 'getOpenId' }))
+    .then(() => callFunction({ name: 'getOpenId' }))
     .then(res => {
       state.openid = res.result.openid
       return state.openid

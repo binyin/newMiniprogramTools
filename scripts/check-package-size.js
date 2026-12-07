@@ -1,48 +1,24 @@
 // 体积守卫：统计各分包的有效打包体积，超限时报警并退出 1。
-// 有效体积 = 分包目录总大小 - 忽略清单内目录/文件的大小。
+// 有效体积 = 分包目录中未被 project.config.json 的 packOptions.ignore 忽略的文件大小。
 const fs = require('fs')
 const path = require('path')
+const { loadRules, isIgnored } = require('./lib/pack-ignore')
 
 const root = path.resolve(__dirname, '..')
 const LIMIT_BYTES = 1.8 * 1024 * 1024
 
-const IGNORE_DIRS = new Set([
-  'node_modules',
-  'cloudfunctions',
-  'test',
-  'tests',
-  'minitest',
-  'openspec',
-  'docs',
-  'debug',
-  '.codegraph',
-  '.aider.tags.cache.v4'
-])
+const rules = loadRules(root)
 
-const IGNORE_FILES = new Set([
-  '.env.local',
-  '.aider.chat.history.md',
-  'clean.log',
-  'npm.test.txt',
-  'package.json',
-  'package-lock.json',
-  'tsconfig.json',
-  'project.config.json',
-  'project.private.config.json',
-  'sitemap.json',
-  'cloudbaserc.json'
-])
-
+/** 统计目录内未被忽略规则命中的文件总大小（规则路径相对工程根） */
 function dirSize(dir) {
   let total = 0
   fs.readdirSync(dir, { withFileTypes: true }).forEach((entry) => {
     const full = path.join(dir, entry.name)
+    if (isIgnored(path.relative(root, full), rules)) return
     if (entry.isDirectory()) {
-      if (!IGNORE_DIRS.has(entry.name)) total += dirSize(full)
+      total += dirSize(full)
       return
     }
-    if (IGNORE_FILES.has(entry.name)) return
-    if (/\.(md|log)$/i.test(entry.name)) return
     total += fs.statSync(full).size
   })
   return total

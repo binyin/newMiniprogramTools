@@ -488,8 +488,8 @@ this._pendingSharedShare = {
     })
     return {
       title: Messages.share.title,
-      path: '/pages/index/index' + (query ? '?' + query : ''),
-      imageUrl: '/images/icon.jpg'
+      path: '/packages/saygoodlight/pages/index/index' + (query ? '?' + query : ''),
+      imageUrl: '/packages/saygoodlight/images/icon.jpg'
     }
   },
 
@@ -497,7 +497,7 @@ this._pendingSharedShare = {
     return {
       title: 'Panda睡前故事',
       query: '',
-      imageUrl: '/images/icon.jpg'
+      imageUrl: '/packages/saygoodlight/images/icon.jpg'
     }
   },
 
@@ -515,7 +515,7 @@ this._pendingSharedShare = {
 
   toggleSettings() {
     logger.logUserAction('open_settings', { preState: AppState.Idle, postState: AppState.Idle })
-    wx.navigateTo({ url: '/pages/settings/settings' })
+    wx.navigateTo({ url: '/packages/saygoodlight/pages/settings/settings' })
   },
 
   onAutoFadeChange(e) {

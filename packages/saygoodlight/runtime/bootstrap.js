@@ -207,9 +207,25 @@ function handleLaunchQuery(options) {
         logger_1.logger.error('App', 'handleLaunchQuery error', e, {});
     }
 }
+/** 解析本次进入小程序携带的 query：优先页面参数，其次取进入参数 */
+function resolveEntryQuery(options) {
+    if (options && options.query)
+        return options.query;
+    try {
+        if (typeof wx.getEnterOptionsSync === 'function') {
+            const enter = wx.getEnterOptionsSync();
+            if (enter && enter.query)
+                return enter.query;
+        }
+    }
+    catch (e) {
+        logger_1.logger.error('App', 'getEnterOptions error', e, {});
+    }
+    return null;
+}
 /** 回到前台：保存 query 并尝试恢复会话 */
 async function handleShow(options) {
-    handleLaunchQuery(options);
+    handleLaunchQuery({ query: resolveEntryQuery(options) });
     await refreshSessionIfNeeded();
 }
 /** 幂等启动分包运行时 */

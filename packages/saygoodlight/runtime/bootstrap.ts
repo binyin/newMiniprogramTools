@@ -193,9 +193,23 @@ export function handleLaunchQuery(options: any): void {
   }
 }
 
+/** 解析本次进入小程序携带的 query：优先页面参数，其次取进入参数 */
+function resolveEntryQuery(options?: any): any {
+  if (options && options.query) return options.query
+  try {
+    if (typeof wx.getEnterOptionsSync === 'function') {
+      const enter = wx.getEnterOptionsSync()
+      if (enter && enter.query) return enter.query
+    }
+  } catch (e) {
+    logger.error('App', 'getEnterOptions error', e, {})
+  }
+  return null
+}
+
 /** 回到前台：保存 query 并尝试恢复会话 */
 export async function handleShow(options?: any): Promise<void> {
-  handleLaunchQuery(options)
+  handleLaunchQuery({ query: resolveEntryQuery(options) })
   await refreshSessionIfNeeded()
 }
 

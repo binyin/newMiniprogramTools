@@ -3,7 +3,7 @@
 const fs = require('fs')
 const path = require('path')
 
-const root = path.resolve(__dirname, '..')
+const root = process.env.MYTOOL_ROOT ? path.resolve(process.env.MYTOOL_ROOT) : path.resolve(__dirname, '..')
 const errors = []
 const pagesDir = path.join(root, 'pages')
 const packagesDir = path.join(root, 'packages')
@@ -121,6 +121,54 @@ function checkHandlers(file) {
   }
 }
 
+
+// 取分包归属：返回分包 id 或 null（非分包文件）
+function packageOwner(file) {
+  const relPath = path.relative(packagesDir, file)
+  if (relPath.startsWith('..')) return null
+  return relPath.split(path.sep)[0]
+}
+
+// 分包根目录下的文件属于开发脚本（不入小程序包），不参与运行时检查
+function isRuntimeFile(file) {
+  const segments = path.relative(packagesDir, file).split(path.sep)
+  return segments.length > 2
+}
+
+// 分包内绝对页面路径必须带自身分包前缀（否则跳转会落到主包并 404）
+function checkNavigation(files) {
+  const mainPages = (app.pages || []).map((page) => `/${page}`)
+  files.forEach((file) => {
+    const owner = packageOwner(file)
+    if (!owner || !isRuntimeFile(file)) return
+    const prefix = `/packages/${owner}/`
+    const source = fs.readFileSync(file, 'utf8')
+    const regex = /['"](\/pages\/[^'"]*)['"]/g
+    let match
+    while ((match = regex.exec(source))) {
+      const target = match[1]
+      if (mainPages.includes(target)) continue // 主包页面允许直接跳
+      assert(target.startsWith(prefix), `${rel(file)} 页面路径缺少分包前缀：${target}`)
+    }
+  })
+}
+
+// 使用独立云实例的分包内不得直接调用全局 wx.cloud（会串环境）
+function checkCloudScope(files) {
+  const isolated = new Set()
+  files.forEach((file) => {
+    if (/[\\/]runtime[\\/]cloud\.js$/.test(file)) isolated.add(packageOwner(file))
+  })
+  files.forEach((file) => {
+    const owner = packageOwner(file)
+    if (!owner || !isolated.has(owner)) return
+    if (!isRuntimeFile(file)) return
+    if (/[\\/]runtime[\\/]cloud\.js$/.test(file)) return // 云实例创建处本身豁免
+    const source = fs.readFileSync(file, 'utf8')
+    assert(!/\bwx\.cloud\./.test(source), `${rel(file)} 不得直接使用全局 wx.cloud（应走分包独立云实例）`)
+  })
+}
+
 const app = readJson('app.json')
 const tools = checkConfig(app)
 const uiFiles = walk(pagesDir).concat(walk(packagesDir))
@@ -129,6 +177,8 @@ const jsFiles = walk(root)
   .filter((file) => !file.includes(`${path.sep}scripts${path.sep}`))
   .filter((file) => !file.includes(`${path.sep}node_modules${path.sep}`))
 checkImports(jsFiles)
+checkNavigation(jsFiles)
+checkCloudScope(jsFiles)
 uiFiles.filter((file) => file.endsWith('.wxml')).forEach(checkHandlers)
 
 if (errors.length) {
