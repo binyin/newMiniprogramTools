@@ -18,7 +18,7 @@ core/recent.js                 # 最近使用读写
 scripts/check-architecture.js  # 架构守卫（分包注册 / 禁 globalData / 禁跨包 require / 页面路径前缀 / 云实例边界）
 scripts/check-package-size.js  # 分包体积守卫（按 packOptions.ignore 统计有效体积，上限 1.8M）
 scripts/lib/pack-ignore.js     # 打包忽略规则解析（folder/file/suffix/prefix）
-scripts/tests/                 # 守卫自身的回归测试（node --test scripts/tests/）
+scripts/tests/                 # 守卫自身的回归测试（node --test scripts/tests/*.test.js）
 ```
 
 ### 加载与隔离
