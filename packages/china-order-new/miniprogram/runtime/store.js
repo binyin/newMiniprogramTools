@@ -14,8 +14,8 @@ function setAdminInfo(info) {
 }
 
 function fetchOpenId() {
-  return wx.cloud
-    .callFunction({ name: 'getOpenId' })
+  return Promise.resolve()
+    .then(() => wx.cloud.callFunction({ name: 'getOpenId' }))
     .then(res => {
       state.openid = res.result.openid
       return state.openid

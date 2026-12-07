@@ -14,3 +14,21 @@ db_data/
 *.sh
 ai_test_runner.js
 clean-orders-wxss.py
+
+# 智能体工具与临时产物（不入库）
+ai_log_arch.md
+bug-list.txt
+code-revice.md
+coderule.md
+commands.json
+db_cleanup_cmd.json
+processcmd.txt
+tcb-db-operations.md
+logger-server.js
+test-button-check.js
+test-orders.js
+design_user_main.html
+strel.html
+角色故事.md
+馒头订单v2.html
+sitemap.json

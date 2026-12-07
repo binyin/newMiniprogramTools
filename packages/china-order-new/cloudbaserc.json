@@ -1,0 +1,29 @@
+{
+  "envId": "hhh-d0gwbs2x69fc15051",
+  "framework": {
+    "plugins": {}
+  },
+  "functionRoot": "cloudfunctions",
+  "functions": [
+    { "name": "adminLogin" },
+    { "name": "cancelOrder" },
+    { "name": "cancelOrderItem" },
+    { "name": "cleanupDb" },
+    { "name": "createOrder" },
+    { "name": "getAdminOrderHistory" },
+    { "name": "getAdminTodayOrders" },
+    { "name": "getLatestMenuTime" },
+    { "name": "getOpenId" },
+    { "name": "getSystemConfig" },
+    { "name": "getUserOrderHistory" },
+    { "name": "getUserTodayOrder" },
+    { "name": "initDb" },
+    { "name": "logUserAction" },
+    { "name": "publishMenu" },
+    { "name": "queryUsers" },
+    { "name": "saveUser" },
+    { "name": "setSystemConfig" },
+    { "name": "undoCancel" },
+    { "name": "deleteOrder" }
+  ]
+}

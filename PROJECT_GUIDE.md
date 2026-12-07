@@ -41,6 +41,17 @@ scripts/check-architecture.js  # 架构守卫
 2. **OpenCode** — AI agent dev workbench。桌面端作为服务端，手机通过 Tailscale 连接，小程序内嵌 web-view 指向 `http://<host>:4096`。
 3. **计重矩阵 (seller)** — 金额/重量互算的计重结算器。
 4. **馒头预订 (bread)** — 每日主食预订、AI 接龙解析、库存与收款统计。
+5. **Panda睡前故事 (saygoodlight)** — AI 生成睡前故事与语音陪伴；由独立小程序并入，`packages/saygoodlight/runtime/` 自带状态与启动编排，逻辑源码为 TypeScript，`.js` 由 `scripts/transpile-runtime.js` 转译产出（只转译不做类型检查）。
+6. **橙馨馒头 (china-order-new)** — 馒头店用户下单与店主后台；由独立小程序并入，`packages/china-order-new/miniprogram/runtime/` 自带运行时状态与云实例。
+
+### 并入型工具约定
+
+- 并入的独立小程序不使用 `App()` 与 `globalData`：状态放分包内 `runtime/state.js`（或 `runtime/store.js`），启动逻辑放 `runtime/bootstrap.js`。
+- 页面跳转一律带分包前缀（如 `/packages/saygoodlight/pages/...`），否则小程序找不到页面。
+- 云环境各自独立：`saygoodlight` 用默认 `wx.cloud` 实例，`china-order-new` 用 `new wx.cloud.Cloud({ resourceEnv })` 独立实例（默认实例全局只生效一次，不可跨分包混用）。
+- 云函数本次不改造不部署；云不可用时只记录日志并降级，不阻断页面渲染。
+- 独立工程的 `app.js` 归档到 `legacy/app.js.txt`，`app.json` 保留供脚本读取路由。
+- 云函数源码、依赖、编辑器缓存不入库（见 `.gitignore` 与 `packOptions.ignore`）。
 
 ## Key Constraints
 
