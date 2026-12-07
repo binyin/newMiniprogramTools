@@ -1,15 +1,28 @@
 {
   "pages": [
-    "pages/index/index",
-    "pages/opencode/opencode",
-    "pages/seller/seller",
-    "pages/bread/bread"
+    "pages/index/index"
   ],
+  "subPackages": [
+    {
+      "root": "packages/opencode",
+      "pages": ["index"]
+    },
+    {
+      "root": "packages/seller",
+      "pages": ["index"]
+    },
+    {
+      "root": "packages/bread",
+      "pages": ["index"]
+    }
+  ],
+  "lazyCodeLoading": "requiredComponents",
   "window": {
     "navigationBarTitleText": "贝塔工具箱",
     "navigationBarBackgroundColor": "#050508",
     "navigationBarTextStyle": "white",
     "backgroundColor": "#050508",
     "backgroundTextStyle": "light"
-  }
+  },
+  "sitemapLocation": "sitemap.json"
 }

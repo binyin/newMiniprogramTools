@@ -1,74 +1,321 @@
-.container {
-  padding: 48rpx 32rpx;
+.page {
+  position: relative;
   min-height: 100vh;
-  background: #1c1c1e;
+  padding: 40rpx 32rpx calc(env(safe-area-inset-bottom) + 48rpx);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* 背景：近黑底 + 霓虹辉光 + 细网格 */
+.bg-glow {
+  position: fixed;
+  width: 640rpx;
+  height: 640rpx;
+  border-radius: 50%;
+  filter: blur(140rpx);
+  opacity: 0.16;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bg-glow--blue {
+  top: -220rpx;
+  left: -200rpx;
+  background: #00f0ff;
+}
+
+.bg-glow--purple {
+  right: -220rpx;
+  bottom: -240rpx;
+  background: #bd00ff;
+}
+
+.grid {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.025) 1rpx, transparent 1rpx),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1rpx, transparent 1rpx);
+  background-size: 72rpx 72rpx;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.header,
+.section,
+.footer {
+  position: relative;
+  z-index: 1;
 }
 
 .header {
-  margin-bottom: 64rpx;
-  padding-left: 16rpx;
+  margin-bottom: 52rpx;
+  padding-left: 8rpx;
 }
 
 .title {
   font-size: 56rpx;
   font-weight: 600;
+  letter-spacing: -1rpx;
   color: #f5f5f7;
-  display: block;
+  background: linear-gradient(135deg, #ffffff 0%, #8b8b93 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .subtitle {
-  font-size: 26rpx;
-  color: #a0a0a5;
-  margin-top: 12rpx;
-  display: block;
+  margin-top: 10rpx;
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 20rpx;
+  letter-spacing: 3rpx;
+  color: #5a5a63;
 }
 
-.tools-list {
+.section {
+  margin-bottom: 48rpx;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 24rpx;
+  padding-left: 8rpx;
+}
+
+.section-label {
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 20rpx;
+  letter-spacing: 3rpx;
+  color: #00f0ff;
+}
+
+.section-cn {
+  margin-left: 14rpx;
+  font-size: 26rpx;
+  font-weight: 500;
+  color: #f5f5f7;
+}
+
+.section-line {
+  flex: 1;
+  height: 1rpx;
+  margin: 0 16rpx;
+  background: linear-gradient(90deg, rgba(0, 240, 255, 0.35), rgba(255, 255, 255, 0.04));
+}
+
+.section-count {
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 20rpx;
+  color: #5a5a63;
+}
+
+/* 最近使用：横向滑动 */
+.recent-scroll {
+  width: 100%;
+  height: 190rpx;
+  white-space: nowrap;
+}
+
+.recent-item {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  width: 136rpx;
+  padding-top: 12rpx;
+  margin-right: 16rpx;
+  vertical-align: top;
+}
+
+.recent-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 104rpx;
+  height: 104rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.12);
+  border-radius: 28rpx;
+  background: rgba(255, 255, 255, 0.04);
+  box-sizing: border-box;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.recent-item--active .recent-icon {
+  transform: scale(0.94);
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.recent-emoji {
+  font-size: 48rpx;
+  line-height: 1;
+}
+
+.last-tag {
+  position: absolute;
+  top: -10rpx;
+  right: -14rpx;
+  height: 30rpx;
+  padding: 0 10rpx;
+  border-radius: 15rpx;
+  background: #00f0ff;
+  color: #031014;
+  font-size: 16rpx;
+  font-weight: 700;
+  line-height: 30rpx;
+  letter-spacing: 1rpx;
+  box-shadow: 0 0 14rpx rgba(0, 240, 255, 0.55);
+}
+
+.recent-name {
+  width: 136rpx;
+  margin-top: 12rpx;
+  text-align: center;
+  font-size: 22rpx;
+  color: #9a9aa2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 空状态 */
+.recent-empty {
+  display: flex;
+  align-items: center;
+  padding: 26rpx 28rpx;
+  border: 1rpx dashed rgba(255, 255, 255, 0.12);
+  border-radius: 24rpx;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72rpx;
+  height: 72rpx;
+  margin-right: 22rpx;
+  border: 1rpx dashed rgba(0, 240, 255, 0.35);
+  border-radius: 20rpx;
+  color: #00f0ff;
+  font-size: 36rpx;
+}
+
+.empty-text {
+  font-size: 24rpx;
+  color: #6e6e75;
+}
+
+/* 工具目录：竖向排列 */
+.catalog {
   display: flex;
   flex-direction: column;
 }
 
-.tool-card {
+.catalog-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 24rpx 24rpx 24rpx 28rpx;
+  margin-bottom: 16rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.08);
+  border-radius: 28rpx;
+  background: rgba(255, 255, 255, 0.03);
+  overflow: hidden;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.catalog-item:last-child {
+  margin-bottom: 0;
+}
+
+.catalog-item--active {
+  transform: scale(0.985);
   background: rgba(255, 255, 255, 0.06);
-  border: 1rpx solid rgba(255, 255, 255, 0.12);
-  border-radius: 36rpx;
-  padding: 40rpx;
-  margin-bottom: 32rpx;
-  display: flex;
-  align-items: center;
+  border-color: rgba(255, 255, 255, 0.16);
 }
 
-.tool-left {
-  display: flex;
-  align-items: center;
+.catalog-bar {
+  position: absolute;
+  top: 22rpx;
+  bottom: 22rpx;
+  left: 0;
+  width: 4rpx;
+  border-radius: 0 4rpx 4rpx 0;
 }
 
-.tool-icon {
-  width: 96rpx;
-  height: 96rpx;
-  border-radius: 24rpx;
+.catalog-no {
+  width: 56rpx;
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 20rpx;
+  letter-spacing: 1rpx;
+  color: #4c4c55;
+}
+
+.catalog-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 44rpx;
-  background: rgba(0, 0, 0, 0.4);
-  margin-right: 32rpx;
+  width: 84rpx;
+  height: 84rpx;
+  margin-right: 22rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.05);
+  border-radius: 22rpx;
+  background: rgba(0, 0, 0, 0.42);
+  font-size: 40rpx;
 }
 
-.tool-info {
+.catalog-info {
   flex: 1;
+  min-width: 0;
 }
 
-.name {
-  font-size: 34rpx;
+.catalog-name {
+  display: block;
+  font-size: 32rpx;
   font-weight: 500;
   color: #f5f5f7;
-  display: block;
 }
 
-.desc {
-  font-size: 24rpx;
-  color: #a0a0a5;
-  margin-top: 8rpx;
+.catalog-desc {
   display: block;
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #86868b;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.catalog-arrow {
+  margin-left: 14rpx;
+  font-size: 36rpx;
+  line-height: 1;
+  color: #5a5a63;
+}
+
+/* 底部状态 */
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 28rpx;
+}
+
+.footer-dot {
+  width: 10rpx;
+  height: 10rpx;
+  margin-right: 12rpx;
+  border-radius: 50%;
+  background: #39ff14;
+  box-shadow: 0 0 12rpx rgba(57, 255, 20, 0.8);
+}
+
+.footer-text {
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 18rpx;
+  letter-spacing: 2rpx;
+  color: #4c4c55;
 }

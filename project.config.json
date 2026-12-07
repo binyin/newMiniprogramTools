@@ -29,7 +29,18 @@
   },
   "simulatorPluginLibVersion": {},
   "packOptions": {
-    "ignore": [],
+    "ignore": [
+      { "type": "folder", "value": "docs" },
+      { "type": "folder", "value": "scripts" },
+      { "type": "file", "value": "AGENTS.md" },
+      { "type": "file", "value": "PROJECT_GUIDE.md" },
+      { "type": "file", "value": "request.md" },
+      { "type": "file", "value": "main-index.html" },
+      { "type": "file", "value": "calc.html" },
+      { "type": "file", "value": "opencode_c.html" },
+      { "type": "file", "value": "馒头订单v2.html" },
+      { "type": "file", "value": "1180809969.jpg" }
+    ],
     "include": []
   },
   "editorSetting": {}

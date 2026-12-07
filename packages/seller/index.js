@@ -1,3 +1,5 @@
+const { createToolSession } = require('../../core/tool-session')
+
 const PRESETS = [
   { name: '牛奶小馒头', basePrice: 4, baseWeight: 150, color: '#00f0ff' },
   { name: '彩色小馒头', basePrice: 5, baseWeight: 200, color: '#bd00ff' },
@@ -16,6 +18,14 @@ Page({
     modeTips: '当前模式：输入金额算重量',
     customPrice: '',
     customWeight: ''
+  },
+
+  onLoad() {
+    this.session = createToolSession('seller')
+  },
+
+  onUnload() {
+    if (this.session) this.session.dispose()
   },
 
   switchType(e) {

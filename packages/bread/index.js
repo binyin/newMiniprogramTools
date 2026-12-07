@@ -1,5 +1,9 @@
-const STORAGE_KEY = 'bread_orders';
-const SYNC_KEY = 'bread_sync';
+const { createStore } = require('../../core/storage')
+const { createToolSession } = require('../../core/tool-session')
+const log = require('../../core/log')
+
+const store = createStore('tool:bread')
+const LEGACY_ORDERS_KEY = 'bread_orders'
 
 const SILICONFLOW_KEY = "GwpDEAQIJx0kChkLABgfARMPEgUXLx04ARcWCAUAGRcFAA8dOAc2Ah4ZFhgGBgsUFg0T";
 const SILICONFLOW_URL = 'https://api.siliconflow.cn/v1/chat/completions';
@@ -53,24 +57,24 @@ function getInitialData() {
 }
 
 function saveOrders(orders) {
-  try {
-    wx.setStorageSync(STORAGE_KEY, orders);
-  } catch (err) {
-    console.error('[bread] saveOrders failed:', err, { key: STORAGE_KEY, count: orders && orders.length });
-  }
+  store.set('orders', orders);
 }
 
 function loadOrders() {
+  const orders = store.get('orders', null);
+  if (Array.isArray(orders)) return orders;
   try {
-    return wx.getStorageSync(STORAGE_KEY) || [];
+    const legacy = wx.getStorageSync(LEGACY_ORDERS_KEY);
+    if (Array.isArray(legacy) && legacy.length) {
+      store.set('orders', legacy);
+      wx.removeStorageSync(LEGACY_ORDERS_KEY);
+      log.info('bread.orders.migrate', { count: legacy.length });
+      return legacy;
+    }
   } catch (err) {
-    console.error('[bread] loadOrders failed:', err, { key: STORAGE_KEY });
-    return [];
+    log.warn('bread.orders.migrate.fail', { error: String(err) });
   }
-}
-
-function clearOrders() {
-  wx.removeStorageSync(STORAGE_KEY);
+  return [];
 }
 
 function generateId() {
@@ -196,8 +200,13 @@ Page({
   },
 
   onLoad() {
+    this.session = createToolSession('bread');
     const orders = loadOrders();
     this.updateOrdersData(orders);
+  },
+
+  onUnload() {
+    if (this.session) this.session.dispose();
   },
 
   onRawTextInput(e) {
@@ -302,7 +311,7 @@ Page({
 
     try {
       const res = await new Promise((resolve, reject) => {
-        wx.request({
+        const task = wx.request({
           url: SILICONFLOW_URL,
           method: 'POST',
           header: {
@@ -333,6 +342,7 @@ ${this.data.rawText}
           success: (res) => resolve(res),
           fail: (err) => reject(err)
         });
+        if (this.session) this.session.track(() => task.abort());
       });
 
       if (res.statusCode === 200 && res.data.choices) {
@@ -346,10 +356,13 @@ ${this.data.rawText}
         wx.showToast({ title: 'API返回错误', icon: 'none' });
       }
     } catch (err) {
-      console.error('AI解析失败:', err);
+      if (this.session && this.session.isDisposed()) return;
+      log.error('bread.ai.fail', { error: err && err.errMsg ? err.errMsg : String(err) });
       wx.showToast({ title: '解析失败', icon: 'none' });
     } finally {
-      this.setData({ isLoading: false });
+      if (!this.session || !this.session.isDisposed()) {
+        this.setData({ isLoading: false });
+      }
     }
   },
 
@@ -383,7 +396,7 @@ ${this.data.rawText}
       this.updateOrdersData(orders);
       wx.showToast({ title: '状态还原成功', icon: 'success' });
     } catch (e) {
-      console.error('[bread] parseSyncData failed:', e);
+      log.error('bread.sync.parse.fail', { error: String(e) });
       wx.showToast({ title: '快照代码无效', icon: 'none' });
     }
   },
@@ -396,7 +409,7 @@ ${this.data.rawText}
       addFormName: '',
       addFormRows: buildFormRows(1)
     });
-    console.log('[bread] openAddSheet catalogSize=', catalog.length);
+    log.info('bread.add.open', { catalogSize: catalog.length });
   },
 
   closeAddSheet() {
@@ -475,7 +488,7 @@ ${this.data.rawText}
     const { addFormName: name, addFormRows: rows, productCatalog: catalog } = this.data;
     const result = validateAddForm(name, rows, catalog);
     if (!result.ok) {
-      console.warn('[bread] submitAddForm rejected:', result.msg, { name, rowsCount: rows.length });
+      log.warn('bread.add.reject', { reason: result.msg, name, rowsCount: rows.length });
       wx.showToast({ title: result.msg, icon: 'none' });
       return;
     }
@@ -484,11 +497,11 @@ ${this.data.rawText}
       const newOrder = buildNewOrder(name, result.items, maxIdx);
       const orders = [...this.data.orders, newOrder];
       this.updateOrdersData(orders);
-      console.log('[bread] submitAddForm success:', { customer: name, items: result.items.length, orderId: newOrder.id });
+      log.info('bread.add.success', { customer: name, items: result.items.length, orderId: newOrder.id });
       this.setData({ addSheetVisible: false, addFormName: '', addFormRows: [] });
       wx.showToast({ title: '预订成功', icon: 'success' });
     } catch (err) {
-      console.error('[bread] submitAddForm failed:', err, { name, rows });
+      log.error('bread.add.fail', { error: String(err), name });
       wx.showToast({ title: '提交失败', icon: 'none' });
     }
   }

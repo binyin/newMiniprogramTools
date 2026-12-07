@@ -1,24 +1,88 @@
-<view class="container">
+<view class="page">
+  <view class="bg-glow bg-glow--blue"></view>
+  <view class="bg-glow bg-glow--purple"></view>
+  <view class="grid"></view>
+
   <view class="header">
-    <text class="title">贝塔工具箱</text>
-    <text class="subtitle">Hacker Tools, Dangerous!</text>
+    <view class="title">贝塔工具箱</view>
+    <view class="subtitle">// BETA TOOLKIT // PRIVATE NODE</view>
   </view>
 
-  <view class="tools-list">
-    <view 
-      wx:for="{{tools}}" 
-      wx:key="id" 
-      class="tool-card"
-      data-id="{{item.id}}"
-      bindtap="onToolTap"
+  <view class="section">
+    <view class="section-head">
+      <text class="section-label">RECENT</text>
+      <text class="section-cn">最近使用</text>
+      <view class="section-line"></view>
+      <text class="section-count" wx:if="{{hasRecent}}">{{recentTools.length}}</text>
+    </view>
+
+    <scroll-view
+      wx:if="{{hasRecent}}"
+      class="recent-scroll"
+      scroll-x
+      enhanced
+      show-scrollbar="{{false}}"
     >
-      <view class="tool-left">
-        <view class="tool-icon">{{item.icon}}</view>
-        <view class="tool-info">
-          <text class="name">{{item.name}}</text>
-          <text class="desc">{{item.desc}}</text>
+      <view
+        wx:for="{{recentTools}}"
+        wx:key="id"
+        class="recent-item"
+        data-id="{{item.id}}"
+        bindtap="onToolTap"
+        hover-class="recent-item--active"
+        hover-stay-time="80"
+      >
+        <view
+          class="recent-icon"
+          style="border-color: {{item.themeColor}}; box-shadow: 0 0 18rpx {{item.themeColor}}55;"
+        >
+          <text class="recent-emoji">{{item.icon}}</text>
+          <text wx:if="{{index === 0}}" class="last-tag">上次</text>
         </view>
+        <text class="recent-name">{{item.name}}</text>
+      </view>
+    </scroll-view>
+
+    <view wx:else class="recent-empty">
+      <view class="empty-icon">＋</view>
+      <text class="empty-text">还没有使用记录，点下方目录启动</text>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-head">
+      <text class="section-label">INDEX</text>
+      <text class="section-cn">工具目录</text>
+      <view class="section-line"></view>
+    </view>
+
+    <view class="catalog">
+      <view
+        wx:for="{{tools}}"
+        wx:key="id"
+        class="catalog-item"
+        data-id="{{item.id}}"
+        bindtap="onToolTap"
+        hover-class="catalog-item--active"
+        hover-stay-time="80"
+      >
+        <view
+          class="catalog-bar"
+          style="background: {{item.themeColor}}; box-shadow: 0 0 12rpx {{item.themeColor}};"
+        ></view>
+        <text class="catalog-no">{{item.no}}</text>
+        <view class="catalog-icon">{{item.icon}}</view>
+        <view class="catalog-info">
+          <text class="catalog-name">{{item.name}}</text>
+          <text class="catalog-desc">{{item.desc}}</text>
+        </view>
+        <text class="catalog-arrow">›</text>
       </view>
     </view>
+  </view>
+
+  <view class="footer">
+    <view class="footer-dot"></view>
+    <text class="footer-text">NODES {{nodeCount}} // LOCAL ONLY</text>
   </view>
 </view>

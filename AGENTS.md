@@ -31,17 +31,21 @@ KISS原则
 
 ### 目录结构
 ```
-pages/
-  index/          # 主工具箱入口
-  {tool-name}/    # 每个工具独立目录
-tools.config.js   # 工具配置中心（新增工具改这里）
+pages/index/        # 主包：壳页面（最近使用 + 工具目录）
+packages/{tool}/    # 每个工具独立分包，统一 index.js/json/wxml/wxss
+config/tools.js     # 工具注册表（唯一数据源，纯数据）
+core/               # log / storage / tool-session / recent
+scripts/            # 架构检查脚本
 ```
 
 ### 核心约定
-- **数据驱动**：主页面从 `tools.config.js` 渲染工具列表，禁止在 WXML 中硬编码工具项
-- **配置即代码**：新增工具只需在 `tools.config.js` 添加配置项 + 创建对应页面目录
-- **拖拽排序**：用 touch 事件模拟，顺序持久化到 `wx.setStorageSync`
+- **主包只放壳**：配置、core 和主页；工具代码只能待在各自分包
+- **零共享**：主包不引用分包，分包之间零引用，禁止 `globalData`
+- **数据驱动**：主页从 `config/tools.js` 渲染，禁止在 WXML 中硬编码工具项；数组顺序即目录顺序
+- **最近使用**：顶部横滑列表，不参与目录排序，由主页自己维护
 - **页面跳转**：统一用 `wx.navigateTo`，跳转路径从配置中读取
+- **存储隔离**：工具统一用 `createStore('tool:<id>')`，禁止裸 key
+- **资源释放**：工具 `onLoad` 创建 `createToolSession(id)`，`onUnload` 必须 `dispose()`
 
 ### 工具配置结构
 ```js
@@ -49,9 +53,11 @@ tools.config.js   # 工具配置中心（新增工具改这里）
 ```
 
 ### 扩展新工具
-1. `tools.config.js` 加一行配置
-2. `app.json` 注册页面路径
-3. 创建对应页面目录
+1. 创建 `packages/{tool}/index.{js,json,wxml,wxss}`
+2. `app.json` 的 `subPackages` 注册分包页面
+3. `config/tools.js` 加一条配置
+4. 页面接入 `createToolSession` / `createStore`，并在 `onUnload` 释放
+5. 运行 `node scripts/check-architecture.js`
 
 ## 已安装工具
 

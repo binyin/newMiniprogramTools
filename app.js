@@ -1,6 +1,15 @@
+const log = require('./core/log')
+
 App({
   onLaunch() {
-    console.log('贝塔工具箱启动')
+    log.info('app.launch')
   },
-  globalData: {}
+
+  onError(error) {
+    log.error('app.error', { error: String(error) })
+  },
+
+  onUnhandledRejection(res) {
+    log.error('app.unhandledRejection', { reason: String(res && res.reason) })
+  }
 })

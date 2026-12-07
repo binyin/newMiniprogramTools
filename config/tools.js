@@ -1,10 +1,12 @@
+// 工具注册表：主页目录的唯一数据源，只放数据，不写逻辑。
+// 数组顺序 = 主页目录顺序；page 必须指向 subPackages 中已注册的页面。
 module.exports = [
   {
     id: 'opencode',
     name: 'OpenCode',
     icon: '🤖',
     desc: 'AI 智能体研发工作台',
-    page: '/pages/opencode/opencode',
+    page: '/packages/opencode/index',
     themeColor: '#00f0ff'
   },
   {
@@ -12,15 +14,15 @@ module.exports = [
     name: '计重矩阵',
     icon: '⚖️',
     desc: '极速计重结算器',
-    page: '/pages/seller/seller',
-    themeColor: '#00f0ff'
+    page: '/packages/seller/index',
+    themeColor: '#39ff14'
   },
   {
     id: 'bread',
     name: '馒头预订',
     icon: '🍞',
     desc: '每日主食自动化预约流',
-    page: '/pages/bread/bread',
+    page: '/packages/bread/index',
     themeColor: '#bd00ff'
   }
 ]
