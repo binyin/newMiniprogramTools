@@ -1,0 +1,63 @@
+import { z } from 'zod';
+
+const HEX_32 = /^[0-9a-fA-F]{64}$/;
+
+const EnvSchema = z.object({
+  NODE_ENV: z.enum(['production', 'development', 'test']).default('development'),
+  PORT: z.coerce.number().int().positive().default(3000),
+  LOG_LEVEL: z.enum(['error', 'warn', 'info', 'debug', 'trace']).default('info'),
+
+  DB_HOST: z.string().min(1),
+  DB_PORT: z.coerce.number().int().positive().default(3306),
+  DB_USER: z.string().min(1),
+  DB_PASSWORD: z.string().min(1),
+  DB_NAME: z.string().min(1),
+
+  REDIS_URL: z.string().min(1),
+
+  APP_SECRET_MASTER_KEY: z
+    .string()
+    .regex(HEX_32, 'APP_SECRET_MASTER_KEY 必须是 32 字节 hex（64 个 hex 字符）'),
+  AES_SHARED_KEY: z
+    .string()
+    .regex(HEX_32, 'AES_SHARED_KEY 必须是 32 字节 hex（64 个 hex 字符）'),
+  ADMIN_TOKEN: z.string().min(16, 'ADMIN_TOKEN 至少 16 位'),
+
+  DEEPSEEK_API_KEY: z.string().min(1),
+  SILICON_FLOW_API_KEY: z.string().min(1),
+  BAIDU_ASR_APPID: z.string().min(1),
+  BAIDU_ASR_API_KEY: z.string().min(1),
+  BAIDU_ASR_SECRET_KEY: z.string().min(1),
+
+  WECHAT_API_BASE: z.string().url().default('https://api.weixin.qq.com'),
+});
+
+export type Env = z.infer<typeof EnvSchema>;
+
+export const SENSITIVE_KEYS = new Set([
+  'DB_PASSWORD',
+  'APP_SECRET_MASTER_KEY',
+  'AES_SHARED_KEY',
+  'ADMIN_TOKEN',
+  'DEEPSEEK_API_KEY',
+  'SILICON_FLOW_API_KEY',
+  'BAIDU_ASR_API_KEY',
+  'BAIDU_ASR_SECRET_KEY',
+]);
+
+export function maskValue(key: string, value: string): string {
+  if (!SENSITIVE_KEYS.has(key)) return value;
+  if (value.length <= 8) return '***';
+  return `${value.slice(0, 4)}***${value.slice(-2)}`;
+}
+
+export function parseEnv(raw: Record<string, unknown>): Env {
+  const result = EnvSchema.safeParse(raw);
+  if (!result.success) {
+    const detail = result.error.issues
+      .map((issue) => `${issue.path.join('.')}: ${issue.message}`)
+      .join('; ');
+    throw new Error(`环境变量校验失败（缺失或非法时禁止启动）: ${detail}`);
+  }
+  return result.data;
+}

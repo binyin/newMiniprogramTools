@@ -1,0 +1,63 @@
+{
+  "name": "@mytool/server",
+  "version": "0.1.0",
+  "description": "saygoodlight 自有服务器后端：登录/用户/配置/额度/发钥匙/EdgeTTS/音色/兑换/分享/日志",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "nest build",
+    "start": "nest start",
+    "start:dev": "nest start --watch",
+    "start:prod": "node dist/main.js",
+    "lint": "oxlint --type-aware src/ test/",
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:cov": "vitest run --coverage",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "migration:run": "typeorm-ts-node-commonjs -d src/common/database/data-source.ts migration:run",
+    "migration:revert": "typeorm-ts-node-commonjs -d src/common/database/data-source.ts migration:revert",
+    "migration:show": "typeorm-ts-node-commonjs -d src/common/database/data-source.ts migration:show",
+    "seed": "node dist/scripts/seed.js",
+    "migrate:tcb": "node dist/scripts/migrate-from-tcb.js",
+    "codes:generate": "node dist/scripts/generate-codes.js"
+  },
+  "dependencies": {
+    "@nestjs/common": "^12.0.1",
+    "@nestjs/config": "^12.1.1",
+    "@nestjs/core": "^12.0.1",
+    "@nestjs/jwt": "^12.0.5",
+    "@nestjs/platform-express": "^12.0.1",
+    "@nestjs/schedule": "^12.0.4",
+    "@nestjs/terminus": "^12.2.0",
+    "@nestjs/typeorm": "^12.0.3",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.15.1",
+    "ioredis": "^6.1.1",
+    "msedge-tts": "^2.1.1",
+    "mysql2": "^3.26.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1",
+    "typeorm": "^1.1.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^12.0.0",
+    "@nestjs/schematics": "^12.0.0",
+    "@nestjs/testing": "^12.0.1",
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "@vitest/coverage-v8": "^4.1.2",
+    "oxlint": "^1.58.0",
+    "oxlint-tsgolint": "^7.0.2001",
+    "prettier": "^3.4.2",
+    "source-map-support": "^0.5.21",
+    "typescript": "^6.0.2",
+    "vite": "^8.0.0",
+    "vitest": "^4.1.2"
+  }
+}
