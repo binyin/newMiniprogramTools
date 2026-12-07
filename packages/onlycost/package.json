@@ -1,0 +1,19 @@
+{
+  "name": "cost-counting-miniprogram",
+  "version": "1.0.0",
+  "private": true,
+  "description": "小微商户成本核算与定价工具 · 微信小程序",
+  "scripts": {
+    "build:logic": "tsc -p tsconfig.json",
+    "build:logic:watch": "tsc -p tsconfig.json --watch",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "npm run build:logic && node tests/logic-contract.test.js",
+    "clean": "rimraf logic-dist"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.0"
+  }
+}

@@ -30,12 +30,17 @@ function checkPageFiles(fileBase) {
   })
 }
 
+const SKIP_DIRS = new Set(['.git', '.codegraph', 'node_modules', 'hub', 'dist', 'docs', 'tests'])
+
 function walk(dir, result = []) {
   if (!fs.existsSync(dir)) return result
   fs.readdirSync(dir, { withFileTypes: true }).forEach((entry) => {
     const full = path.join(dir, entry.name)
-    if (entry.isDirectory()) walk(full, result)
-    else result.push(full)
+    if (entry.isDirectory()) {
+      if (!SKIP_DIRS.has(entry.name)) walk(full, result)
+    } else {
+      result.push(full)
+    }
   })
   return result
 }
@@ -60,10 +65,10 @@ function checkConfig(app) {
     assert(!ids.has(tool.id), `工具 id 重复：${tool.id}`)
     ids.add(tool.id)
     assert(/^#[0-9a-f]{6}$/i.test(tool.themeColor || ''), `工具 ${tool.id} themeColor 非法`)
+    assert(String(tool.page).startsWith(`/packages/${tool.id}/`), `工具 ${tool.id} 页面必须位于自身分包：${tool.page}`)
     assert(registered.includes(String(tool.page).replace(/^\//, '')), `工具 ${tool.id} 页面未注册分包：${tool.page}`)
   })
 
-  assert(registered.length === tools.length, '分包页面数与工具配置数不一致')
   assert(app.pages.includes('pages/index/index'), '主包缺少 pages/index/index')
   assert(app.pages.length === 1, '主包只允许保留壳页面')
   assert(app.lazyCodeLoading === 'requiredComponents', '缺少 lazyCodeLoading: requiredComponents')

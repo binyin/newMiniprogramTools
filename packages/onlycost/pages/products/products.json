@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "产品与智能定价",
+  "navigationBarBackgroundColor": "#FFFFFF",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#F8FAFC",
+  "usingComponents": {
+    "tool-tabs": "../../components/tool-tabs/tool-tabs"
+  }
+}

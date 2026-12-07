@@ -4,6 +4,15 @@
   ],
   "subPackages": [
     {
+      "root": "packages/onlycost",
+      "pages": [
+        "pages/documents/documents",
+        "pages/sale/sale",
+        "pages/products/products",
+        "pages/profit/profit"
+      ]
+    },
+    {
       "root": "packages/opencode",
       "pages": ["index"]
     },

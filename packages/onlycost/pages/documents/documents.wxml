@@ -1,0 +1,34 @@
+<view class="app-content">
+
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <view class="page-header-main">
+      <view class="h1">{{picker.title}}</view>
+      <view class="subtitle">{{picker.subtitle}}</view>
+    </view>
+  </view>
+
+  <!-- 归档文档列表 -->
+  <view wx:if="{{showEmpty}}" class="apple-card">
+    <view class="empty-state">{{picker.emptyText}}</view>
+  </view>
+
+  <view wx:else>
+    <view class="apple-card doc-item" wx:for="{{picker.documents}}" wx:key="id">
+      <view class="doc-item-main">
+        <view class="doc-item-date">
+          {{item.docName}}
+          <text wx:if="{{item.active}}" class="doc-item-active">当前</text>
+        </view>
+        <view class="doc-item-meta">{{item.date}} · 营收 {{item.revenue}} · 净利 {{item.profit}}</view>
+      </view>
+      <view class="apple-btn secondary small" bindtap="loadDocument" data-id="{{item.id}}">
+        {{picker.loadText}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 新建空白文档 -->
+  <button class="apple-btn doc-create-btn" bindtap="createDocument">{{picker.createText}}</button>
+
+</view>

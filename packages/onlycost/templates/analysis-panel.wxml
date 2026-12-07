@@ -1,0 +1,41 @@
+<!-- 整店 / 单品共用的利润分析面板：毛利率与净利率、成本构成环形图与成本项明细（最多 12 个扇区） -->
+<template name="analysis-panel">
+  <view class="analysis-head">
+    <view class="analysis-head-main">
+      <view class="analysis-title">{{analysis.title}}</view>
+      <view class="analysis-sub">{{analysis.netProfitLabel}} {{analysis.netProfitText}} · {{analysis.revenueLabel}} {{analysis.revenueText}}</view>
+    </view>
+  </view>
+
+  <!-- 单品分析展示毛利率与净利率；店面成本分布由页面顶部汇总展示 -->
+  <view wx:if="{{showMargins}}" class="analysis-margins">
+    <view class="analysis-margin-item">
+      <view class="analysis-margin-label">{{analysis.margins.grossLabel}}</view>
+      <view class="analysis-margin {{analysis.margins.grossClass}}">{{analysis.margins.grossText}}</view>
+    </view>
+    <view class="analysis-margin-item">
+      <view class="analysis-margin-label">{{analysis.margins.netLabel}}</view>
+      <view class="analysis-margin {{analysis.margins.netClass}}">{{analysis.margins.netText}}</view>
+    </view>
+  </view>
+
+  <block wx:if="{{analysis.visible}}">
+    <view class="analysis-section-title">{{analysis.costTitle}}</view>
+    <view class="analysis-body">
+      <canvas type="2d" id="{{canvasId}}" class="analysis-pie"></canvas>
+      <view class="analysis-legend">
+        <view class="analysis-legend-item" wx:for="{{analysis.costItems}}" wx:key="name">
+          <view class="analysis-legend-dot" style="background-color: {{item.color}};"></view>
+          <view class="analysis-legend-name">{{item.name}}</view>
+          <view class="analysis-legend-value">{{item.amountText}}</view>
+          <view class="analysis-legend-percent">{{item.percentText}}</view>
+        </view>
+      </view>
+    </view>
+    <view class="analysis-total">{{analysis.centerLabel}} {{analysis.totalCostText}}</view>
+  </block>
+
+  <view wx:else class="analysis-empty">{{analysis.emptyText}}</view>
+
+  <view class="analysis-note">{{analysis.note}}</view>
+</template>

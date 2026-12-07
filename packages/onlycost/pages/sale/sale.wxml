@@ -1,0 +1,149 @@
+<import src="../../templates/analysis-panel.wxml" />
+
+<view class="app-content sale-page has-tool-tabs">
+
+  <!-- 页面标题 -->
+  <view class="page-header sale-header">
+    <view class="sale-header-main">
+      <view class="h1">盈利模拟</view>      
+    </view>
+    <view class="sale-header-actions">
+      <!-- 文档菜单：新建 / 保存 / 另存为 / 重命名 -->
+      <view class="doc-menu-trigger" bindtap="toggleDocMenu">
+        <text class="doc-menu-icon">{{docMenu.icon}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 文档菜单下拉 -->
+  <view wx:if="{{docMenu.open}}" class="doc-menu">
+    <view class="doc-menu-title">{{docMenu.title}}</view>
+    <view class="doc-menu-item" bindtap="onDocMenuNew">{{docMenu.newText}}</view>
+    <view class="doc-menu-item" bindtap="onDocMenuSave">{{docMenu.saveText}}</view>
+    <view class="doc-menu-item" bindtap="onDocMenuSaveAs">{{docMenu.saveAsText}}</view>
+    <view class="doc-menu-item" bindtap="onDocMenuRename">{{docMenu.renameText}}</view>
+  </view>
+
+  <!-- 顶部显示当前文档名称 -->
+  <view class="doc-status-bar">
+    <view class="doc-status-main">
+      <text class="doc-status-name">{{docName}}</text>
+      <text class="doc-status-text">{{docStatusText}}</text>
+    </view>
+  </view>
+
+  <!-- 顶部四项指标：销量、保本、营收、利润 -->
+  <view class="sim-dashboard">
+    <view class="sim-kpi">
+      <view class="sim-kpi-label">销量</view>
+      <view class="sim-kpi-value">{{totalQtyText}}</view>
+      <view class="sim-kpi-sub">拖动滑轨调整</view>
+    </view>
+    <view class="sim-kpi">
+      <view class="sim-kpi-label">保本</view>
+      <view class="sim-kpi-value">{{breakeven}}</view>
+      <view class="sim-kpi-sub">固定成本 {{dailyFixedText}}</view>
+    </view>
+    <view class="sim-kpi">
+      <view class="sim-kpi-label">营收</view>
+      <view class="sim-kpi-value">{{revenue}}</view>
+      <view class="sim-kpi-sub">按实际售价计价</view>
+    </view>
+    <view class="sim-kpi">
+      <view class="sim-kpi-label">利润</view>
+      <view class="sim-kpi-value {{netProfitClass}}">{{netProfit}}</view>
+      <view class="sim-kpi-sub">已扣材料与固定成本</view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view wx:if="{{showEmpty}}" class="apple-card sale-empty">
+    <view class="empty-state">{{emptyText}}</view>
+    <view class="apple-btn small sale-empty-btn" bindtap="goProducts">去添加产品</view>
+  </view>
+
+  <block wx:else>
+    <view class="sale-list">
+      <view
+        class="apple-card sale-product"
+        wx:for="{{rows}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="toggleProductAnalysis"
+      >
+
+        <!-- 汇总行：产品 · 总利润 / 毛利率 · 展开箭头 -->
+        <view class="sale-product-head">
+          <view class="sale-product-name">{{item.name}}</view>
+          <view class="sale-product-profit">
+            <view class="sale-product-profit-total {{item.profitClass}}">总利润 {{item.profitText}}</view>
+            <view class="sale-product-profit-unit">{{item.grossMarginText}}</view>
+          </view>
+          <view class="sale-product-arrow {{item.analysisOpen ? 'open' : ''}}">›</view>
+        </view>
+
+        <!-- 销量滑轨：catchtap 阻止点击穿透到卡片，避免误展开 -->
+        <view class="slider-row" catchtap="noop">
+          <view class="slider-label-row">
+            <view class="slider-label-group">
+              <text class="slider-label">销量</text>
+              <text class="slider-value">{{item.sales}}</text>
+            </view>
+          </view>
+          <slider
+            class="sale-slider"
+            min="{{sliderMin}}"
+            max="{{sliderMax}}"
+            step="{{sliderStep}}"
+            value="{{item.sales}}"
+            block-size="20"
+            activeColor="#0F766E"
+            backgroundColor="#E2E8F0"
+            block-color="#0F766E"
+            data-id="{{item.id}}"
+            data-field="sales"
+            bindchanging="onSalesChanging"
+            bindchange="onSalesChange"
+          />
+        </view>
+
+        <!-- 单品利润分析：固定成本按预估产量分摊；面板内点击不收起 -->
+        <view wx:if="{{item.analysisOpen}}" class="sale-product-analysis" catchtap="noop">
+          <template is="analysis-panel" data="{{analysis: item.analysis, canvasId: item.analysisCanvasId, showMargins: true}}" />
+
+          <!-- 单品本量利图：假设全店只卖该单品，由其承担全部固定成本 -->
+          <view class="sale-product-cvp">
+            <view class="sale-product-cvp-title">{{item.cvp.sectionTitle}}</view>
+
+            <block wx:if="{{item.cvp.visible}}">
+              <view class="cvp-legend">
+                <view class="cvp-legend-item" wx:for="{{item.cvp.legends}}" wx:key="label">
+                  <view class="cvp-legend-dot" style="background-color: {{item.color}};"></view>
+                  <view class="cvp-legend-label">{{item.label}}</view>
+                </view>
+              </view>
+
+              <canvas type="2d" id="{{item.cvpCanvasId}}" class="cvp-canvas"></canvas>
+
+              <view wx:if="{{!item.cvp.hasBreakeven}}" class="cvp-warning">{{item.cvp.noBreakevenText}}</view>
+
+              <view class="cvp-metrics">
+                <view class="cvp-metric" wx:for="{{item.cvp.metrics}}" wx:key="label">
+                  <view class="cvp-metric-label">{{item.label}}</view>
+                  <view class="cvp-metric-value {{item.emphasis ? 'emphasis' : ''}}">{{item.value}}</view>
+                </view>
+              </view>
+            </block>
+
+            <view wx:else class="sale-product-cvp-empty">{{item.cvp.emptyText}}</view>
+
+            <view class="sale-product-cvp-note">{{item.cvp.note}}</view>
+          </view>
+        </view>
+
+      </view>
+    </view>
+  </block>  
+
+  <tool-tabs current="sale" />
+</view>

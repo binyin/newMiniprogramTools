@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "店面财务大盘",
+  "navigationBarBackgroundColor": "#FFFFFF",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#F8FAFC",
+  "usingComponents": {
+    "tool-tabs": "../../components/tool-tabs/tool-tabs"
+  }
+}

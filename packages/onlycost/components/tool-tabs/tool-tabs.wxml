@@ -1,0 +1,14 @@
+<view class="tool-tabs">
+  <view
+    wx:for="{{tabs}}"
+    wx:key="key"
+    class="tool-tab {{current === item.key ? 'is-active' : ''}}"
+    hover-class="tool-tab--hover"
+    hover-stay-time="60"
+    data-key="{{item.key}}"
+    bindtap="onSwitch"
+  >
+    <view class="tool-tab-dot"></view>
+    <text class="tool-tab-label">{{item.label}}</text>
+  </view>
+</view>

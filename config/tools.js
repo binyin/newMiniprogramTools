@@ -2,6 +2,14 @@
 // 数组顺序 = 主页目录顺序；page 必须指向 subPackages 中已注册的页面。
 module.exports = [
   {
+    id: 'onlycost',
+    name: '成本核算',
+    icon: '🧮',
+    desc: '成本 · 定价 · 利润',
+    page: '/packages/onlycost/pages/documents/documents',
+    themeColor: '#2dd4bf'
+  },
+  {
     id: 'opencode',
     name: 'OpenCode',
     icon: '🤖',

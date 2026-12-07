@@ -1,0 +1,961 @@
+/* ==========================================================================
+   全局样式 —— 严格对齐 demo-index.html 的设计语言
+   清新商务配色 (Fresh Business Palette)
+   ========================================================================== */
+
+page {
+  /* 清新商务配色 */
+  --bg-color: #F8FAFC;
+  --card-bg: #FFFFFF;
+  --text-primary: #0F172A;
+  --text-secondary: #64748B;
+  --accent-blue: #0F766E;      /* 商务松石绿/Teal */
+  --accent-blue-dark: #115E59;
+  --accent-green: #10B981;
+  --accent-red: #EF4444;
+  --border-color: #E2E8F0;
+  --radius-lg: 12px;
+  --radius-md: 8px;
+
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-size: 28rpx;
+}
+
+view, text, button, input, scroll-view {
+  box-sizing: border-box;
+}
+
+/* ---------- 布局容器 ---------- */
+.app-content {
+  padding: 36rpx 36rpx 40rpx;
+}
+
+/* 自定义底部导航占位，避免内容被固定导航遮挡 */
+.app-content.has-tool-tabs {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 150rpx);
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16rpx;
+  margin-bottom: 28rpx;
+}
+
+/* 页头左侧文本块：标题 + 副标题，允许收缩以给右侧动作留位 */
+.page-header-main {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 页头内的副标题不再重复底部外边距，避免页头区出现空白 */
+.page-header-main .h1 {
+  margin-bottom: 4rpx;
+}
+
+.page-header-main .subtitle {
+  margin-bottom: 0;
+}
+
+.page-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+/* ---------- 标题 ---------- */
+h1, .h1 {
+  font-size: 40rpx;
+  font-weight: 600;
+  margin-bottom: 8rpx;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+h2, .h2 {
+  font-size: 32rpx;
+  font-weight: 600;
+  margin-bottom: 20rpx;
+  color: var(--text-primary);
+  line-height: 1.4;
+}
+
+.subtitle {
+  font-size: 24rpx;
+  color: var(--text-secondary);
+  margin-bottom: 28rpx;
+  line-height: 1.5;
+}
+
+/* ---------- 卡片 ---------- */
+.apple-card {
+  background: var(--card-bg);
+  border-radius: 24rpx;
+  padding: 32rpx;
+  margin-bottom: 28rpx;
+  border: 2rpx solid var(--border-color);
+  box-shadow: 0 2rpx 6rpx rgba(15, 23, 42, 0.06), 0 2rpx 4rpx rgba(15, 23, 42, 0.04);
+}
+
+.apple-card.tight {
+  padding: 28rpx;
+}
+
+/* ---------- 经营大盘（深色） ---------- */
+.dashboard {
+  background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+  border: none;
+  color: #FFFFFF;
+  padding: 32rpx;
+}
+
+.dashboard-label {
+  font-size: 24rpx;
+  color: #94A3B8;
+  margin-bottom: 4rpx;
+}
+
+.dashboard-amount {
+  font-size: 48rpx;
+  font-weight: 700;
+  margin-bottom: 6rpx;
+  line-height: 1.2;
+}
+
+.dashboard-sub {
+  font-size: 22rpx;
+  color: #94A3B8;
+  margin-bottom: 20rpx;
+  line-height: 1.4;
+}
+
+.dashboard-row {
+  display: flex;
+  justify-content: space-between;
+  border-top: 2rpx solid rgba(255, 255, 255, 0.1);
+  padding-top: 20rpx;
+}
+
+.dashboard-cell {
+  flex: 1;
+}
+
+.dashboard-cell + .dashboard-cell {
+  padding-left: 24rpx;
+}
+
+.dashboard-cell-label {
+  font-size: 22rpx;
+  color: #94A3B8;
+  margin-bottom: 4rpx;
+}
+
+.dashboard-cell-value {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.dashboard-cell-value.positive { color: #34D399; }
+.dashboard-cell-value.negative { color: #F87171; }
+
+/* ---------- 按钮 ---------- */
+.apple-btn {
+  background: var(--accent-blue);
+  color: #FFFFFF;
+  border: 2rpx solid transparent;
+  border-radius: 16rpx;
+  padding: 18rpx 32rpx;
+  font-size: 27rpx;
+  font-weight: 500;
+  width: 100%;
+  text-align: center;
+  transition: all 0.15s ease-in-out;
+  box-shadow: 0 2rpx 4rpx rgba(15, 118, 110, 0.15);
+  line-height: 1.5;
+}
+
+.apple-btn::after {
+  border: none;
+}
+
+.apple-btn:active {
+  opacity: 0.9;
+}
+
+.apple-btn.secondary {
+  background: #F1F5F9;
+  color: #334155;
+  border: 2rpx solid #CBD5E1;
+  box-shadow: none;
+}
+
+.apple-btn.small {
+  padding: 10rpx 20rpx;
+  font-size: 24rpx;
+  width: auto;
+  border-radius: 12rpx;
+  line-height: 1.4;
+}
+
+.apple-btn.danger {
+  background: #FEF2F2;
+  color: var(--accent-red);
+  border: 2rpx solid #FECACA;
+  box-shadow: none;
+}
+
+.apple-btn.disabled {
+  opacity: 0.45;
+}
+
+.btn-row {
+  display: flex;
+  gap: 16rpx;
+}
+
+.btn-row .apple-btn {
+  flex: 1;
+}
+
+/* 圆形加号按钮 */
+.btn-icon-add {
+  background: var(--accent-blue);
+  color: #FFFFFF;
+  border: none;
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 12rpx;
+  font-size: 36rpx;
+  line-height: 64rpx;
+  text-align: center;
+  padding: 0;
+  box-shadow: 0 2rpx 4rpx rgba(15, 118, 110, 0.2);
+  flex-shrink: 0;
+}
+
+.btn-icon-add::after {
+  border: none;
+}
+
+/* ---------- 表单 ---------- */
+input, select, .field-input {
+  width: 100%;
+  padding: 18rpx 24rpx;
+  border-radius: 16rpx;
+  border: 2rpx solid var(--border-color);
+  background: #FFFFFF;
+  font-size: 28rpx;
+  color: var(--text-primary);
+  margin-bottom: 20rpx;
+  line-height: 1.5;
+  height: 72rpx;
+}
+
+.field-label {
+  font-size: 23rpx;
+  color: var(--text-secondary);
+  margin-bottom: 8rpx;
+  display: block;
+}
+
+.field-label.block {
+  margin-bottom: 12rpx;
+}
+
+/* ---------- 二选一模式切换栏 ---------- */
+.mode-switch-bar {
+  display: flex;
+  background: #F1F5F9;
+  border-radius: 16rpx;
+  padding: 6rpx;
+  margin-bottom: 28rpx;
+  border: 2rpx solid var(--border-color);
+}
+
+.mode-btn {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  padding: 12rpx 8rpx;
+  font-size: 23rpx;
+  font-weight: 500;
+  color: var(--text-secondary);
+  border-radius: 12rpx;
+  line-height: 1.35;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
+.mode-btn::after {
+  border: none;
+}
+
+.mode-btn.active {
+  background: #FFFFFF;
+  color: var(--accent-blue);
+  font-weight: 600;
+  box-shadow: 0 2rpx 6rpx rgba(15, 23, 42, 0.08);
+}
+
+/* ---------- 表格 ---------- */
+.sale-table {
+  width: 100%;
+  font-size: 27rpx;
+}
+
+.sale-table-head {
+  display: flex;
+  border-bottom: 2rpx solid var(--border-color);
+  padding-bottom: 12rpx;
+}
+
+.sale-table-th {
+  color: var(--text-secondary);
+  font-size: 23rpx;
+  font-weight: 500;
+}
+
+.sale-table-row {
+  display: flex;
+  align-items: center;
+  border-bottom: 2rpx solid #F1F5F9;
+  padding: 20rpx 0;
+}
+
+.sale-table-row:last-child {
+  border-bottom: none;
+}
+
+.col-name { width: 38%; }
+.col-price { width: 22%; }
+.col-qty { width: 25%; }
+.col-sub { width: 15%; text-align: right; }
+
+.cell-name-title {
+  font-weight: 600;
+  font-size: 27rpx;
+}
+
+.cell-name-sub {
+  font-size: 22rpx;
+  color: var(--text-secondary);
+  margin-top: 4rpx;
+}
+
+/* ---------- 步进器 ---------- */
+.stepper {
+  display: flex;
+  align-items: center;
+}
+
+.step-btn {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  border: 2rpx solid var(--border-color);
+  background: #FFFFFF;
+  color: var(--text-primary);
+  font-size: 28rpx;
+  font-weight: 500;
+  line-height: 44rpx;
+  text-align: center;
+  padding: 0;
+  margin: 0;
+}
+
+.step-btn::after {
+  border: none;
+}
+
+.step-value {
+  font-weight: 600;
+  width: 48rpx;
+  text-align: center;
+  font-size: 27rpx;
+}
+
+/* ---------- 指标卡 ---------- */
+.metrics-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20rpx;
+  margin-bottom: 28rpx;
+}
+
+.metric-card {
+  background: #F8FAFC;
+  padding: 24rpx;
+  border-radius: 16rpx;
+  border: 2rpx solid #E2E8F0;
+  flex: 1;
+  min-width: 0;
+}
+
+.metric-title {
+  font-size: 23rpx;
+  color: var(--text-secondary);
+  margin-bottom: 4rpx;
+}
+
+.metric-value {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.metric-value.highlight { color: var(--accent-blue); }
+.metric-value.danger { color: var(--accent-red); }
+.metric-value.success { color: var(--accent-green); }
+
+/* ---------- 徽章 ---------- */
+.badge {
+  display: inline-block;
+  padding: 4rpx 14rpx;
+  border-radius: 8rpx;
+  font-size: 21rpx;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.badge.green {
+  background: #ECFDF5;
+  color: #059669;
+  border: 2rpx solid #A7F3D0;
+}
+
+.badge.red {
+  background: #FEF2F2;
+  color: #DC2626;
+  border: 2rpx solid #FECACA;
+}
+
+.badge.blue {
+  background: #EFF6FF;
+  color: #2563EB;
+  border: 2rpx solid #BFDBFE;
+}
+
+/* ---------- 折叠面板 ---------- */
+.accordion-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+  font-size: 28rpx;
+  padding: 4rpx 0;
+}
+
+.accordion-arrow {
+  font-size: 22rpx;
+  color: var(--accent-blue);
+}
+
+.accordion-body {
+  overflow: hidden;
+  max-height: 0;
+  transition: max-height 0.3s ease-out;
+}
+
+.accordion-body.open {
+  max-height: 4000rpx;
+  margin-top: 20rpx;
+}
+
+/* ---------- 行内表单（固定开支 / 材料明细） ---------- */
+.inline-row {
+  display: flex;
+  gap: 12rpx;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+
+.inline-row input {
+  margin-bottom: 0;
+  height: 68rpx;
+  padding: 12rpx 20rpx;
+}
+
+.inline-row .grow {
+  flex: 2;
+}
+
+.inline-row .shrink {
+  flex: 1;
+}
+
+.delete-btn {
+  background: #FEF2F2;
+  color: var(--accent-red);
+  border: 2rpx solid #FECACA;
+  box-shadow: none;
+  padding: 10rpx 20rpx;
+  font-size: 24rpx;
+  width: auto;
+  border-radius: 12rpx;
+  line-height: 1.4;
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.delete-btn::after {
+  border: none;
+}
+
+/* ---------- 小结条 ---------- */
+.summary-bar {
+  background: #F8FAFC;
+  padding: 20rpx 24rpx;
+  border-radius: 12rpx;
+  margin-top: 24rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 2rpx solid var(--border-color);
+}
+
+.summary-bar-label {
+  font-size: 25rpx;
+  font-weight: 500;
+}
+
+.summary-bar-value {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--accent-red);
+}
+
+/* ---------- 定价演算面板 ---------- */
+.calc-panel {
+  background: #F8FAFC;
+  padding: 20rpx;
+  border-radius: 16rpx;
+  margin-bottom: 20rpx;
+  border: 2rpx solid var(--border-color);
+}
+
+.calc-panel-title {
+  font-size: 24rpx;
+  font-weight: 600;
+  margin-bottom: 8rpx;
+  color: var(--accent-blue);
+}
+
+.calc-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 24rpx;
+  padding: 4rpx 0;
+}
+
+.calc-row-value {
+  font-weight: 600;
+}
+
+/* ---------- 提示条 ---------- */
+.tip-bar {
+  display: flex;
+  align-items: flex-start;
+  font-size: 23rpx;
+  line-height: 1.5;
+  padding: 16rpx 20rpx;
+  border-radius: 12rpx;
+  margin-bottom: 20rpx;
+}
+
+.tip-bar.warning {
+  background: #FEF2F2;
+  color: #DC2626;
+  border: 2rpx solid #FECACA;
+}
+
+.tip-bar.info {
+  background: #EFF6FF;
+  color: #1D4ED8;
+  border: 2rpx solid #BFDBFE;
+}
+
+.tip-bar.success {
+  background: #ECFDF5;
+  color: #059669;
+  border: 2rpx solid #A7F3D0;
+}
+
+/* ---------- 空状态 ---------- */
+.empty-state {
+  color: var(--text-secondary);
+  font-size: 25rpx;
+  text-align: center;
+  padding: 32rpx 0;
+}
+
+/* ---------- 历史账本条目 ---------- */
+.ledger-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 2rpx solid #F1F5F9;
+}
+
+.ledger-item:last-child {
+  border-bottom: none;
+}
+
+.ledger-date {
+  font-weight: 600;
+  font-size: 27rpx;
+}
+
+.ledger-meta {
+  font-size: 23rpx;
+  color: var(--text-secondary);
+  margin-top: 4rpx;
+}
+
+.ledger-right {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  text-align: right;
+}
+
+.ledger-profit {
+  font-size: 28rpx;
+  font-weight: 600;
+  text-align: right;
+}
+
+.ledger-profit-label {
+  font-size: 22rpx;
+  color: var(--text-secondary);
+  text-align: right;
+  margin-top: 4rpx;
+}
+
+.ledger-hint {
+  font-size: 21rpx;
+  color: var(--accent-blue);
+  text-align: right;
+  margin-top: 6rpx;
+}
+
+/* ---------- 产品目录条目 ---------- */
+.product-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.product-name {
+  font-weight: 600;
+  font-size: 30rpx;
+}
+
+.product-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 6rpx;
+}
+
+.product-meta {
+  font-size: 25rpx;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.product-meta-sub {
+  font-size: 22rpx;
+  color: var(--text-secondary);
+  margin-top: 4rpx;
+  line-height: 1.5;
+}
+
+/* ---------- 弹窗 ---------- */
+.modal-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(15, 23, 42, 0.4);
+  z-index: 200;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+.modal-content {
+  background: #FFFFFF;
+  width: 100%;
+  max-height: 85vh;
+  border-top-left-radius: 32rpx;
+  border-top-right-radius: 32rpx;
+  padding: 40rpx;
+  overflow-y: auto;
+}
+
+.modal-handle {
+  width: 72rpx;
+  height: 8rpx;
+  border-radius: 4rpx;
+  background: #CBD5E1;
+  margin: 0 auto 28rpx;
+}
+
+/* ---------- 居中大输入（方案B总账） ---------- */
+.big-input-wrap {
+  padding: 32rpx 0;
+  text-align: center;
+}
+
+.big-input-hint {
+  font-size: 26rpx;
+  color: var(--text-secondary);
+  margin-bottom: 20rpx;
+}
+
+.big-input {
+  text-align: center;
+  font-size: 36rpx;
+  font-weight: 600;
+  max-width: 480rpx;
+  margin: 0 auto;
+  height: 88rpx;
+}
+
+/* ---------- 数字输入行内展示 ---------- */
+.row-value {
+  font-size: 27rpx;
+  color: var(--text-primary);
+}
+
+.text-right { text-align: right; }
+.text-bold { font-weight: 600; }
+
+/* ---------- 本量利图（CVP）：利润页与盈利模拟页共用 ---------- */
+.cvp-legend {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 12rpx;
+}
+
+.cvp-legend-item {
+  display: flex;
+  align-items: center;
+  margin-right: 24rpx;
+  margin-bottom: 8rpx;
+  font-size: 22rpx;
+  color: var(--text-secondary);
+}
+
+.cvp-legend-dot {
+  flex-shrink: 0;
+  width: 14rpx;
+  height: 14rpx;
+  margin-right: 8rpx;
+  border-radius: 50%;
+}
+
+.cvp-canvas {
+  display: block;
+  width: 100%;
+  height: 440rpx;
+  margin-top: 8rpx;
+}
+
+.cvp-warning {
+  margin-top: 12rpx;
+  padding: 12rpx 16rpx;
+  font-size: 22rpx;
+  color: var(--accent-red);
+  background: rgba(239, 68, 68, 0.08);
+  border-radius: 12rpx;
+}
+
+.cvp-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 16rpx;
+}
+
+.cvp-metric {
+  width: 50%;
+  box-sizing: border-box;
+  padding: 10rpx 12rpx 10rpx 0;
+}
+
+.cvp-metric-label {
+  font-size: 20rpx;
+  color: var(--text-secondary);
+}
+
+.cvp-metric-value {
+  margin-top: 4rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.cvp-metric-value.emphasis {
+  color: var(--accent-red);
+}
+
+/* ---------- 利润分析面板（盈利模拟单品 / 店面成本分布共用） ---------- */
+.analysis-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.analysis-head-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.analysis-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.analysis-sub {
+  overflow: hidden;
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: var(--text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.analysis-margins {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 16rpx;
+}
+
+.analysis-margin-item {
+  min-width: 0;
+  flex: 1;
+}
+
+.analysis-margin-item + .analysis-margin-item {
+  margin-left: 24rpx;
+  padding-left: 24rpx;
+  border-left: 1rpx solid #E2E8F0;
+}
+
+.analysis-margin-label {
+  font-size: 22rpx;
+  color: var(--text-secondary);
+}
+
+.analysis-margin {
+  font-size: 36rpx;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.analysis-margin.positive {
+  color: var(--accent-green);
+}
+
+.analysis-margin.negative {
+  color: var(--accent-red);
+}
+
+.analysis-section-title {
+  margin-top: 20rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.analysis-body {
+  display: flex;
+  align-items: center;
+  margin-top: 12rpx;
+}
+
+.analysis-pie {
+  flex-shrink: 0;
+  width: 260rpx;
+  height: 260rpx;
+}
+
+.analysis-legend {
+  min-width: 0;
+  flex: 1;
+  margin-left: 20rpx;
+}
+
+.analysis-legend-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12rpx;
+  font-size: 22rpx;
+}
+
+.analysis-legend-item:last-child {
+  margin-bottom: 0;
+}
+
+.analysis-legend-dot {
+  flex-shrink: 0;
+  width: 14rpx;
+  height: 14rpx;
+  margin-right: 8rpx;
+  border-radius: 50%;
+}
+
+.analysis-legend-name {
+  overflow: hidden;
+  flex: 1;
+  color: var(--text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.analysis-legend-value {
+  flex-shrink: 0;
+  margin-left: 8rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.analysis-legend-percent {
+  flex-shrink: 0;
+  width: 84rpx;
+  margin-left: 8rpx;
+  color: var(--text-secondary);
+  text-align: right;
+}
+
+.analysis-total {
+  margin-top: 12rpx;
+  font-size: 22rpx;
+  color: var(--text-secondary);
+  text-align: right;
+}
+
+.analysis-empty {
+  padding: 28rpx 0 12rpx;
+  font-size: 24rpx;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.analysis-note {
+  margin-top: 16rpx;
+  font-size: 20rpx;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}

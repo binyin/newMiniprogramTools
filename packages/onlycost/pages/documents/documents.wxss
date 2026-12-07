@@ -1,0 +1,50 @@
+@import "../../styles/global.wxss";
+
+/* 文档选择页：仅页面级样式，通用样式见 app.wxss */
+
+page {
+  background-color: #F8FAFC;
+}
+
+/* ---------- 归档文档条目 ---------- */
+.doc-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+}
+
+.doc-item-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.doc-item-date {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #0F172A;
+  display: flex;
+  align-items: center;
+}
+
+.doc-item-active {
+  font-size: 21rpx;
+  font-weight: 400;
+  color: #0F766E;
+  background: #CCFBF1;
+  border-radius: 8rpx;
+  padding: 2rpx 12rpx;
+  margin-left: 12rpx;
+}
+
+.doc-item-meta {
+  font-size: 24rpx;
+  color: #64748B;
+  margin-top: 8rpx;
+}
+
+/* ---------- 新建空白文档 ---------- */
+.doc-create-btn {
+  margin-top: 20rpx;
+  margin-bottom: 20rpx;
+}

@@ -32,7 +32,7 @@ KISS原则
 ### 目录结构
 ```
 pages/index/        # 主包：壳页面（最近使用 + 工具目录）
-packages/{tool}/    # 每个工具独立分包，统一 index.js/json/wxml/wxss
+packages/{tool}/    # 每个工具独立分包；单页用 index.*，多页放 pages/*
 config/tools.js     # 工具注册表（唯一数据源，纯数据）
 core/               # log / storage / tool-session / recent
 scripts/            # 架构检查脚本
@@ -43,7 +43,8 @@ scripts/            # 架构检查脚本
 - **零共享**：主包不引用分包，分包之间零引用，禁止 `globalData`
 - **数据驱动**：主页从 `config/tools.js` 渲染，禁止在 WXML 中硬编码工具项；数组顺序即目录顺序
 - **最近使用**：顶部横滑列表，不参与目录排序，由主页自己维护
-- **页面跳转**：统一用 `wx.navigateTo`，跳转路径从配置中读取
+- **页面跳转**：主页进入工具统一用 `wx.navigateTo`，路径从配置读取；分包内多页切换用 `wx.redirectTo`
+- **禁止 tabBar**：分包不能声明 tabBar，也不能调用 `wx.switchTab`；多页工具用 `redirectTo` 或自定义导航组件
 - **存储隔离**：工具统一用 `createStore('tool:<id>')`，禁止裸 key
 - **资源释放**：工具 `onLoad` 创建 `createToolSession(id)`，`onUnload` 必须 `dispose()`
 
@@ -53,9 +54,9 @@ scripts/            # 架构检查脚本
 ```
 
 ### 扩展新工具
-1. 创建 `packages/{tool}/index.{js,json,wxml,wxss}`
+1. 创建工具分包：单页用 `packages/{tool}/index.{js,json,wxml,wxss}`，多页用 `packages/{tool}/pages/*`
 2. `app.json` 的 `subPackages` 注册分包页面
-3. `config/tools.js` 加一条配置
+3. `config/tools.js` 加一条配置（`page` 指向入口页）
 4. 页面接入 `createToolSession` / `createStore`，并在 `onUnload` 释放
 5. 运行 `node scripts/check-architecture.js`
 

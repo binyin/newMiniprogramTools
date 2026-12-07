@@ -1,0 +1,905 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小微商户成本核算与定价工具</title>
+    <style>
+        :root {
+            /* 清新商务配色 (Fresh Business Palette) */
+            --bg-color: #F8FAFC;
+            --card-bg: #FFFFFF;
+            --text-primary: #0F172A;
+            --text-secondary: #64748B;
+            --accent-blue: #0F766E; /* 商务松石绿/Teal */
+            --accent-blue-dark: #115E59;
+            --accent-green: #10B981;
+            --accent-red: #EF4444;
+            --border-color: #E2E8F0;
+            --radius-lg: 12px;
+            --radius-md: 8px;
+            --shadow-subtle: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 430px;
+            height: 100vh;
+            max-height: 932px;
+            background: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.1);
+        }
+
+        @media (min-width: 434px) {
+            .app-container {
+                border-radius: 20px;
+                border: 1px solid #CBD5E1;
+                height: 880px;
+            }
+        }
+
+        .app-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 18px;
+            padding-bottom: 85px;
+        }
+
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+
+        .apple-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            margin-bottom: 14px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-subtle);
+        }
+
+        h1 { font-size: 20px; font-weight: 600; margin-bottom: 4px; color: var(--text-primary); }
+        h2 { font-size: 16px; font-weight: 600; margin-bottom: 10px; color: var(--text-primary); }
+        .subtitle { font-size: 12px; color: var(--text-secondary); margin-bottom: 14px; }
+
+        .tab-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 64px;
+            background: #FFFFFF;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 100;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-secondary);
+            font-size: 11px;
+            font-weight: 500;
+            cursor: pointer;
+            background: none;
+            border: none;
+            transition: color 0.15s;
+        }
+        .tab-item.active { color: var(--accent-blue); }
+        .tab-item svg { width: 20px; height: 20px; margin-bottom: 3px; fill: currentColor; }
+
+        /* 精细化商务按钮风格 */
+        .apple-btn {
+            background: var(--accent-blue);
+            color: white;
+            border: 1px solid transparent;
+            border-radius: var(--radius-md);
+            padding: 9px 16px;
+            font-size: 13.5px;
+            font-weight: 500;
+            width: 100%;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.15s ease-in-out;
+            box-shadow: 0 1px 2px rgba(15, 118, 110, 0.15);
+        }
+        .apple-btn:hover { background: var(--accent-blue-dark); }
+        .apple-btn:active { transform: translateY(1px); opacity: 0.9; }
+        .apple-btn.secondary { 
+            background: #F1F5F9; 
+            color: #334155; 
+            border: 1px solid #CBD5E1; 
+            box-shadow: none; 
+        }
+        .apple-btn.secondary:hover { background: #E2E8F0; }
+        .apple-btn.small { 
+            padding: 5px 10px; 
+            font-size: 12px; 
+            width: auto; 
+            border-radius: 6px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            background: #FFFFFF;
+            font-size: 14px;
+            color: var(--text-primary);
+            outline: none;
+            margin-bottom: 10px;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        input:focus { 
+            border-color: var(--accent-blue); 
+            box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.15); 
+        }
+
+        /* 二选一模式切换栏 */
+        .mode-switch-bar {
+            display: flex;
+            background: #F1F5F9;
+            border-radius: var(--radius-md);
+            padding: 3px;
+            margin-bottom: 14px;
+            border: 1px solid var(--border-color);
+        }
+        .mode-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 6px 0;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .mode-btn.active {
+            background: #FFFFFF;
+            color: var(--accent-blue);
+            font-weight: 600;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+        }
+
+        .mode-content { display: none; }
+        .mode-content.active { display: block; }
+
+        /* 表格样式 */
+        .sale-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+        .sale-table th {
+            text-align: left;
+            color: var(--text-secondary);
+            font-size: 11.5px;
+            font-weight: 500;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .sale-table td {
+            padding: 10px 0;
+            border-bottom: 1px solid #F1F5F9;
+            vertical-align: middle;
+        }
+        .sale-table tr:last-child td { border-bottom: none; }
+
+        .stepper {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .step-btn {
+            width: 24px; height: 24px;
+            border-radius: 50%;
+            border: 1px solid var(--border-color);
+            background: #FFFFFF;
+            color: var(--text-primary);
+            font-size: 14px; font-weight: 500;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .step-btn:hover { background: #F1F5F9; }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .metric-card {
+            background: #F8FAFC;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            border: 1px solid #E2E8F0;
+        }
+        .metric-title { font-size: 11.5px; color: var(--text-secondary); margin-bottom: 2px; }
+        .metric-value { font-size: 18px; font-weight: 600; color: var(--text-primary); }
+        .metric-value.highlight { color: var(--accent-blue); }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-size: 10.5px; font-weight: 500;
+        }
+        .badge.green { background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; }
+        .badge.red { background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; }
+
+        .accordion-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 2px 0;
+        }
+        .accordion-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .accordion-body.open {
+            max-height: 500px;
+            margin-top: 10px;
+        }
+
+        .modal {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(3px);
+            z-index: 200;
+            justify-content: center;
+            align-items: flex-end;
+        }
+        .modal.open { display: flex; }
+        .modal-content {
+            background: #FFFFFF;
+            width: 100%;
+            max-height: 85vh;
+            border-top-left-radius: 16px;
+            border-top-right-radius: 16px;
+            padding: 20px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="app-content">
+
+        <!-- 1. 售卖首页 -->
+        <div id="tab-sale" class="tab-pane active">
+            <div style="margin-bottom: 14px;">
+                <h1>每日售卖打单</h1>
+                <div class="subtitle">选择适合您的记账方式：按单品或查收钱吧总账</div>
+            </div>
+
+            <!-- 经营大盘看板 -->
+            <div class="apple-card" style="background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%); color: white; border: none;">
+                <div style="font-size: 12px; color: #94A3B8; margin-bottom: 2px;">今日保本经营线</div>
+                <div style="font-size: 24px; font-weight: 700; margin-bottom: 10px;" id="dash-breakeven">￥450.00</div>
+                <div style="display: flex; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px;">
+                    <div>
+                        <div style="font-size: 11px; color: #94A3B8;">今日实际营收</div>
+                        <div style="font-size: 15px; font-weight: 600;" id="dash-revenue">￥0.00</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 11px; color: #94A3B8;">今日预估净赚</div>
+                        <div style="font-size: 15px; font-weight: 600; color: #34D399;" id="dash-netprofit">￥0.00</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 售卖记账模式二选一切换栏 -->
+            <div class="apple-card" style="padding: 14px;">
+                <div class="mode-switch-bar">
+                    <button class="mode-btn active" onclick="switchSaleMode('table', this)">📋 方案A：按单品明细打单</button>
+                    <button class="mode-btn" onclick="switchSaleMode('total', this)">⚡ 方案B：查收钱吧总营收</button>
+                </div>
+
+                <!-- 方案A：单品明细 Table 视图 -->
+                <div id="mode-table" class="mode-content active">
+                    <table class="sale-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 38%;">产品名称</th>
+                                <th style="width: 22%;">单价</th>
+                                <th style="width: 25%;">售出数量</th>
+                                <th style="width: 15%; text-align: right;">小计</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sale-table-body">
+                            <!-- 动态表格行 -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 方案B：直接输入收钱吧总营收视图 -->
+                <div id="mode-total" class="mode-content">
+                    <div style="padding: 16px 0; text-align: center;">
+                        <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 10px;">请输入今天收钱吧/聚合收款的总流水金额</div>
+                        <input type="number" id="quick-total-rev" placeholder="例如: 880.00" style="text-align: center; font-size: 18px; font-weight: 600; max-width: 240px; margin: 0 auto;" oninput="applyQuickRevenue()">
+                    </div>
+                </div>
+
+                <button class="apple-btn" style="margin-top: 14px;" onclick="saveDailyRecord()">💾 保存并归档今日账单</button>
+            </div>
+        </div>
+
+        <!-- 2. 产品目录 -->
+        <div id="tab-products" class="tab-pane">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <div>
+                    <h1>产品与智能定价</h1>
+                    <div class="subtitle">已计入分摊固定成本（房租/水电/人工）</div>
+                </div>
+                <button onclick="openAddProductModal()" style="background: var(--accent-blue); color: #fff; border: none; width: 32px; height: 32px; border-radius: 6px; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(15,118,110,0.2);">+</button>
+            </div>
+
+            <div id="product-catalog-list"></div>
+        </div>
+
+        <!-- 3. 店面利润 -->
+        <div id="tab-profit" class="tab-pane">
+            <div style="margin-bottom: 16px;">
+                <h1>店面财务大盘</h1>
+                <div class="subtitle">固定开支集中管理，每项独立核算</div>
+            </div>
+
+            <!-- 店面成本可折叠面板 -->
+            <div class="apple-card">
+                <div class="accordion-header" onclick="toggleAccordion('cost-accordion')">
+                    <span>🏪 店面固定开支精细看板</span>
+                    <span id="accordion-arrow" style="font-size: 11px; color: var(--accent-blue);">展开 ▼</span>
+                </div>
+                <div id="cost-accordion" class="accordion-body">
+                    <div style="font-size: 11.5px; color: var(--text-secondary); margin: 6px 0 10px 0;">各项明细独立列出，支持自由增减：</div>
+                    
+                    <div id="expense-items-container"></div>
+
+                    <div style="display: flex; gap: 6px; margin-top: 10px;">
+                        <input type="text" id="new-exp-name" placeholder="新增项目(如:设备折旧)" style="margin-bottom:0; flex:2;">
+                        <input type="number" id="new-exp-amount" placeholder="金额" style="margin-bottom:0; flex:1;">
+                        <button class="apple-btn small" onclick="addExpenseItem()">添加</button>
+                    </div>
+
+                    <div style="margin-top: 10px;">
+                        <label style="font-size: 11.5px; color: var(--text-secondary);">预估每月营业天数</label>
+                        <input type="number" id="cfg-days" value="30" oninput="updateFixedCosts()">
+                    </div>
+                </div>
+
+                <div style="background: #F8FAFC; padding: 10px 12px; border-radius: 6px; margin-top: 12px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border-color);">
+                    <span style="font-size: 12.5px; font-weight: 500;">每日固定总开支（保本基数）：</span>
+                    <span style="font-size: 15px; font-weight: 600; color: var(--accent-red);" id="display-daily-fixed">￥266.67</span>
+                </div>
+            </div>
+
+            <!-- 历史日记账列表 -->
+            <div class="apple-card">
+                <h2>📈 历史归档账本</h2>
+                <div id="history-ledger-list">
+                    <div style="color: var(--text-secondary); font-size: 12.5px; text-align: center; padding: 16px;">暂无历史归档</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 底部导航 -->
+    <nav class="tab-bar">
+        <button class="tab-item active" onclick="switchTab('sale', this)">
+            <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+            售卖打单
+        </button>
+        <button class="tab-item" onclick="switchTab('products', this)">
+            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+            产品目录
+        </button>
+        <button class="tab-item" onclick="switchTab('profit', this)">
+            <svg viewBox="0 0 24 24"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.3L22 12V6z"/></svg>
+            店面利润
+        </button>
+    </nav>
+
+    <!-- 产品编辑与多项材料明细弹窗 -->
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <h2 id="modal-title">编辑产品与成本</h2>
+            <div class="subtitle">系统自动计入材料成本与每日分摊固定成本</div>
+            
+            <input type="hidden" id="edit-id">
+            <label style="font-size: 11.5px; color: var(--text-secondary);">产品名称</label>
+            <input type="text" id="edit-name" placeholder="如：鲜肉大包">
+
+            <!-- 多项直接材料明细区 -->
+            <div style="background: #F8FAFC; padding: 10px; border-radius: var(--radius-md); margin-bottom: 10px; border: 1px solid var(--border-color);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                    <span style="font-size: 12px; font-weight: 600;">📦 直接材料明细项</span>
+                    <button class="apple-btn small" onclick="addMaterialRow('', '')">+ 添加材料</button>
+                </div>
+                <div id="material-rows-container"></div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 12px; border-top: 1px solid var(--border-color); padding-top: 6px;">
+                    <span>直接材料成本小计：</span>
+                    <strong id="modal-total-mat-cost" style="color: var(--accent-blue);">￥0.00</strong>
+                </div>
+            </div>
+
+            <input type="hidden" id="edit-material-cost" value="0">
+
+            <!-- 智能定价预览 -->
+            <div style="background: #F8FAFC; padding: 10px; border-radius: var(--radius-md); margin-bottom: 10px; border: 1px solid var(--border-color);">
+                <div style="font-size: 12px; font-weight: 600; margin-bottom: 4px; color: var(--accent-blue);">💡 智能全成本定价演算</div>
+                <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 2px;">
+                    <span>单品分摊固定成本（房租水电等）：</span>
+                    <strong id="preview-apportion">￥0.35</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 2px;">
+                    <span>保本底线价（全成本 = 材料+分摊）：</span>
+                    <strong id="preview-breakeven">￥1.20</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 12px;">
+                    <span>推荐零售价（含40%净利）：</span>
+                    <strong id="preview-suggest" style="color: var(--accent-green);">￥2.00</strong>
+                </div>
+            </div>
+
+            <label style="font-size: 11.5px; color: var(--text-secondary);">商户自主最终售价 (元)</label>
+            <input type="number" id="edit-price" step="0.5" oninput="calcModalPreview()">
+
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-title">单品预计毛利</div>
+                    <div class="metric-value" id="preview-profit">￥1.68</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-title">预计净利率</div>
+                    <div class="metric-value highlight" id="preview-margin">52.0%</div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 8px;">
+                <button class="apple-btn secondary" onclick="closeProductModal()">取消</button>
+                <button class="apple-btn" onclick="saveProductModal()">保存修改</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    let storeData = {
+        expenses: [
+            { id: 1, name: "房租", amount: 3000 },
+            { id: 2, name: "人工", amount: 4000 },
+            { id: 3, name: "水费", amount: 200 },
+            { id: 4, name: "电费", amount: 600 },
+            { id: 5, name: "燃气/油费", amount: 400 }
+        ],
+        days: 30,
+        products: [
+            { id: 1, name: "鲜肉大包 (个)", materials: [{name:"面粉", amount:0.35}, {name:"猪肉", amount:0.5}], materialCost: 0.85, price: 2.50, sales: 0 },
+            { id: 2, name: "红糖馒头 (个)", materials: [{name:"面粉", amount:0.35}], materialCost: 0.35, price: 1.50, sales: 0 },
+            { id: 3, name: "醇香豆浆 (杯)", materials: [{name:"黄豆", amount:0.5}], materialCost: 0.50, price: 2.00, sales: 0 }
+        ],
+        history: [],
+        currentSaleMode: 'table', // 'table' 或 'total'
+        quickRevenueOverride: null
+    };
+
+    const ESTIMATED_DAILY_TOTAL_OUTPUT = 400;
+
+    function getMonthlyTotalExpense() {
+        return storeData.expenses.reduce((sum, item) => sum + Number(item.amount), 0);
+    }
+
+    function getDailyFixed() {
+        return getMonthlyTotalExpense() / Number(storeData.days);
+    }
+
+    function getApportionPerItem() {
+        return getDailyFixed() / ESTIMATED_DAILY_TOTAL_OUTPUT;
+    }
+
+    function switchTab(tabId, btnElement) {
+        document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-item').forEach(el => el.classList.remove('active'));
+        
+        document.getElementById('tab-' + tabId).classList.add('active');
+        btnElement.classList.add('active');
+
+        if (tabId === 'sale') renderSaleList();
+        if (tabId === 'products') renderProductCatalog();
+        if (tabId === 'profit') renderExpenseList();
+    }
+
+    function switchSaleMode(mode, btn) {
+        storeData.currentSaleMode = mode;
+        document.querySelectorAll('.mode-btn').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.mode-content').forEach(el => el.classList.remove('active'));
+        
+        btn.classList.add('active');
+        document.getElementById('mode-' + mode).classList.add('active');
+        renderSaleList();
+    }
+
+    function toggleAccordion(id) {
+        let body = document.getElementById(id);
+        let arrow = document.getElementById('accordion-arrow');
+        body.classList.toggle('open');
+        arrow.innerText = body.classList.contains('open') ? '收起 ▲' : '展开 ▼';
+    }
+
+    function renderExpenseList() {
+        const container = document.getElementById('expense-items-container');
+        container.innerHTML = '';
+        
+        storeData.expenses.forEach(item => {
+            container.innerHTML += `
+                <div style="display: flex; gap: 6px; align-items: center; margin-bottom: 6px;">
+                    <input type="text" value="${item.name}" onchange="updateExpName(${item.id}, this.value)" style="margin-bottom:0; flex:2;">
+                    <input type="number" value="${item.amount}" oninput="updateExpAmount(${item.id}, this.value)" style="margin-bottom:0; flex:1;">
+                    <button class="apple-btn secondary small" onclick="deleteExpenseItem(${item.id})" style="background:#FEF2F2; color:var(--accent-red); border-color:#FECACA;">删除</button>
+                </div>
+            `;
+        });
+        document.getElementById('display-daily-fixed').innerText = '￥' + getDailyFixed().toFixed(2);
+    }
+
+    function addExpenseItem() {
+        let nameInput = document.getElementById('new-exp-name');
+        let amountInput = document.getElementById('new-exp-amount');
+        if(!nameInput.value || !amountInput.value) return;
+
+        storeData.expenses.push({
+            id: Date.now(),
+            name: nameInput.value,
+            amount: parseFloat(amountInput.value) || 0
+        });
+        nameInput.value = '';
+        amountInput.value = '';
+        renderExpenseList();
+    }
+
+    function updateExpName(id, val) {
+        let item = storeData.expenses.find(x => x.id === id);
+        if(item) item.name = val;
+        renderExpenseList();
+    }
+
+    function updateExpAmount(id, val) {
+        let item = storeData.expenses.find(x => x.id === id);
+        if(item) item.amount = parseFloat(val) || 0;
+        renderExpenseList();
+    }
+
+    function deleteExpenseItem(id) {
+        storeData.expenses = storeData.expenses.filter(x => x.id !== id);
+        renderExpenseList();
+    }
+
+    function updateFixedCosts() {
+        storeData.days = document.getElementById('cfg-days').value || 30;
+        document.getElementById('display-daily-fixed').innerText = '￥' + getDailyFixed().toFixed(2);
+    }
+
+    /* 售卖视图渲染 */
+    function renderSaleList() {
+        const tbody = document.getElementById('sale-table-body');
+        tbody.innerHTML = '';
+        
+        let totalRevenue = 0;
+        let totalCost = 0;
+        let apportion = getApportionPerItem();
+
+        storeData.products.forEach(p => {
+            let itemRev = p.sales * p.price;
+            let fullCost = p.materialCost + apportion;
+            let itemTotalCost = fullCost * p.sales;
+            totalRevenue += itemRev;
+            totalCost += itemTotalCost;
+
+            tbody.innerHTML += `
+                <tr>
+                    <td>
+                        <div style="font-weight: 600; font-size: 13.5px;">${p.name}</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">全成本:￥${fullCost.toFixed(2)}</div>
+                    </td>
+                    <td>￥${p.price.toFixed(2)}</td>
+                    <td>
+                        <div class="stepper">
+                            <button class="step-btn" onclick="updateSales(${p.id}, -1)">-</button>
+                            <span style="font-weight: 600; width: 22px; text-align: center; font-size: 13px;">${p.sales}</span>
+                            <button class="step-btn" onclick="updateSales(${p.id}, 1)">+</button>
+                        </div>
+                    </td>
+                    <td style="text-align: right; font-weight: 600;">￥${itemRev.toFixed(2)}</td>
+                </tr>
+            `;
+        });
+
+        let finalRevenue = 0;
+        if (storeData.currentSaleMode === 'total') {
+            let val = parseFloat(document.getElementById('quick-total-rev').value);
+            finalRevenue = !isNaN(val) ? val : 0;
+        } else {
+            finalRevenue = totalRevenue;
+        }
+
+        let dailyFixed = getDailyFixed();
+        
+        document.getElementById('dash-breakeven').innerText = '￥' + dailyFixed.toFixed(2);
+        document.getElementById('dash-revenue').innerText = '￥' + finalRevenue.toFixed(2);
+        
+        // 如果是总账模式，按全店平均变动成本率估算净利
+        let netProfit = 0;
+        if (storeData.currentSaleMode === 'total') {
+            netProfit = finalRevenue - dailyFixed; // 简化大盘估算
+        } else {
+            netProfit = finalRevenue - totalCost - dailyFixed;
+        }
+
+        let netProfitEl = document.getElementById('dash-netprofit');
+        netProfitEl.innerText = '￥' + netProfit.toFixed(2);
+        netProfitEl.style.color = netProfit >= 0 ? '#34D399' : '#F87171';
+    }
+
+    function updateSales(id, delta) {
+        let p = storeData.products.find(item => item.id === id);
+        if (p) {
+            p.sales = Math.max(0, p.sales + delta);
+            renderSaleList();
+        }
+    }
+
+    function applyQuickRevenue() {
+        renderSaleList();
+    }
+
+    /* 产品目录 */
+    function renderProductCatalog() {
+        const container = document.getElementById('product-catalog-list');
+        container.innerHTML = '';
+        let apportion = getApportionPerItem();
+
+        storeData.products.forEach(p => {
+            let fullCost = p.materialCost + apportion;
+            let profit = p.price - fullCost;
+            let margin = p.price > 0 ? (profit / p.price) * 100 : 0;
+            let isProfitable = p.price >= fullCost;
+
+            container.innerHTML += `
+                <div class="apple-card" style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 3px;">
+                            <span style="font-weight: 600; font-size: 15px;">${p.name}</span>
+                            <span class="badge ${isProfitable ? 'green' : 'red'}">${isProfitable ? '盈利健康' : '亏损预警'}</span>
+                        </div>
+                        <div style="font-size: 12.5px; color: var(--text-secondary);">
+                            售价: <b>￥${p.price.toFixed(2)}</b> | 真实全成本: ￥${fullCost.toFixed(2)}
+                        </div>
+                        <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">
+                            (材料￥${p.materialCost.toFixed(2)} + 摊销￥${apportion.toFixed(2)}) | 净利: ￥${profit.toFixed(2)} (${margin.toFixed(1)}%)
+                        </div>
+                    </div>
+                    <button class="apple-btn secondary small" onclick="openEditProduct(${p.id})">调整定价</button>
+                </div>
+            `;
+        });
+    }
+
+    function openAddProductModal() {
+        document.getElementById('modal-title').innerText = "新建产品与成本核算";
+        document.getElementById('edit-id').value = "";
+        document.getElementById('edit-name').value = "";
+        document.getElementById('edit-price').value = "2.50";
+        
+        window.currentMaterials = [{name: "面粉", amount: 0.5}, {name: "配料", amount: 0.3}];
+        renderMaterialRows();
+        
+        document.getElementById('product-modal').classList.add('open');
+        calcModalPreview();
+    }
+
+    function openEditProduct(id) {
+        let p = storeData.products.find(item => item.id === id);
+        if (!p) return;
+        document.getElementById('modal-title').innerText = "编辑产品: " + p.name;
+        document.getElementById('edit-id').value = p.id;
+        document.getElementById('edit-name').value = p.name;
+        document.getElementById('edit-price').value = p.price;
+        
+        window.currentMaterials = p.materials ? JSON.parse(JSON.stringify(p.materials)) : [{name: "主料", amount: p.materialCost}];
+        renderMaterialRows();
+
+        document.getElementById('product-modal').classList.add('open');
+        calcModalPreview();
+    }
+
+    function closeProductModal() {
+        document.getElementById('product-modal').classList.remove('open');
+    }
+
+    function renderMaterialRows() {
+        let container = document.getElementById('material-rows-container');
+        container.innerHTML = '';
+        let totalMat = 0;
+
+        window.currentMaterials.forEach((m, idx) => {
+            totalMat += Number(m.amount) || 0;
+            container.innerHTML += `
+                <div style="display: flex; gap: 6px; align-items: center; margin-bottom: 6px;">
+                    <input type="text" value="${m.name}" placeholder="材料名称" onchange="updateMatName(${idx}, this.value)" style="margin-bottom:0; flex:2;">
+                    <input type="number" step="0.01" value="${m.amount}" placeholder="金额" oninput="updateMatAmount(${idx}, this.value)" style="margin-bottom:0; flex:1;">
+                    <button class="apple-btn secondary small" onclick="removeMaterialRow(${idx})" style="background:#FEF2F2; color:var(--accent-red); border-color:#FECACA;">×</button>
+                </div>
+            `;
+        });
+
+        document.getElementById('modal-total-mat-cost').innerText = '￥' + totalMat.toFixed(2);
+        document.getElementById('edit-material-cost').value = totalMat.toFixed(2);
+    }
+
+    function addMaterialRow(name, amount) {
+        window.currentMaterials.push({name: name || "新材料", amount: amount || 0.5});
+        renderMaterialRows();
+        calcModalPreview();
+    }
+
+    function removeMaterialRow(idx) {
+        window.currentMaterials.splice(idx, 1);
+        renderMaterialRows();
+        calcModalPreview();
+    }
+
+    function updateMatName(idx, val) {
+        window.currentMaterials[idx].name = val;
+    }
+
+    function updateMatAmount(idx, val) {
+        window.currentMaterials[idx].amount = parseFloat(val) || 0;
+        let totalMat = window.currentMaterials.reduce((sum, x) => sum + Number(x.amount), 0);
+        document.getElementById('modal-total-mat-cost').innerText = '￥' + totalMat.toFixed(2);
+        document.getElementById('edit-material-cost').value = totalMat.toFixed(2);
+        calcModalPreview();
+    }
+
+    function calcModalPreview() {
+        let matCost = parseFloat(document.getElementById('edit-material-cost').value) || 0;
+        let apportion = getApportionPerItem();
+        let fullCost = matCost + apportion;
+
+        document.getElementById('preview-apportion').innerText = '￥' + apportion.toFixed(2);
+        document.getElementById('preview-breakeven').innerText = '￥' + fullCost.toFixed(2);
+        
+        let suggestPrice = fullCost / (1 - 0.40);
+        document.getElementById('preview-suggest').innerText = '￥' + suggestPrice.toFixed(2);
+
+        let userPrice = parseFloat(document.getElementById('edit-price').value) || 0;
+        let profit = userPrice - fullCost;
+        let margin = userPrice > 0 ? (profit / userPrice) * 100 : 0;
+
+        document.getElementById('preview-profit').innerText = '￥' + profit.toFixed(2);
+        let marginEl = document.getElementById('preview-margin');
+        marginEl.innerText = margin.toFixed(1) + '%';
+        marginEl.style.color = userPrice >= fullCost ? 'var(--accent-blue)' : 'var(--accent-red)';
+    }
+
+    function saveProductModal() {
+        let id = document.getElementById('edit-id').value;
+        let name = document.getElementById('edit-name').value || "新品";
+        let matCost = parseFloat(document.getElementById('edit-material-cost').value) || 0;
+        let price = parseFloat(document.getElementById('edit-price').value) || 0;
+
+        if (id) {
+            let p = storeData.products.find(item => item.id == id);
+            p.name = name;
+            p.materialCost = matCost;
+            p.price = price;
+            p.materials = JSON.parse(JSON.stringify(window.currentMaterials));
+        } else {
+            storeData.products.push({
+                id: Date.now(),
+                name: name,
+                materialCost: matCost,
+                price: price,
+                sales: 0,
+                materials: JSON.parse(JSON.stringify(window.currentMaterials))
+            });
+        }
+        closeProductModal();
+        renderProductCatalog();
+    }
+
+    function saveDailyRecord() {
+        let totalRevenue = 0;
+        let totalCost = 0;
+        let apportion = getApportionPerItem();
+
+        storeData.products.forEach(p => {
+            totalRevenue += p.sales * p.price;
+            totalCost += (p.materialCost + apportion) * p.sales;
+        });
+
+        let finalRev = 0;
+        let netProfit = 0;
+        let dailyFixed = getDailyFixed();
+
+        if (storeData.currentSaleMode === 'total') {
+            let val = parseFloat(document.getElementById('quick-total-rev').value);
+            finalRev = !isNaN(val) ? val : 0;
+            netProfit = finalRev - dailyFixed;
+        } else {
+            finalRev = totalRevenue;
+            netProfit = finalRev - totalCost - dailyFixed;
+        }
+
+        storeData.history.unshift({
+            date: new Date().toLocaleDateString(),
+            revenue: finalRev,
+            netProfit: netProfit
+        });
+        
+        let histContainer = document.getElementById('history-ledger-list');
+        histContainer.innerHTML = '';
+        storeData.history.forEach(h => {
+            histContainer.innerHTML += `
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #F1F5F9;">
+                    <div>
+                        <div style="font-weight: 600; font-size: 13.5px;">📅 ${h.date}</div>
+                        <div style="font-size: 11.5px; color: var(--text-secondary);">营收: ￥${h.revenue.toFixed(2)}</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 14px; font-weight: 600; color: ${h.netProfit >= 0 ? 'var(--accent-green)' : 'var(--accent-red)'};">
+                            ${h.netProfit >= 0 ? '+' : ''}￥${h.netProfit.toFixed(2)}
+                        </div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">实际净利</div>
+                    </div>
+                </div>
+            `;
+        });
+
+        alert("🎉 今日账单已成功归档保存！");
+    }
+
+    renderExpenseList();
+    renderSaleList();
+</script>
+
+</body>
+</html>

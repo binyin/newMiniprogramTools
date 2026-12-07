@@ -1,0 +1,293 @@
+@import "../../styles/global.wxss";
+
+page {
+  background-color: #F8FAFC;
+}
+
+/* ---------- 顶部毛利率 / 净利率 ---------- */
+.profit-margin-overview {
+  margin-top: 0;
+  padding: 28rpx 32rpx;
+}
+
+.profit-margin-overview .analysis-margins {
+  margin-top: 0;
+}
+
+.profit-margin-overview .analysis-margin {
+  font-size: 44rpx;
+}
+
+/* ---------- 各产品利润分布 ---------- */
+.profit-distribution {
+  margin-top: 20rpx;
+  padding: 24rpx;
+}
+
+.distribution-sub {
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: var(--text-secondary);
+}
+
+.distribution-body {
+  display: flex;
+  align-items: center;
+  margin-top: 16rpx;
+}
+
+.distribution-pie {
+  flex-shrink: 0;
+  width: 260rpx;
+  height: 260rpx;
+}
+
+.distribution-legend {
+  min-width: 0;
+  flex: 1;
+  margin-left: 20rpx;
+}
+
+.distribution-legend-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12rpx;
+  font-size: 22rpx;
+}
+
+.distribution-legend-item:last-child {
+  margin-bottom: 0;
+}
+
+.distribution-legend-dot {
+  flex-shrink: 0;
+  width: 14rpx;
+  height: 14rpx;
+  margin-right: 8rpx;
+  border-radius: 50%;
+}
+
+.distribution-legend-name {
+  overflow: hidden;
+  flex: 1;
+  color: var(--text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.distribution-legend-value {
+  flex-shrink: 0;
+  margin-left: 8rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.distribution-legend-percent {
+  flex-shrink: 0;
+  width: 84rpx;
+  margin-left: 8rpx;
+  color: var(--text-secondary);
+  text-align: right;
+}
+
+.distribution-total {
+  margin-top: 12rpx;
+  font-size: 22rpx;
+  color: var(--text-secondary);
+  text-align: right;
+}
+
+.distribution-empty {
+  padding: 28rpx 0 12rpx;
+  font-size: 24rpx;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.distribution-empty-text {
+  margin-bottom: 16rpx;
+}
+
+.distribution-empty-btn {
+  display: inline-block;
+}
+
+/* ---------- 亏损产品列表 ---------- */
+.distribution-loss {
+  margin-top: 20rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid #E2E8F0;
+}
+
+.distribution-loss-title {
+  margin-bottom: 12rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.distribution-loss-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10rpx;
+  font-size: 22rpx;
+}
+
+.distribution-loss-item:last-child {
+  margin-bottom: 0;
+}
+
+.distribution-loss-name {
+  overflow: hidden;
+  flex: 1;
+  color: var(--text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.distribution-loss-value {
+  flex-shrink: 0;
+  margin-left: 12rpx;
+  font-weight: 600;
+  color: var(--accent-red);
+}
+
+.distribution-loss-qty {
+  flex-shrink: 0;
+  width: 96rpx;
+  margin-left: 8rpx;
+  color: var(--text-secondary);
+  text-align: right;
+}
+
+.distribution-note {
+  margin-top: 16rpx;
+  font-size: 20rpx;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* ---------- 本量利图 ---------- */
+.profit-cvp {
+  margin-top: 20rpx;
+  padding: 24rpx;
+}
+
+/* ---------- 历史账本明细弹窗 ---------- */
+.history-legacy-tip {
+  margin-top: 20rpx;
+  padding: 16rpx 20rpx;
+  background: #FFFBEB;
+  border: 2rpx solid #FDE68A;
+  border-radius: 12rpx;
+  font-size: 23rpx;
+  line-height: 1.5;
+  color: #92400E;
+}
+
+.history-metrics {
+  margin-top: 20rpx;
+}
+
+.history-metrics .metric-card {
+  flex: 0 0 calc(50% - 10rpx);
+}
+
+.history-section-title {
+  margin-top: 24rpx;
+  margin-bottom: 12rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.history-product {
+  padding: 16rpx 0;
+  border-bottom: 2rpx solid #F1F5F9;
+}
+
+.history-product:last-child {
+  border-bottom: none;
+}
+
+.history-product-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.history-product-name {
+  overflow: hidden;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-product-gross {
+  flex-shrink: 0;
+  font-size: 25rpx;
+  font-weight: 600;
+}
+
+.history-product-gross.success {
+  color: var(--accent-green);
+}
+
+.history-product-gross.danger {
+  color: var(--accent-red);
+}
+
+.history-product-meta {
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: var(--text-secondary);
+}
+
+.history-expense {
+  display: flex;
+  justify-content: space-between;
+  padding: 12rpx 0;
+  font-size: 24rpx;
+  border-bottom: 1rpx solid #F1F5F9;
+}
+
+.history-expense-total {
+  font-weight: 600;
+  border-bottom: none;
+}
+
+.history-param {
+  display: flex;
+  justify-content: space-between;
+  padding: 8rpx 0;
+  font-size: 23rpx;
+  color: var(--text-secondary);
+}
+
+.history-close-btn {
+  margin-top: 28rpx;
+}
+
+/* ---------- 历史账本：加载模拟 / 明细入口 ---------- */
+.ledger-load-hint {
+  margin-top: 6rpx;
+  font-size: 21rpx;
+  color: var(--accent-green);
+}
+
+.ledger-detail-link {
+  margin-top: 6rpx;
+  padding: 4rpx 0;
+  font-size: 21rpx;
+  color: var(--accent-blue);
+}
+
+/* ---------- 历史账本长按删除提示 ---------- */
+.ledger-longpress-hint {
+  font-size: 21rpx;
+  color: #94A3B8;
+  margin-top: 6rpx;
+}

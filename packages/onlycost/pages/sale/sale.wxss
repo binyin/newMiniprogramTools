@@ -1,0 +1,340 @@
+@import "../../styles/global.wxss";
+
+page {
+  background-color: #F8FAFC;
+}
+
+/* ---------- 页面骨架：压缩留白，优先把空间留给产品和滑块 ---------- */
+.sale-page {
+  padding: 20rpx 24rpx 40rpx;
+}
+
+.sale-header {
+  margin-bottom: 12rpx;
+}
+
+/* 标题区左右布局：左侧标题，右侧文档图标 */
+.sale-header-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.sale-header-main .h1 {
+  margin-bottom: 0;
+}
+
+.sale-header-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+/* ---------- 右上角文档菜单图标 ---------- */
+.doc-menu-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 16rpx;
+  border: 2rpx solid var(--border-color);
+  background: #FFFFFF;
+  box-shadow: 0 2rpx 6rpx rgba(15, 23, 42, 0.06);
+}
+
+.doc-menu-trigger:active {
+  background: #F1F5F9;
+}
+
+.doc-menu-icon {
+  font-size: 34rpx;
+  line-height: 1;
+}
+
+/* ---------- 文档菜单下拉 ---------- */
+.doc-menu {
+  margin-bottom: 20rpx;
+  padding: 8rpx 0;
+  border-radius: 20rpx;
+  background: #FFFFFF;
+  border: 2rpx solid var(--border-color);
+  box-shadow: 0 4rpx 16rpx rgba(15, 23, 42, 0.08);
+}
+
+.doc-menu-title {
+  padding: 12rpx 24rpx;
+  font-size: 22rpx;
+  color: var(--text-secondary);
+  border-bottom: 2rpx solid var(--border-color);
+}
+
+.doc-menu-item {
+  padding: 22rpx 24rpx;
+  font-size: 27rpx;
+  color: var(--text-primary);
+  border-bottom: 2rpx solid #F1F5F9;
+}
+
+.doc-menu-item:last-child {
+  border-bottom: none;
+}
+
+.doc-menu-item:active {
+  background: #F1F5F9;
+}
+
+/* ---------- 当前操作文档状态 ---------- */
+.doc-status-bar {
+  display: flex;
+  align-items: center;
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  padding: 14rpx 24rpx;
+  margin-bottom: 16rpx;
+  box-shadow: 0 4rpx 16rpx rgba(15, 23, 42, 0.05);
+}
+
+/* 文档名与状态文案同行排布，一行搞定 */
+.doc-status-main {
+  display: flex;
+  align-items: baseline;
+  gap: 12rpx;
+  flex: 1;
+  min-width: 0;
+}
+
+/* 顶部文档名称：主标题级 */
+.doc-status-name {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.doc-status-text {
+  flex-shrink: 0;
+  max-width: 40%;
+  overflow: hidden;
+  font-size: 22rpx;
+  color: #475569;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- 顶部四项指标：销量、保本、营收、利润 ---------- */
+.sim-dashboard {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 20rpx;
+  padding: 4rpx 0;
+  border-radius: 24rpx;
+  background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+  box-shadow: 0 4rpx 12rpx rgba(15, 23, 42, 0.18);
+}
+
+.sim-kpi {
+  box-sizing: border-box;
+  width: 50%;
+  padding: 18rpx 24rpx;
+}
+
+.sim-kpi:nth-child(1),
+.sim-kpi:nth-child(3) {
+  border-right: 2rpx solid rgba(255, 255, 255, 0.08);
+}
+
+.sim-kpi:nth-child(1),
+.sim-kpi:nth-child(2) {
+  border-bottom: 2rpx solid rgba(255, 255, 255, 0.08);
+}
+
+.sim-kpi-label {
+  margin-bottom: 2rpx;
+  font-size: 22rpx;
+  color: #94A3B8;
+}
+
+.sim-kpi-value {
+  overflow: hidden;
+  font-size: 38rpx;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #FFFFFF;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sim-kpi-value.positive {
+  color: #34D399;
+}
+
+.sim-kpi-value.negative {
+  color: #F87171;
+}
+
+.sim-kpi-sub {
+  overflow: hidden;
+  margin-top: 2rpx;
+  font-size: 20rpx;
+  color: #64748B;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- 产品模拟卡片 ---------- */
+.sale-list {
+  display: block;
+}
+
+.sale-product {
+  margin-bottom: 16rpx;
+  padding: 20rpx 24rpx;
+  border-radius: 20rpx;
+}
+
+/* 汇总行：产品名 + 总利润 / 毛利率 */
+.sale-product-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sale-product-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sale-product-profit {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  text-align: right;
+}
+
+.sale-product-profit-total {
+  font-size: 28rpx;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+.sale-product-profit-total.positive {
+  color: var(--accent-green);
+}
+
+.sale-product-profit-total.negative {
+  color: var(--accent-red);
+}
+
+.sale-product-profit-unit {
+  margin-top: 2rpx;
+  font-size: 22rpx;
+  color: var(--text-secondary);
+}
+
+.sale-product-arrow {
+  flex-shrink: 0;
+  margin-left: 12rpx;
+  font-size: 32rpx;
+  line-height: 1;
+  color: #94A3B8;
+  transition: transform 0.2s ease;
+}
+
+.sale-product-arrow.open {
+  transform: rotate(90deg);
+}
+
+/* ---------- 销量滑块 ---------- */
+.slider-row {
+  margin-top: 12rpx;
+}
+
+.slider-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.slider-label-group {
+  display: flex;
+  align-items: baseline;
+}
+
+.slider-label {
+  font-size: 23rpx;
+  color: var(--text-secondary);
+}
+
+.slider-value {
+  margin-left: 12rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.sale-slider {
+  margin: 2rpx 0 0;
+}
+
+/* ---------- 单品利润分析 ---------- */
+.sale-product-analysis {
+  margin-top: 16rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid #E2E8F0;
+}
+
+/* ---------- 空状态与归档 ---------- */
+.sale-empty {
+  padding: 36rpx 24rpx;
+  text-align: center;
+}
+
+.sale-empty .empty-state {
+  padding: 0 0 16rpx;
+}
+
+.sale-empty-btn {
+  display: inline-block;
+}
+
+.sale-archive-btn {
+  margin-top: 4rpx;
+  margin-bottom: 20rpx;
+}
+
+/* ---------- 单品本量利图（展开面板内） ---------- */
+.sale-product-cvp {
+  margin-top: 20rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid #E2E8F0;
+}
+
+.sale-product-cvp-title {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.sale-product-cvp-empty {
+  padding: 20rpx 0 8rpx;
+  font-size: 22rpx;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.sale-product-cvp-note {
+  margin-top: 12rpx;
+  font-size: 20rpx;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}

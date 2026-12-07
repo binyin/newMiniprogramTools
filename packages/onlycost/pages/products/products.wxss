@@ -1,0 +1,96 @@
+@import "../../styles/global.wxss";
+
+page {
+  background-color: #F8FAFC;
+}
+
+/* ---------- 店名设置：标签 + 输入框同行，一行搞定 ---------- */
+.store-name-card {
+  padding: 20rpx 24rpx;
+}
+
+.store-name-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.store-name-label {
+  flex-shrink: 0;
+  margin-bottom: 0;
+}
+
+.store-name-input {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0;
+  padding: 12rpx 20rpx;
+  height: 64rpx;
+}
+
+.store-name-hint {
+  margin-top: 10rpx;
+  margin-bottom: 0;
+  font-size: 21rpx;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+/* ---------- 产品列表：净利参考行用更淡的次级色，弱化展示 ---------- */
+.product-meta-ref {
+  font-size: 21rpx;
+  color: var(--text-secondary);
+  opacity: 0.75;
+  margin-top: 4rpx;
+  line-height: 1.5;
+}
+
+/* ---------- 固定成本：每项开支独立成卡，名称与明细同属一张卡 ---------- */
+.expense-item {
+  background: #F8FAFC;
+  border: 2rpx solid var(--border-color);
+  border-radius: 16rpx;
+  padding: 14rpx 14rpx 2rpx;
+  margin-bottom: 14rpx;
+}
+
+.expense-prefix {
+  flex-shrink: 0;
+  font-size: 23rpx;
+  color: var(--text-secondary);
+}
+
+/* 折旧明细融入所在开支卡，不再自带边框/底色，避免看起来像独立单元 */
+.depreciation-panel {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  margin-bottom: 0;
+}
+
+.depreciation-result {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12rpx;
+  padding: 4rpx 8rpx 12rpx;
+}
+
+.depreciation-hint {
+  font-size: 23rpx;
+  color: var(--text-secondary);
+}
+
+.depreciation-value {
+  flex-shrink: 0;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--accent-blue);
+}
+
+.expense-add-block {
+  margin-top: 24rpx;
+  padding-top: 20rpx;
+  border-top: 2rpx dashed var(--border-color);
+}

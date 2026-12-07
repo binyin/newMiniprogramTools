@@ -1,0 +1,185 @@
+<import src="../../templates/analysis-panel.wxml" />
+
+<view class="app-content has-tool-tabs">
+
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <view class="page-header-main">
+      <view class="h1">店面财务大盘</view>
+      <view class="subtitle">利润分布、成本分布与本量利全景</view>
+    </view>
+  </view>
+
+  <!-- 整店毛利率 / 净利率（顶部汇总） -->
+  <view class="apple-card profit-margin-overview">
+    <view class="analysis-margins">
+      <view class="analysis-margin-item">
+        <view class="analysis-margin-label">{{margins.grossLabel}}</view>
+        <view class="analysis-margin {{margins.grossClass}}">{{margins.grossText}}</view>
+      </view>
+      <view class="analysis-margin-item">
+        <view class="analysis-margin-label">{{margins.netLabel}}</view>
+        <view class="analysis-margin {{margins.netClass}}">{{margins.netText}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 各产品利润分布饼图 -->
+  <view class="apple-card profit-distribution">
+    <view class="h2">{{distribution.title}}</view>
+    <view class="distribution-sub">{{distribution.sectionTitle}}</view>
+
+    <block wx:if="{{distribution.visible}}">
+      <view class="distribution-body">
+        <canvas type="2d" id="{{distributionCanvasId}}" class="distribution-pie"></canvas>
+        <view class="distribution-legend">
+          <view class="distribution-legend-item" wx:for="{{distribution.slices}}" wx:key="key">
+            <view class="distribution-legend-dot" style="background-color: {{item.color}};"></view>
+            <view class="distribution-legend-name">{{item.name}}</view>
+            <view class="distribution-legend-value">{{item.amountText}}</view>
+            <view class="distribution-legend-percent">{{item.percentText}}</view>
+          </view>
+        </view>
+      </view>
+      <view class="distribution-total">{{distribution.centerLabel}} {{distribution.totalProfitText}}</view>
+    </block>
+
+    <view wx:else class="distribution-empty">
+      <view class="distribution-empty-text">{{distribution.emptyText}}</view>
+      <view class="apple-btn small distribution-empty-btn" bindtap="goRecordSales" data-url="{{distribution.emptyActionUrl}}">
+        {{distribution.emptyActionText}}
+      </view>
+    </view>
+
+    <!-- 亏损产品：饼图无法表达负值，单独列出 -->
+    <view wx:if="{{!distribution.lossEmpty}}" class="distribution-loss">
+      <view class="distribution-loss-title">{{distribution.lossTitle}}</view>
+      <view class="distribution-loss-item" wx:for="{{distribution.losses}}" wx:key="id">
+        <text class="distribution-loss-name">{{item.name}}</text>
+        <text class="distribution-loss-value">{{item.profitText}}</text>
+        <text class="distribution-loss-qty">{{item.qtyText}} 件</text>
+      </view>
+    </view>
+
+    <view class="distribution-note">{{distribution.note}}</view>
+  </view>
+
+  <!-- 整店成本分布：成本项明细（最多 12 个扇区）+ 成本构成环形图 -->
+  <view class="apple-card profit-cost">
+    <template is="analysis-panel" data="{{analysis: analysis, canvasId: analysisCanvasId}}" />
+  </view>
+
+  <!-- 整店本量利图：总收入线 / 总成本线 / 保本点 -->
+  <view class="apple-card profit-cvp">
+    <view class="h2">{{cvp.title}}</view>
+    <view class="distribution-sub">{{cvp.sectionTitle}}</view>
+
+    <block wx:if="{{cvp.visible}}">
+      <view class="cvp-legend">
+        <view class="cvp-legend-item" wx:for="{{cvp.legends}}" wx:key="label">
+          <view class="cvp-legend-dot" style="background-color: {{item.color}};"></view>
+          <view class="cvp-legend-label">{{item.label}}</view>
+        </view>
+      </view>
+
+      <canvas type="2d" id="{{cvpCanvasId}}" class="cvp-canvas"></canvas>
+
+      <view wx:if="{{!cvp.hasBreakeven}}" class="cvp-warning">{{cvp.noBreakevenText}}</view>
+
+      <view class="cvp-metrics">
+        <view class="cvp-metric" wx:for="{{cvp.metrics}}" wx:key="label">
+          <view class="cvp-metric-label">{{item.label}}</view>
+          <view class="cvp-metric-value {{item.emphasis ? 'emphasis' : ''}}">{{item.value}}</view>
+        </view>
+      </view>
+    </block>
+
+    <view wx:else class="distribution-empty">
+      <view class="distribution-empty-text">{{cvp.emptyText}}</view>
+      <view class="apple-btn small distribution-empty-btn" bindtap="goRecordSales" data-url="{{cvp.emptyActionUrl}}">
+        {{cvp.emptyActionText}}
+      </view>
+    </view>
+
+    <view class="distribution-note">{{cvp.note}}</view>
+  </view>
+
+  <!-- 历史日记账列表 -->
+  <view class="apple-card">
+    <view class="h2">历史账本</view>
+    <view wx:if="{{historyEmpty}}" class="empty-state">暂无历史归档</view>
+    <view wx:else>
+      <view class="ledger-item" wx:for="{{history}}" wx:key="id" bindtap="loadHistorySimulation" bindlongpress="deleteHistoryRecord" data-id="{{item.id}}">
+        <view>
+          <view class="ledger-date">📄 {{item.docName}}</view>
+          <view class="ledger-meta">{{item.date}} · 营收: {{item.revenue}}</view>
+          <view class="ledger-load-hint">{{item.loadHint}} ›</view>          
+        </view>
+        <view class="ledger-right">
+          <view class="ledger-profit {{item.profitClass}}">{{item.profit}}</view>
+          <view class="ledger-profit-label">实际净利</view>
+          <view class="ledger-detail-link" catchtap="openHistoryDetail" data-id="{{item.id}}">明细 ›</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+</view>
+
+<!-- 历史账本明细弹窗：按归档快照还原商品成本/售价/销量与店面成本 -->
+<view wx:if="{{showHistoryDetail}}" class="modal-mask" bindtap="closeHistoryDetail">
+  <view class="modal-content" catchtap="noop">
+    <view class="modal-handle"></view>
+    <view class="h2">{{historyDetail.title}}</view>
+    <view class="subtitle" wx:if="{{historyDetail.docName}}">{{historyDetail.docName}}</view>
+    <view class="subtitle">{{historyDetail.date}} · {{historyDetail.modeText}}</view>
+
+    <view wx:if="{{historyDetail.legacyTip}}" class="history-legacy-tip">{{historyDetail.legacyTip}}</view>
+
+    <view class="metrics-grid history-metrics">
+      <view class="metric-card" wx:for="{{historyDetail.metrics}}" wx:key="key">
+        <view class="metric-title">{{item.label}}</view>
+        <view class="metric-value {{item.tone}}">{{item.value}}</view>
+      </view>
+    </view>
+
+    <view class="history-section-title">{{historyDetail.productsTitle}}</view>
+    <view wx:if="{{historyDetail.productsEmpty}}" class="empty-state">{{historyDetail.productsEmptyText}}</view>
+    <view wx:else>
+      <view class="history-product" wx:for="{{historyDetail.products}}" wx:key="id">
+        <view class="history-product-head">
+          <text class="history-product-name">{{item.name}}</text>
+          <text class="history-product-gross {{item.grossClass}}">{{item.grossText}}</text>
+        </view>
+        <view class="history-product-meta">{{item.costText}} · {{item.priceText}} · {{item.qtyText}}</view>
+        <view class="history-product-meta">{{item.revenueText}}</view>
+      </view>
+    </view>
+
+    <view class="history-section-title">{{historyDetail.expensesTitle}}</view>
+    <view wx:if="{{historyDetail.expensesEmpty}}" class="empty-state">{{historyDetail.expensesEmptyText}}</view>
+    <view wx:else>
+      <view class="history-expense" wx:for="{{historyDetail.expenses}}" wx:key="id">
+        <text>{{item.name}}</text>
+        <text>{{item.amountText}}</text>
+      </view>
+      <view class="history-expense history-expense-total">
+        <text>{{historyDetail.expenseTotalLabel}}</text>
+        <text>{{historyDetail.expenseTotalText}}</text>
+      </view>
+    </view>
+
+    <block wx:if="{{historyDetail.hasParams}}">
+      <view class="history-section-title">{{historyDetail.paramsTitle}}</view>
+      <view class="history-param" wx:for="{{historyDetail.params}}" wx:key="label">
+        <text>{{item.label}}</text>
+        <text>{{item.value}}</text>
+      </view>
+    </block>
+
+    <view wx:if="{{historyDetail.note}}" class="distribution-note">{{historyDetail.note}}</view>
+
+    <view class="apple-btn secondary history-close-btn" bindtap="closeHistoryDetail">{{historyDetail.closeText}}</view>
+  </view>
+  <tool-tabs current="profit" />
+</view>

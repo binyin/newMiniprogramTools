@@ -1,0 +1,266 @@
+<view class="app-content has-tool-tabs">
+
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <view class="page-header-main">
+      <view class="h1">产品目录</view>
+      <view class="subtitle">产品成本和固定成本</view>
+    </view>
+    <view class="btn-icon-add" bindtap="openAddProduct">+</view>
+  </view>
+
+  <!-- 店名设置：文档名称按「店名 + 日期 + 营收」生成 -->
+  <view class="apple-card store-name-card">
+    <view class="store-name-row">
+      <text class="field-label store-name-label">{{storeNameView.label}}</text>
+      <input class="store-name-input" type="text" value="{{storeNameView.storeName}}"
+             placeholder="{{storeNameView.placeholder}}"
+             maxlength="30" bindinput="onStoreNameInput" bindblur="saveStoreName" />
+    </view>    
+  </view>
+
+  <!-- 产品列表 -->
+  <view wx:if="{{showEmpty}}" class="apple-card">
+    <view class="empty-state">还没有产品，点击右上角 + 添加第一个产品</view>
+  </view>
+
+  <view class="apple-card product-item" wx:for="{{list}}" wx:key="id"
+        bindlongpress="deleteProduct" data-id="{{item.id}}">
+    <view style="flex:1;min-width:0;">
+      <view class="product-head">
+        <text class="product-name">{{item.name}}</text>
+        <text class="badge {{item.badgeClass}}" style="margin-left:12rpx;">{{item.badgeText}}</text>
+      </view>
+      <view class="product-meta">{{item.line1}}</view>
+      <view class="product-meta-sub">{{item.line2}}</view>
+      <view class="product-meta-ref">{{item.line3}}</view>
+      <view wx:if="{{item.hasLine4}}" class="product-meta-sub">{{item.line4}}</view>
+    </view>
+    <view class="apple-btn secondary small" bindtap="openEditProduct" data-id="{{item.id}}">调整定价</view>
+  </view>
+
+  <!-- 固定成本：房租 / 水电 / 人工等每月固定支出，分摊到每件产品 -->
+  <view class="apple-card">
+    <view class="accordion-header" bindtap="toggleExpenseAccordion">
+      <text>固定成本</text>
+      <text class="accordion-arrow">{{accordionArrow}}</text>
+    </view>
+
+    <view class="accordion-body {{accordionOpen ? 'open' : ''}}">
+      <view class="subtitle" style="margin:12rpx 0 20rpx 0;">
+        每月固定支出会按全店预估产量分摊到每件产品，影响净利与保本价。
+      </view>
+
+      <view wx:for="{{expenses}}" wx:key="id" class="expense-item">
+        <view class="inline-row">
+          <input class="grow" type="text" value="{{item.name}}" data-id="{{item.id}}" bindinput="onExpNameInput" />
+          <input wx:if="{{!item.isDepreciation}}" class="shrink" type="digit" value="{{item.amount}}"
+                 data-id="{{item.id}}" bindinput="onExpAmountInput" placeholder="月金额" />
+          <view class="delete-btn" bindtap="deleteExpense" data-id="{{item.id}}">删除</view>
+        </view>
+
+        <!-- 设备折旧：原值 + 使用年限 → 月折旧，自动计入每月固定成本 -->
+        <view wx:if="{{item.isDepreciation}}" class="depreciation-panel">
+          <view class="inline-row">
+            <text class="expense-prefix">{{depreciationUi.costLabel}}</text>
+            <input class="shrink" type="digit" value="{{item.originalCost}}" data-id="{{item.id}}"
+                   data-field="originalCost" bindinput="onExpOriginalCostInput"
+                   bindblur="onExpDepreciationBlur" placeholder="{{depreciationUi.costPlaceholder}}" />
+            <text class="expense-prefix">{{depreciationUi.yearsLabel}}</text>
+            <input class="shrink" type="digit" value="{{item.years}}" data-id="{{item.id}}"
+                   data-field="years" bindinput="onExpYearsInput"
+                   bindblur="onExpDepreciationBlur" placeholder="{{depreciationUi.yearsPlaceholder}}" />
+          </view>
+          <view class="depreciation-result">
+            <text class="depreciation-hint">{{depreciationUi.monthlyLabel}}</text>
+            <text class="depreciation-value">{{item.monthlyAmountText}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="expense-add-block">
+        <view class="field-label">新增固定开支（每月固定支出）</view>
+        <view class="inline-row">
+          <input class="grow" type="text" value="{{newExpName}}" placeholder="项目名称(如:房租)" bindinput="onNewExpNameInput" />
+          <input class="shrink" type="digit" value="{{newExpAmount}}" placeholder="月金额(元)" bindinput="onNewExpAmountInput" />
+          <view class="apple-btn small" bindtap="addExpense">添加</view>
+        </view>
+      </view>
+
+      <view class="expense-add-block">
+        <view class="field-label">{{depreciationUi.addTitle}}</view>
+        <view class="inline-row">
+          <input class="grow" type="text" value="{{newDepName}}" placeholder="{{depreciationUi.namePlaceholder}}"
+                 bindinput="onNewDepNameInput" />
+        </view>
+        <view class="inline-row">
+          <text class="expense-prefix">{{depreciationUi.costLabel}}</text>
+          <input class="shrink" type="digit" value="{{newDepCost}}" placeholder="{{depreciationUi.costPlaceholder}}"
+                 bindinput="onNewDepCostInput" />
+          <text class="expense-prefix">{{depreciationUi.yearsLabel}}</text>
+          <input class="shrink" type="digit" value="{{newDepYears}}" placeholder="{{depreciationUi.yearsPlaceholder}}"
+                 bindinput="onNewDepYearsInput" />
+        </view>
+        <view class="depreciation-result">
+          <text class="depreciation-hint">{{depreciationUi.addHint}}</text>
+          <text class="depreciation-value">{{newDepPreview}}/月</text>
+        </view>
+        <view class="apple-btn small" style="margin-top:12rpx;" bindtap="addDepreciationExpense">{{depreciationUi.addText}}</view>
+      </view>
+
+      <view style="margin-top:20rpx;">
+        <view class="field-label">预估每月营业天数</view>
+        <input type="number" value="{{days}}" bindinput="onDaysInput" />
+      </view>
+
+      <view style="margin-top:8rpx;">
+        <view class="field-label">全店每日预估总产量（分摊基数）</view>
+        <input type="digit" value="{{estimatedDailyOutput}}" bindinput="onOutputInput" />
+      </view>
+    </view>
+
+    <view class="summary-bar">
+      <text class="summary-bar-label">每日固定总开支（保本基数）：</text>
+      <text class="summary-bar-value">{{dailyFixedText}}</text>
+    </view>
+
+    <view class="summary-bar" style="margin-top:16rpx;">
+      <text class="summary-bar-label">每月固定总开支：</text>
+      <text class="summary-bar-value" style="color:var(--accent-blue);">{{monthlyFixedText}}</text>
+    </view>
+  </view>
+
+</view>
+
+<!-- 产品编辑与成本录入弹窗 -->
+<view wx:if="{{showModal}}" class="modal-mask" bindtap="closeModal">
+  <view class="modal-content" catchtap="noop">
+    <view class="modal-handle"></view>
+    <view class="h2">{{modalTitle}}</view>
+    <view class="subtitle">先填一批材料，再补充每件另加成本；系统按损耗率自动折算到每一件</view>
+
+    <view class="field-label block">产品名称</view>
+    <input type="text" value="{{editName}}" placeholder="如：红糖馒头" bindinput="onNameInput" />
+
+    <!-- 批次材料（主录入方式） -->
+    <view class="calc-panel" style="margin-bottom:20rpx;">
+      <view style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12rpx;">
+        <text style="font-size:24rpx;font-weight:600;">{{texts.batchTitle}}</text>
+        <view class="apple-btn small" bindtap="addCostRow" data-list="batchMaterials">{{texts.batchAddText}}</view>
+      </view>
+      <view class="subtitle" style="margin-bottom:12rpx;">{{texts.batchHint}}</view>
+
+      <view wx:for="{{batchMaterials}}" wx:key="index" wx:for-index="idx" wx:for-item="mat">
+        <view class="inline-row">
+          <input class="grow" type="text" value="{{mat.name}}" placeholder="{{texts.batchNamePlaceholder}}"
+                 data-list="batchMaterials" data-idx="{{idx}}" data-field="name" bindinput="onCostRowInput" />
+          <input class="shrink" type="digit" value="{{mat.amount}}" placeholder="{{texts.batchAmountPlaceholder}}"
+                 data-list="batchMaterials" data-idx="{{idx}}" data-field="amount" bindinput="onCostRowInput" />
+          <view class="delete-btn" bindtap="removeCostRow" data-list="batchMaterials" data-idx="{{idx}}">×</view>
+        </view>
+      </view>
+
+      <view class="inline-row">
+        <text class="grow" style="font-size:24rpx;">{{texts.batchOutputLabel}}</text>
+        <input class="shrink" type="number" value="{{batchOutput}}" placeholder="{{texts.batchOutputPlaceholder}}"
+               bindinput="onBatchOutput" />
+      </view>
+
+      <view class="calc-row">
+        <text>{{texts.batchTotalLabel}}</text>
+        <text class="calc-row-value">{{batchTotalText}}</text>
+      </view>
+      <view class="calc-row">
+        <text>{{texts.batchPerUnitLabel}}</text>
+        <text class="calc-row-value" style="color:var(--accent-blue);">{{batchPerUnitText}}</text>
+      </view>
+    </view>
+
+    <!-- 单件另加成本（默认折叠，用户自行添加） -->
+    <view class="calc-panel" style="margin-bottom:20rpx;">
+      <view class="accordion-header" bindtap="toggleUnitSection">
+        <text style="font-size:24rpx;font-weight:600;">{{texts.unitTitle}}</text>
+        <text class="accordion-arrow">{{unitOpen ? texts.unitToggleOpen : texts.unitToggleClosed}}</text>
+      </view>
+
+      <view wx:if="{{unitOpen}}">
+        <view class="subtitle" style="margin:12rpx 0;">{{texts.unitHint}}</view>
+
+        <view wx:for="{{unitMaterials}}" wx:key="index" wx:for-index="idx" wx:for-item="mat">
+          <view class="inline-row">
+            <input class="grow" type="text" value="{{mat.name}}" placeholder="{{texts.unitNamePlaceholder}}"
+                   data-list="unitMaterials" data-idx="{{idx}}" data-field="name" bindinput="onCostRowInput" />
+            <input class="shrink" type="digit" value="{{mat.amount}}" placeholder="{{texts.unitAmountPlaceholder}}"
+                   data-list="unitMaterials" data-idx="{{idx}}" data-field="amount" bindinput="onCostRowInput" />
+            <view class="delete-btn" bindtap="removeCostRow" data-list="unitMaterials" data-idx="{{idx}}">×</view>
+          </view>
+        </view>
+
+        <view class="apple-btn small" style="margin-top:4rpx;" bindtap="addCostRow" data-list="unitMaterials">{{texts.unitAddText}}</view>
+
+        <view class="calc-row" style="margin-top:16rpx;">
+          <text>{{texts.unitTotalLabel}}</text>
+          <text class="calc-row-value">{{unitTotalText}}</text>
+        </view>
+      </view>
+
+      <view wx:else class="subtitle" style="margin-top:12rpx;">{{unitSummaryText}}</view>
+    </view>
+
+    <!-- 成本汇总与智能定价预览 -->
+    <view class="calc-panel" style="margin-bottom:20rpx;">
+      <view class="calc-panel-title">{{texts.suggestPriceTitle}}</view>
+      <view class="subtitle" style="margin-bottom:12rpx;">{{texts.suggestPriceHint}}</view>
+      <view class="calc-row">
+        <text>{{texts.baseCostLabel}}</text>
+        <text class="calc-row-value">{{baseCostText}}</text>
+      </view>
+      <view class="inline-row" style="margin:8rpx 0 12rpx;">
+        <text class="grow" style="font-size:24rpx;">{{texts.lossLabel}}</text>
+        <input class="shrink" type="digit" value="{{editLoss}}" placeholder="{{texts.lossPlaceholder}}"
+               bindinput="onLossInput" />
+        <text style="font-size:24rpx;">{{texts.lossUnit}}</text>
+      </view>
+      <view class="calc-row">
+        <text>{{texts.lossAmountLabel}}（{{lossRateText}}）</text>
+        <text class="calc-row-value">{{lossAmountText}}</text>
+      </view>
+      <view class="calc-row">
+        <text>{{texts.directCostLabel}}</text>
+        <text class="calc-row-value" style="font-weight:600;color:var(--accent-blue);">{{materialCostText}}</text>
+      </view>
+      <view class="calc-row">
+        <text>{{texts.grossProfitLabel}}</text>
+        <text class="calc-row-value">{{previewGrossProfit}}</text>
+      </view>
+      <view class="calc-row">
+        <text>{{texts.grossMarginLabel}}</text>
+        <text class="calc-row-value {{previewGrossMarginClass}}">{{previewGrossMargin}}</text>
+      </view>
+      <view class="calc-row">
+        <text>{{texts.suggestPriceRowLabel}}</text>
+        <text class="calc-row-value" style="color:var(--accent-green);">{{previewSuggest}}</text>
+      </view>
+    </view>
+
+    <view class="field-label block">商户自主最终售价 (元)</view>
+    <input type="digit" value="{{editPrice}}" bindinput="onPriceInput" />
+
+    <view class="metrics-grid">
+      <view class="metric-card">
+        <view class="metric-title">{{texts.grossProfitLabel}}</view>
+        <view class="metric-value">{{previewGrossProfit}}</view>
+      </view>
+      <view class="metric-card">
+        <view class="metric-title">{{texts.grossMarginLabel}}</view>
+        <view class="metric-value {{previewGrossMarginClass}}">{{previewGrossMargin}}</view>
+      </view>
+    </view>
+
+    <view class="btn-row">
+      <view class="apple-btn secondary" bindtap="closeModal">取消</view>
+      <view class="apple-btn" bindtap="saveProduct">保存修改</view>
+    </view>
+  </view>
+  <tool-tabs current="products" />
+</view>
