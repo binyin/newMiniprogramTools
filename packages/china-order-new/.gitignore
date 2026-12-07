@@ -1,0 +1,16 @@
+# 依赖与云函数源码：云本次不改造不部署，迁移到自有服务器前不入库
+node_modules/
+cloudfunctions/
+
+# 本地开发工具产物
+.claw/
+.marscode/
+.vscode/
+.opencode/
+db_data/
+.mcp.json
+.eslintrc.js
+.cursorrules
+*.sh
+ai_test_runner.js
+clean-orders-wxss.py

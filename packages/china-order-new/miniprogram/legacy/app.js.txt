@@ -1,0 +1,27 @@
+// app.js
+const config = require('./config.js')
+
+App({
+  onLaunch() {
+    wx.cloud.init({
+      env: 'hhh-d0gwbs2x69fc15051',
+      traceUser: true
+    })
+    this.fetchOpenId()
+  },
+  fetchOpenId() {
+    wx.cloud.callFunction({
+      name: 'getOpenId'
+    }).then(res => {
+      this.globalData.openid = res.result.openid
+      console.log('[app] openid:', res.result.openid)
+    }).catch(err => {
+      console.warn('[app] getOpenId failed:', err)
+    })
+  },
+  globalData: {
+    adminInfo: null,
+    openid: null,
+    ADMIN_OPENID: config.ADMIN_OPENID
+  }
+})
