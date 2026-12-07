@@ -43,4 +43,10 @@ async function callFunction(options) {
   return cloud.callFunction(options)
 }
 
-module.exports = { init, ready, getDb, callFunction }
+async function uploadFile(options) {
+  const cloud = await init()
+  if (!cloud) throw new Error('云服务未授权或不可用')
+  return cloud.uploadFile(options)
+}
+
+module.exports = { init, ready, getDb, callFunction, uploadFile }

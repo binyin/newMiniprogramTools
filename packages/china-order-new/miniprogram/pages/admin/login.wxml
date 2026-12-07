@@ -1,0 +1,54 @@
+<view class="container">
+  <view class="logo-area">
+    <view class="logo-icon">🍞</view>
+    <view class="logo-title">馒头店管理</view>
+    <view class="logo-sub">店主专属入口</view>
+  </view>
+
+  <view wx:if="{{isDeveloper}}" class="auto-login-card">
+    <view class="auto-login-icon">🔑</view>
+    <view class="auto-login-title">已识别为店长</view>
+    <view class="auto-login-desc">正在自动登录...</view>
+  </view>
+
+  <view wx:if="{{!isDeveloper}}" class="form-card">
+
+    <view class="form-item">
+      <view class="form-label">账号</view>
+      <input
+        class="form-input"
+        type="number"
+        placeholder="请输入用户名"
+        placeholder-class="placeholder-style"
+        value="{{username}}"
+        bindinput="onUsernameInput"
+        maxlength="11"
+        adjust-position="{{true}}"
+      />
+    </view>
+
+    <view class="form-item">
+      <view class="form-label">密码</view>
+      <view class="password-wrap">
+        <input
+          class="form-input password-input"
+          password="{{!showPassword}}"
+          placeholder="请输入密码"
+          placeholder-class="placeholder-style"
+          value="{{password}}"
+          bindinput="onPasswordInput"
+          adjust-position="{{true}}"
+        />
+        <view class="toggle-password" bindtap="togglePassword">
+          <text class="eye-icon">{{showPassword ? '👁' : '👁‍🗨'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <button
+      class="btn-login"
+      bindtap="doLogin"
+      loading="{{loading}}"
+    >登 录</button>
+
+  </view> </view>

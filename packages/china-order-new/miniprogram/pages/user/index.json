@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "橙馨馒头",
+  "usingComponents": {},
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark",
+  "onReachBottomDistance": 50,
+  "navigationBarBackgroundColor": "#fff",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#F5F5F7"
+}

@@ -1,0 +1,103 @@
+<!--pages/admin/products.wxml-->
+<view class="container">
+  <!-- 顶部 -->
+  <view class="header">
+    <view class="header-content">
+      <view class="header-title">产品池</view>
+      <view class="header-subtitle">产品库管理</view>
+    </view>
+    <view class="header-add" bindtap="showAddModal">+ 新增</view>
+  </view>
+
+  <view wx:if="{{products.length === 0}}" class="empty-tip">暂无产品，点击右上角新增</view>
+
+  <scroll-view scroll-y style="height: calc(100vh - 120rpx)">
+    <view class="product-list">
+      <view class="product-item" wx:for="{{products}}" wx:key="_id">
+        <image class="product-img" src="{{item.image_url}}" mode="aspectFill" wx:if="{{item.image_url}}" />
+        <view class="product-img-placeholder" wx:else>?</view>
+        <view class="product-info">
+          <view class="product-name">{{item.name}}</view>
+          <view class="product-meta">¥{{item.price}} / {{item.unit}}</view>
+        </view>
+        <view class="product-actions">
+          <view class="action-btn edit" bindtap="showEditModal" data-index="{{index}}">编辑</view>
+          <view class="action-btn delete" bindtap="deleteProduct" data-id="{{item._id}}" data-name="{{item.name}}">删除</view>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+</view>
+
+<!-- 新增/编辑弹窗 -->
+<view class="modal-mask" wx:if="{{showModal}}" bindtap="closeModal">
+  <view class="modal-box" catchtap style="padding: 60rpx 40rpx; margin: 200rpx 50rpx 0; background-color: #fff; border-radius: 20rpx;">
+    <view class="modal-title">{{editId ? '编辑产品' : '新增产品'}}</view>
+    <view class="form-item">
+      <view class="form-label">产品名称</view>
+      <input class="form-input" placeholder="如：老面馒头" value="{{form.name}}" bindinput="onFormInput" data-field="name" style="margin: 20rpx 0; padding: 20rpx; border: 1rpx solid #ddd; border-radius: 10rpx; height: 80rpx; width: 100%; box-sizing: border-box;" />
+    </view>
+    <view class="form-item">
+      <view class="form-label">价格（元）</view>
+      <input class="form-input" type="digit" placeholder="如：1.5" value="{{form.price}}" bindinput="onFormInput" data-field="price" style="margin: 20rpx 0; padding: 20rpx; border: 1rpx solid #ddd; border-radius: 10rpx; height: 80rpx; width: 100%; box-sizing: border-box;" />
+    </view>
+    <view class="form-item">
+      <view class="form-label">产品图片</view>
+      <view class="image-upload-box" bindtap="chooseImage">
+        <image wx:if="{{form.image_url}}" src="{{form.image_url}}" mode="aspectFill" class="upload-preview" />
+        <view wx:else class="upload-placeholder">
+          <text class="upload-icon">+</text>
+          <text class="upload-text">点击上传图片</text>
+        </view>
+        <view wx:if="{{uploading}}" class="upload-loading">上传中...</view>
+      </view>
+    </view>
+    <view class="form-item">
+      <view class="form-label">单位</view>
+      <input class="form-input" placeholder="如：个、袋、份" value="{{form.unit}}" bindinput="onFormInput" data-field="unit" style="margin: 20rpx 0; padding: 20rpx; border: 1rpx solid #ddd; border-radius: 10rpx; height: 80rpx; width: 100%; box-sizing: border-box;" />
+    </view>
+    <view class="form-section-title">商品详情（可选）</view>
+    <view class="form-item">
+      <view class="form-label">详情图（最多 6 张）</view>
+      <view class="detail-image-list">
+        <view wx:for="{{form.images}}" wx:key="*this" wx:for-index="imgIdx" class="detail-image-item">
+          <image src="{{item}}" mode="aspectFill" class="detail-image-preview" />
+          <view class="detail-image-remove" catchtap="removeDetailImage" data-index="{{imgIdx}}">×</view>
+        </view>
+        <view wx:if="{{form.images.length < 6}}" class="detail-image-add" bindtap="chooseDetailImages">
+          <text class="detail-add-icon" wx:if="{{!form.uploadingDetail}}">+</text>
+          <text class="detail-add-text" wx:if="{{!form.uploadingDetail}}">添加图片</text>
+          <text class="detail-add-text" wx:else>上传中...</text>
+        </view>
+      </view>
+    </view>
+    <view class="form-item">
+      <view class="form-label">简介（≤100字）</view>
+      <textarea class="form-textarea" maxlength="100" value="{{form.desc_intro}}" bindinput="onDescInput" data-field="desc_intro" placeholder="一句话介绍"></textarea>
+    </view>
+    <view class="form-item">
+      <view class="form-label">口味（≤100字）</view>
+      <textarea class="form-textarea" maxlength="100" value="{{form.desc_taste}}" bindinput="onDescInput" data-field="desc_taste" placeholder="如：香甜松软"></textarea>
+    </view>
+    <view class="form-item">
+      <view class="form-label">原材料（≤100字）</view>
+      <textarea class="form-textarea" maxlength="100" value="{{form.desc_ingredients}}" bindinput="onDescInput" data-field="desc_ingredients" placeholder="如：面粉、酵母、白糖"></textarea>
+    </view>
+    <view class="form-item">
+      <view class="form-label">热量估算（≤100字）</view>
+      <textarea class="form-textarea" maxlength="100" value="{{form.desc_calorie}}" bindinput="onDescInput" data-field="desc_calorie" placeholder="如：约 180 千卡/个"></textarea>
+    </view>
+    <view class="form-item">
+      <view class="form-label">制作方法（≤100字）</view>
+      <textarea class="form-textarea" maxlength="100" value="{{form.desc_method}}" bindinput="onDescInput" data-field="desc_method" placeholder="简要描述工艺"></textarea>
+    </view>
+    <view class="form-item">
+      <view class="form-label">保质期（≤100字）</view>
+      <textarea class="form-textarea" maxlength="100" value="{{form.desc_shelfLife}}" bindinput="onDescInput" data-field="desc_shelfLife" placeholder="如：常温 2 天，冷藏 5 天"></textarea>
+    </view>
+    <view class="modal-actions">
+      <button class="btn-secondary" bindtap="closeModal">取消</button>
+      <button class="btn-primary" bindtap="saveProduct" loading="{{saving}}">保存</button>
+    </view>
+  </view>
+</view>

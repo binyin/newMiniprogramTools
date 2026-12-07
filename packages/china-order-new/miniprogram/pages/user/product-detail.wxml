@@ -1,0 +1,62 @@
+<view class="container">
+  <view wx:if="{{loading}}" class="state">加载中...</view>
+
+  <view wx:elif="{{error}}" class="state">
+    <text>{{error}}</text>
+    <view class="state-btn" bindtap="goBack">返回</view>
+  </view>
+
+  <scroll-view wx:elif="{{product}}" scroll-y class="content">
+    <swiper
+      wx:if="{{product.allImages && product.allImages.length > 0}}"
+      class="img-swiper"
+      indicator-dots="{{product.allImages.length > 1}}"
+      indicator-color="rgba(255,255,255,0.5)"
+      indicator-active-color="#ffffff"
+      autoplay="{{false}}"
+      circular="{{product.allImages.length > 1}}"
+      binderror="onImageError"
+    >
+      <swiper-item wx:for="{{product.allImages}}" wx:key="*this">
+        <image class="img-slide" src="{{item}}" mode="aspectFill" binderror="onImageError" />
+      </swiper-item>
+    </swiper>
+    <view wx:else class="img-swiper img-placeholder">
+      <text>暂无图片</text>
+    </view>
+
+    <view class="name-card">
+      <view class="name">{{product.name}}</view>
+      <view class="price" wx:if="{{product.price}}">¥{{product.price}} <text class="unit" wx:if="{{product.unit}}">/ {{product.unit}}</text></view>
+    </view>
+
+    <view wx:if="{{hasAnyDesc}}" class="desc-block">
+      <view wx:if="{{product.description.intro}}" class="desc-row">
+        <text class="desc-label">简介</text>
+        <text class="desc-value">{{product.description.intro}}</text>
+      </view>
+      <view wx:if="{{product.description.taste}}" class="desc-row">
+        <text class="desc-label">口味</text>
+        <text class="desc-value">{{product.description.taste}}</text>
+      </view>
+      <view wx:if="{{product.description.ingredients}}" class="desc-row">
+        <text class="desc-label">原材料</text>
+        <text class="desc-value">{{product.description.ingredients}}</text>
+      </view>
+      <view wx:if="{{product.description.calorie}}" class="desc-row">
+        <text class="desc-label">热量估算</text>
+        <text class="desc-value">{{product.description.calorie}}</text>
+      </view>
+      <view wx:if="{{product.description.method}}" class="desc-row">
+        <text class="desc-label">制作方法</text>
+        <text class="desc-value">{{product.description.method}}</text>
+      </view>
+      <view wx:if="{{product.description.shelfLife}}" class="desc-row">
+        <text class="desc-label">保质期</text>
+        <text class="desc-value">{{product.description.shelfLife}}</text>
+      </view>
+    </view>
+
+    <view wx:else class="desc-empty">该商品暂无详情介绍</view>
+  </scroll-view>
+</view>

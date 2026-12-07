@@ -1,4 +1,4 @@
-// runtime/store.js - 分包运行时状态（替代 App().globalData）
+// runtime/store.js - 分包运行时状态（替代独立小程序的 App 全局状态）
 const config = require('../config.js')
 
 const state = {

@@ -1,0 +1,141 @@
+<!--pages/admin/menu.wxml-->
+<view class="container">
+  <!-- 顶部导航 -->
+  <view class="nav-header">
+    <view class="nav-title-row">
+      <view class="nav-content">
+        <view class="nav-title">菜单管理</view>
+      </view>
+      <view class="nav-action">
+        <view class="action-btn" bindtap="publishTodayMenu" wx:if="{{todayMenu.length > 0}}">
+          <text class="action-icon">📤</text>
+          <text class="action-text">发布</text>
+        </view>
+      </view>
+    </view>
+    <scroll-view class="date-picker" scroll-x scroll-into-view="date{{dateIndex}}" enhanced show-scrollbar="{{false}}" bounces="{{false}}">
+      <view class="date-list">
+        <view class="date-item {{dateIndex === index ? 'active' : ''}}" wx:for="{{dateList}}" wx:key="date" id="date{{index}}" bindtap="onDateChange" data-index="{{index}}">
+          <text class="date-label">{{item.label}}</text>
+          <text class="date-val">{{item.month}}/{{item.day}}</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 内容区 -->
+  <view class="content-area">
+    <view wx:if="{{activeTab === 'publish'}}">
+      <!-- 区域1：已发布产品 -->
+      <view class="section">
+        <view class="section-header published">
+          <view class="section-info">
+            <text class="section-icon">✓</text>
+            <text class="section-title">已发布</text>
+            <text class="section-count">{{todayMenu.length}} 种</text>
+          </view>
+        </view>
+
+        <view wx:if="{{todayMenu.length === 0}}" class="empty-state">
+          <text class="empty-icon">📭</text>
+          <text class="empty-text">该日期暂未发布产品</text>
+          <text class="empty-hint">从下方产品池添加</text>
+        </view>
+        <view class="item-list" wx:else>
+          <view class="item-card published" wx:for="{{todayMenu}}" wx:key="_id">
+            <view class="item-main">
+              <text class="item-name">{{item.name}}</text>
+              <text class="item-price">¥{{item.price}}</text>
+            </view>
+            <view class="btn-remove" bindtap="removeFromMenu" data-index="{{index}}">✕</view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 区域2：产品池 -->
+      <view class="section">
+        <view class="section-header pool">
+          <view class="section-info">
+            <text class="section-icon">📦</text>
+            <text class="section-title">产品池</text>
+          </view>
+          <text class="section-hint">点击添加</text>
+        </view>
+
+        <view wx:if="{{unlistedProducts.length === 0}}" class="empty-state">
+          <text class="empty-icon">🎉</text>
+          <text class="empty-text">所有产品已上架</text>
+        </view>
+        <view class="item-list">
+          <view class="item-card pool {{item.isSelected ? 'selected' : ''}}" wx:for="{{unlistedProducts}}" wx:key="_id" bindtap="addToMenu" data-index="{{index}}">
+            <view class="item-main">
+              <text class="item-name">{{item.name}}</text>
+              <text class="item-price">¥{{item.price}}</text>
+            </view>
+            <view class="item-right">
+              <view class="stock-control">
+                <text class="stock-label">库存</text>
+                <input class="stock-input" type="number" value="{{item.initStock}}"
+                       bindinput="onInitStockInput" data-index="{{index}}"
+                       catchtap placeholder="50" />
+              </view>
+              <view class="btn-add">
+                <text class="btn-icon">{{item.isSelected ? '✓' : '+'}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{activeTab === 'history'}}">
+      <view class="history-section">
+        <view class="section-header pool">
+          <view class="section-info">
+            <text class="section-icon">📜</text>
+            <text class="section-title">历史菜单</text>
+          </view>
+          <text class="section-hint">点击复用</text>
+        </view>
+
+        <view wx:if="{{historyDates.length === 0}}" class="empty-state">
+          <text class="empty-icon">📭</text>
+          <text class="empty-text">暂无历史记录</text>
+        </view>
+        <view class="history-list" wx:else>
+          <view class="history-card" wx:for="{{historyDates}}" wx:key="date">
+            <view class="history-header" bindtap="toggleExpand" data-index="{{index}}">
+              <view class="history-info">
+                <text class="history-date">{{item.date}}</text>
+                <text class="history-count">{{item.items.length}}种</text>
+              </view>
+              <view class="history-actions">
+                <text class="expand-icon {{item.expanded ? 'expanded' : ''}}">▼</text>
+                <view class="btn-reuse" catchtap="reuseMenu" data-date="{{item.date}}">
+                  <text>复用</text>
+                </view>
+              </view>
+            </view>
+            <view class="history-tags" wx:if="{{item.expanded}}">
+              <text class="history-tag" wx:for="{{item.items}}" wx:for-item="prod" wx:key="name">
+                {{prod.name}} ¥{{prod.price}}
+              </text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部Tab -->
+  <view class="tab-bar">
+    <view class="tab-item {{activeTab === 'publish' ? 'active' : ''}}" bindtap="switchTab" data-tab="publish">
+      <text class="tab-icon">📋</text>
+      <text class="tab-text">菜单</text>
+    </view>
+    <view class="tab-item {{activeTab === 'history' ? 'active' : ''}}" bindtap="switchTab" data-tab="history">
+      <text class="tab-icon">📜</text>
+      <text class="tab-text">历史</text>
+    </view>
+  </view>
+</view>
