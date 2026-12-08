@@ -1,26 +1,17 @@
 import { Module } from '@nestjs/common';
-import { AppConfig } from './common/config/app.config.js';
 import { ConfigModuleRoot } from './common/config/config.module.js';
-import { AppLogger } from './common/logger/app-logger.js';
-import { StructuredLogger, type LogLevel } from './common/logger/structured-logger.js';
+import { LoggerModuleRoot } from './common/logger/logger.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 
 /**
  * 应用根模块。
- * Task 1 只装配配置 + 健康检查；
+ * Task 1 只装配配置 + 日志 + 健康检查；
  * DatabaseModule 属于 Task 3、RedisModule 属于 Task 2，暂不引入。
+ *
+ * 日志器由 @Global() 的 LoggerModuleRoot 提供，业务模块无需 import 即可注入
+ * StructuredLogger；根模块自己不再注册 logger provider，避免同一类出现两个实例。
  */
 @Module({
-  imports: [ConfigModuleRoot, HealthModule],
-  providers: [
-    {
-      provide: StructuredLogger,
-      useFactory: (config: AppConfig): StructuredLogger =>
-        new StructuredLogger({ component: 'server' }, config.logLevel as LogLevel),
-      inject: [AppConfig],
-    },
-    AppLogger,
-  ],
-  exports: [StructuredLogger, AppLogger],
+  imports: [ConfigModuleRoot, LoggerModuleRoot, HealthModule],
 })
 export class AppModule {}
