@@ -1,17 +1,19 @@
 import { Module } from '@nestjs/common';
 import { ConfigModuleRoot } from './common/config/config.module.js';
 import { LoggerModuleRoot } from './common/logger/logger.module.js';
+import { RateLimitModule } from './common/rate-limit/rate-limit.module.js';
+import { RedisModule } from './common/redis/redis.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 
 /**
  * 应用根模块。
- * Task 1 只装配配置 + 日志 + 健康检查；
- * DatabaseModule 属于 Task 3、RedisModule 属于 Task 2，暂不引入。
+ * Task 1 装配配置 + 日志 + 健康检查；Task 2 追加 Redis 与限流；
+ * DatabaseModule 属于 Task 3，暂不引入。
  *
  * 日志器由 @Global() 的 LoggerModuleRoot 提供，业务模块无需 import 即可注入
  * StructuredLogger；根模块自己不再注册 logger provider，避免同一类出现两个实例。
  */
 @Module({
-  imports: [ConfigModuleRoot, LoggerModuleRoot, HealthModule],
+  imports: [ConfigModuleRoot, LoggerModuleRoot, RedisModule, RateLimitModule, HealthModule],
 })
 export class AppModule {}
