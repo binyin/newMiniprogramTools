@@ -12,6 +12,15 @@ const EnvSchema = z.object({
   DB_USER: z.string().min(1),
   DB_PASSWORD: z.string().min(1),
   DB_NAME: z.string().min(1),
+  /**
+   * MySQL 8 默认用 caching_sha2_password 认证，客户端要取服务端 RSA 公钥才能加密密码；
+   * mysql2 默认拒绝「无 TLS 传输公钥」，必须显式允许。
+   * 仅限未启用 TLS 的内网/回环连接；启用 TLS 后应置 false。
+   */
+  DB_ALLOW_PUBLIC_KEY_RETRIEVAL: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((value) => value === 'true'),
 
   REDIS_URL: z.string().min(1),
 
