@@ -19,9 +19,9 @@
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "migration:run": "typeorm-ts-node-commonjs -d src/common/database/data-source.ts migration:run",
-    "migration:revert": "typeorm-ts-node-commonjs -d src/common/database/data-source.ts migration:revert",
-    "migration:show": "typeorm-ts-node-commonjs -d src/common/database/data-source.ts migration:show",
+    "migration:run": "node dist/scripts/migration.js",
+    "migration:revert": "node dist/scripts/migration.js revert",
+    "migration:show": "node dist/scripts/migration.js show",
     "seed": "node dist/scripts/seed.js",
     "migrate:tcb": "node dist/scripts/migrate-from-tcb.js",
     "codes:generate": "node dist/scripts/generate-codes.js"
