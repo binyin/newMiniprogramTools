@@ -277,6 +277,7 @@ npm run start:dev
 
 完整的运维部署手册（首次部署、发布回滚、备份恢复、反代配置、故障排查）见 **`server/docs/deployment.md`**；
 备份脚本为 `server/scripts/backup-db.sh`。
+仓库根目录还提供一键部署脚本 `scripts/deploy.sh`（环境检查 → 生成配置 → 构建 → 迁移 → 种子 → 验收），幂等可重跑。
 
 ## 10. 相关文档
 

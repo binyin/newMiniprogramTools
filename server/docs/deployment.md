@@ -25,8 +25,8 @@ api 容器（NestJS，容器内固定 3000）
 | 服务 | 容器内端口 | 宿主映射 | 是否可对外 |
 | --- | --- | --- | --- |
 | `api` | 3000 | `127.0.0.1:${API_PORT:-3000}` | 仅经反向代理对外 |
-| `mysql` | 3306 | `127.0.0.1:13306` | 否，只绑回环 |
-| `redis` | 6379 | `127.0.0.1:16379` | 否，只绑回环 |
+| `mysql` | 3306 | `127.0.0.1:${MYSQL_HOST_PORT:-13306}` | 否，只绑回环 |
+| `redis` | 6379 | `127.0.0.1:${REDIS_HOST_PORT:-16379}` | 否，只绑回环 |
 
 - 三个服务都配置了 `restart: unless-stopped` 与 healthcheck，宿主机重启后自动拉起（前提 Docker 服务已 `systemctl enable docker`）。
 - 数据落在命名卷 `mytool-server_mysql-data`、`mytool-server_redis-data`，删容器不丢数据。
@@ -52,6 +52,42 @@ ss -lntp | grep -E ':(3000|13306|16379)\b' || echo "端口空闲"
 ---
 
 ## 3. 首次部署
+
+### 3.0 一键部署（推荐）
+
+仓库根目录的 `scripts/deploy.sh` 把 §3.1–§3.7 的全流程串起来，幂等、可重复执行：
+
+```bash
+cd /path/to/mytool
+SKIP_SYSTEM_INIT=1 SKIP_DOCKER_INSTALL=1 \
+DEEPSEEK_API_KEY=... SILICON_FLOW_API_KEY=... \
+BAIDU_ASR_APPID=... BAIDU_ASR_API_KEY=... BAIDU_ASR_SECRET_KEY=... \
+WECHAT_APP_SECRET=... \
+API_PORT=3011 bash scripts/deploy.sh
+```
+
+执行顺序：环境检查 →（可选）系统初始化 →（可选）装 Docker → 合并/生成 `server/.env`
+→ 配置自检 → 端口检查 → 构建镜像 → 起 MySQL/Redis → 迁移 → 种子 → 起 api → 接口验收 → 部署摘要。
+
+| 参数 | 默认 | 说明 |
+| --- | --- | --- |
+| `API_PORT` / `MYSQL_HOST_PORT` / `REDIS_HOST_PORT` | 3000 / 13306 / 16379 | 宿主端口，只绑回环 |
+| `STACK_NAME` | `mytool-server` | compose 项目名，卷名前缀随它变 |
+| `NPM_REGISTRY` | `https://registry.npmmirror.com` | 构建期 npm 源 |
+| `TRUST_PROXY` | 沿用 `.env` | 挂反代后传 `1` |
+| `DB_PASSWORD` / `DB_ROOT_PASSWORD` / `APP_SECRET_MASTER_KEY` / `ADMIN_TOKEN` | 复用或自动生成 | 数据卷已存在时强制复用，避免 Access denied |
+| `AES_SHARED_KEY` | 取 `.env` / `.env.example` | **绝不随机生成**，必须与小程序内置 key 一致 |
+| 第三方 key、`WECHAT_APP_SECRET` | 读 `.env` | 缺失即失败；仅内网联调可用 `ALLOW_PLACEHOLDER_KEYS=1` 写占位值 |
+| `SKIP_SYSTEM_INIT` / `SKIP_DOCKER_INSTALL` / `SKIP_BUILD` / `SKIP_MIGRATION` / `SKIP_SEED` / `SKIP_VERIFY` | `0` | 置 `1` 跳过对应步骤 |
+| `FORCE` | `0` | 置 `1` 才允许强杀端口占用进程（默认只报错） |
+
+产物：`server/.env`（600，每次部署前备份为 `.env.bak.<时间戳>`）、
+`<仓库根>/.secrets.env`（600，自动生成/复用的密钥，**必须离线备份**，已加入 `.gitignore`）。
+
+脚本在以下情况会主动中止而不是硬闯：已有数据卷但 `.env` 丢失（密码未知）、
+`AES_SHARED_KEY` 格式非法、第三方 key 缺失、端口被非本项目进程占用（`FORCE` 未开）。
+
+下面 §3.1–§3.7 是手工分步版，便于排障或定制；两者等价。
 
 ### 3.1 准备目录与配置文件
 
@@ -351,6 +387,8 @@ ss -lntp | grep :3000          # 确认占用者，不要盲杀其它项目的�
 vi .env                        # 改 API_PORT=3011
 docker compose up -d api       # 容器内仍监听 3000，healthcheck 不受影响
 ```
+
+MySQL/Redis 的宿主回环端口同理，改 `.env` 的 `MYSQL_HOST_PORT` / `REDIS_HOST_PORT` 后 `docker compose up -d` 重建。
 
 ### 7.2 生产机不能联网构建
 
