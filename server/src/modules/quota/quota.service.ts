@@ -83,6 +83,7 @@ export class QuotaService {
   /** 原子扣减一次额度；额度不足抛 403。 */
   async consume(user: AuthUser, payload: ConsumePayload): Promise<ConsumeResult> {
     const row = await this.findUserOrThrow(user);
+    // TODO(会员二期): 改为跨 app 统一会员权益，当前仍按 app_id 隔离
     const isMember = isActiveMember(row.membershipType, row.membershipExpireDate, new Date());
     const quotaValue = await this.resolveQuotaValue(user.appId, isMember);
     const today = getBusinessDate();

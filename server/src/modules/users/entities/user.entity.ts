@@ -32,6 +32,7 @@ export class User {
   @Column({ name: 'phone', type: 'varchar', length: 20, nullable: true })
   phone: string | null;
 
+  // TODO(会员二期): 改为跨 app 统一会员权益，当前仍按 app_id 隔离
   /** 0 免费 / 1 会员。 */
   @Column({ name: 'membership_type', type: 'tinyint', default: 0 })
   membershipType: number;
