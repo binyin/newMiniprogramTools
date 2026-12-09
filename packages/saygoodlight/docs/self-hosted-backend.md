@@ -28,11 +28,14 @@
 
 ### 1.1 常用命令
 
+> **运维执行版**（首次部署、发布升级、回滚、备份恢复、反代、故障排查的完整命令）见
+> `server/docs/deployment.md`，按顺序复制即可。本节只保留日常最高频的几条。
+
 ```bash
 cd server
 
 # 起数据库依赖（首次或重建时）
-docker compose up -d mysql redis
+docker compose up -d mysql redis --wait
 
 # 起 / 重建 api（改了 server 代码必须加 --build；只改端口/环境变量可省）
 docker compose up -d --build api
@@ -43,12 +46,12 @@ docker compose ps
 # 应用日志（结构化 JSON，stdout）
 docker compose logs -f --tail=200 api
 
-# 数据库 schema 与种子（幂等，可重复执行）
-npm run migration:run
-npm run seed
+# 数据库 schema 与种子（幂等，可重复执行；无需宿主机装 Node）
+docker compose run --rm --no-deps api node dist/scripts/migration.js run
+docker compose run --rm --no-deps api node dist/scripts/seed.js
 
 # 健康检查
-curl -fsS http://127.0.0.1:3000/api/v1/health
+curl -fsS "http://127.0.0.1:${API_PORT:-3000}/api/v1/health"
 ```
 
 **宿主 3000 被占用时**：只改 `.env` 里的 `API_PORT=3011`，然后 `docker compose up -d api`。

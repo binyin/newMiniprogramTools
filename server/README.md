@@ -268,15 +268,20 @@ npm run start:dev
 
 `docker-compose.yml` 定义三个服务：
 
-- `api`：本服务，容器内监听 3000，宿主映射 `127.0.0.1:3000`
+- `api`：本服务，容器内监听 3000，宿主映射 `127.0.0.1:${API_PORT:-3000}`
+  （宿主 3000 被占用时在 `.env` 里设 `API_PORT`，容器内端口不变，healthcheck 与反代上游不受影响）
 - `mysql`：MySQL 8.4，宿主映射 `127.0.0.1:13306`
 - `redis`：Redis 7.4，宿主映射 `127.0.0.1:16379`
 
 生产环境在前面加 Nginx / Caddy 做 TLS 与反向代理；反向代理后必须在应用中启用 `trust proxy`，否则限流会把所有请求识别为同一个 IP。
 
+完整的运维部署手册（首次部署、发布回滚、备份恢复、反代配置、故障排查）见 **`server/docs/deployment.md`**；
+备份脚本为 `server/scripts/backup-db.sh`。
+
 ## 10. 相关文档
 
 - 服务端接口测试用例：`server/docs/interface-test-cases.md`
+- **运维部署手册：`server/docs/deployment.md`**
 - 设计文档：`docs/superpowers/specs/2026-12-07-自有服务器后端迁移-design.md`
 - 实施计划：`docs/superpowers/plans/2026-12-08-自有服务器后端迁移.md`
 - 项目总览：`PROJECT_GUIDE.md`

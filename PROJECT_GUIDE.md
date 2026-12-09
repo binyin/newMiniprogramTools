@@ -24,7 +24,8 @@ scripts/tests/                 # 守卫自身的回归测试（node --test scrip
 ### 自建后端（server/）
 
 `server/` 是独立于小程序的 Node.js 服务（NestJS 12 + TypeORM + MySQL + Redis），承接 saygoodlight 原云函数能力，并可被其它工具复用。
-
+- **部署**：Docker Compose 编排后端、MySQL、Redis 三个容器
+- **运维手册**：`server/docs/deployment.md`（首次部署 / 发布回滚 / 备份恢复 / 反代 / 排障），备份脚本 `server/scripts/backup-db.sh`
 - 架构、基础模块、HTTP 接口、数据结构与运维命令见 `server/README.md`。
 - 服务通过 `X-App-Id` 做多租户隔离，通过 Bearer token 做登录鉴权；管理端使用 `X-Admin-Token`。
 - 本地开发用 `docker compose up -d mysql redis`，建表与种子用 `npm run migration:run` / `npm run seed`。
