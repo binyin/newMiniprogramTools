@@ -12,6 +12,7 @@ import { SystemConfigModule } from './modules/config/config.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { KeysModule } from './modules/keys/keys.module.js';
 import { QuotaModule } from './modules/quota/quota.module.js';
+import { RedeemModule } from './modules/redeem/redeem.module.js';
 import { TtsModule } from './modules/tts/tts.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 import { VoicesModule } from './modules/voices/voices.module.js';
@@ -22,7 +23,8 @@ import { VoicesModule } from './modules/voices/voices.module.js';
  * Task 3 追加数据库（TypeORM + 12 张表的 Repository）；
  * Task 4 追加认证（登录、全局鉴权守卫、加密服务）。
  * Task 7 追加密钥下发（LLM / 百度 ASR）；
- * Task 8 追加 Edge TTS 代理。
+ * Task 8 追加 Edge TTS 代理；
+ * Task 10 追加兑换码端点（`POST /redeem`）。
  *
  * 日志器由 @Global() 的 LoggerModuleRoot 提供，业务模块无需 import 即可注入
  * StructuredLogger；根模块自己不再注册 logger provider，避免同一类出现两个实例。
@@ -43,6 +45,7 @@ import { VoicesModule } from './modules/voices/voices.module.js';
     KeysModule,
     TtsModule,
     VoicesModule,
+    RedeemModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: AuthGuard }],
 })
