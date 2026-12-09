@@ -39,6 +39,9 @@ interface TtsAgentLike {
   options?: { headers?: Record<string, string> };
 }
 
+/** UA 注入失效只提示一次，避免每个请求刷 debug 日志。 */
+let uaInjectionWarned = false;
+
 /**
  * Edge TTS 合成服务：照搬云函数 edge-tts-proxy 的核心逻辑。
  *
@@ -92,10 +95,19 @@ export class EdgeTtsService {
     chars: number,
   ): Promise<Buffer> {
     const tts = new MsEdgeTTS();
-    // msedge-tts 2.1.1 起 agent 为私有字段，仅在存在公开 agent 时注入（R91）
+    // msedge-tts 2.1.1 的 agent 已私有（_agent 仅用于代理），且 _createClient 内
+    // 硬编码 UA（Chrome/143 Edg/143），无法从外部覆盖：本守卫在当前版本永远跳过，
+    // R91 的 UA 池实际不可达；保留注入路径以便库未来重新暴露 agent 时自动生效。
     const agent = (tts as unknown as { agent?: TtsAgentLike }).agent;
     if (agent?.options?.headers) {
       agent.options.headers['User-Agent'] = pickUserAgent();
+    } else if (!uaInjectionWarned) {
+      uaInjectionWarned = true;
+      this.logger.debug({
+        where: 'tts.requestAudio',
+        what: 'ua-injection-skipped',
+        context: { reason: 'msedge-tts 2.1.1 硬编码 UA，R91 UA 池当前版本不可达' },
+      });
     }
 
     await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);

@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  HttpCode,
   HttpException,
   Post,
   Req,
@@ -41,6 +42,7 @@ export class TtsController {
 
   /** `POST /tts/edge`：body `{text, voice?, speed?}`，成功 200 audio/mpeg。 */
   @Post('edge')
+  @HttpCode(200)
   async edge(
     @CurrentUser() user: AuthUser,
     @Req() req: Request,
@@ -53,6 +55,8 @@ export class TtsController {
       voice: typeof body?.voice === 'string' ? body.voice : undefined,
       speed: typeof body?.speed === 'number' ? body.speed : undefined,
     });
+    // @Res() 绕过 Nest 的状态码处理，这里显式写 200（@HttpCode 双保险）
+    res.status(200);
     res.setHeader('Content-Type', 'audio/mpeg');
     res.setHeader('Content-Length', buffer.length);
     res.end(buffer);
