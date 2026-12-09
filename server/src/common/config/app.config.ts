@@ -59,6 +59,11 @@ export class AppConfig {
     return this.config.get('WECHAT_APP_SECRET', { infer: true });
   }
 
+  /** 是否信任一层反向代理（仅部署在 Nginx/Caddy 之后时为 true）。 */
+  get trustProxy(): boolean {
+    return this.config.get('TRUST_PROXY', { infer: true });
+  }
+
   get thirdPartyKeys(): {
     deepseek: string;
     siliconflow: string;

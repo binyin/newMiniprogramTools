@@ -169,6 +169,27 @@ function checkCloudScope(files) {
   })
 }
 
+// 已自持后端的标记：分包内存在 runtime/self-hosted.js 时，禁止再出现 wx.cloud SDK 调用（防回潮）
+// 只信任运行时文件：walk 沿用 SKIP_DIRS（node_modules/test/cloudfunctions/dist 等不参与）
+function checkSelfHosted() {
+  if (!fs.existsSync(packagesDir)) return
+  fs.readdirSync(packagesDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .forEach((entry) => {
+      const pkgDir = path.join(packagesDir, entry.name)
+      if (!fs.existsSync(path.join(pkgDir, 'runtime', 'self-hosted.js'))) return
+      walk(pkgDir)
+        .filter((file) => file.endsWith('.js') || file.endsWith('.ts'))
+        .forEach((file) => {
+          const source = fs.readFileSync(file, 'utf8')
+          assert(
+            !/\bwx\.cloud\./.test(source),
+            `${rel(file)} 该分包已自持后端，不得再调用 wx.cloud SDK`
+          )
+        })
+    })
+}
+
 const app = readJson('app.json')
 const tools = checkConfig(app)
 const uiFiles = walk(pagesDir).concat(walk(packagesDir))
@@ -179,6 +200,7 @@ const jsFiles = walk(root)
 checkImports(jsFiles)
 checkNavigation(jsFiles)
 checkCloudScope(jsFiles)
+checkSelfHosted()
 uiFiles.filter((file) => file.endsWith('.wxml')).forEach(checkHandlers)
 
 if (errors.length) {

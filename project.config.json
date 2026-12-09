@@ -40,6 +40,10 @@
       },
       {
         "type": "folder",
+        "value": "server"
+      },
+      {
+        "type": "folder",
         "value": "packages/onlycost/node_modules"
       },
       {

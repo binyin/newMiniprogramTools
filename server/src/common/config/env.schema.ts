@@ -41,6 +41,16 @@ const EnvSchema = z.object({
   WECHAT_API_BASE: z.string().url().default('https://api.weixin.qq.com'),
   /** saygoodlight 小程序 appSecret，仅供种子脚本加密写入 mini_apps，不下发客户端。 */
   WECHAT_APP_SECRET: z.string().min(1, 'WECHAT_APP_SECRET 不能为空'),
+
+  /**
+   * 是否信任一层反向代理（Nginx/Caddy）。
+   * 只在反代之后设为 true：Express 会取 X-Forwarded-For 首跳作为 req.ip；
+   * 直连公网必须 false，否则客户端可伪造 X-Forwarded-For 绕过 IP 限流。
+   */
+  TRUST_PROXY: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
 });
 
 export type Env = z.infer<typeof EnvSchema>;

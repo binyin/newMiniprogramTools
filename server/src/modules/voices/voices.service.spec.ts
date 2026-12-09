@@ -40,7 +40,7 @@ function md5Prefix(text: string): string {
 function fakeRepo<T>() {
   return {
     find: vi.fn(async () => [] as T[]),
-    count: vi.fn(async () => 0),
+    count: vi.fn(async (_options?: unknown) => 0),
     findOne: vi.fn(async () => null as T | null),
     save: vi.fn(async (entity: T) => entity),
     create: vi.fn((data: Partial<T>) => data as T),

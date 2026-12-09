@@ -142,8 +142,12 @@ function build(options: { stage?: Partial<Stage>; failCodeUpdate?: boolean; allo
     user: options.stage?.user === undefined ? makeUser() : options.stage.user,
     code: options.stage?.code === undefined ? makeCode() : options.stage.code,
   };
-  const historyRepo = { insert: vi.fn(async () => ({ identifiers: [] })) };
-  const auditRepo = { insert: vi.fn(async () => ({ identifiers: [] })) };
+  const historyRepo = {
+    insert: vi.fn(async (_entity: Partial<MembershipHistory>) => ({ identifiers: [] })),
+  };
+  const auditRepo = {
+    insert: vi.fn(async (_entity: Partial<CodeAuditLog>) => ({ identifiers: [] })),
+  };
   const rateLimit = {
     check: vi.fn(async () => ({
       allowed: options.allowed ?? true,

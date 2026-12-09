@@ -1,5 +1,6 @@
 import { ValidationPipe } from '@nestjs/common';
 import { HttpAdapterHost, NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module.js';
 import { AppConfig } from './common/config/app.config.js';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
@@ -15,11 +16,15 @@ const HOST = '0.0.0.0';
 
 async function bootstrap(): Promise<void> {
   // bufferLogs：先缓冲框架日志，挂上结构化 Logger 后再统一输出，保证日志全是 JSON
-  const app = await NestFactory.create(AppModule, { bufferLogs: true });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { bufferLogs: true });
   app.useLogger(app.get(AppLogger));
 
   const config = app.get(AppConfig);
   const logger = app.get(StructuredLogger);
+
+  // 只信任一层反代（Nginx/Caddy）：必须在 listen 前设置。
+  // 否则反代后 req.ip 全是反代 IP，IP 维度限流会把全体用户当成同一个来源。
+  app.set('trust proxy', config.trustProxy ? 1 : false);
 
   app.setGlobalPrefix(GLOBAL_PREFIX);
   app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true }));
