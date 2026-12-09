@@ -34,8 +34,8 @@ cd server
 # 起数据库依赖（首次或重建时）
 docker compose up -d mysql redis
 
-# 起 / 重建 api（改了镜像、端口或环境变量后）
-docker compose up -d api
+# 起 / 重建 api（改了 server 代码必须加 --build；只改端口/环境变量可省）
+docker compose up -d --build api
 
 # 三容器状态（含 healthcheck）
 docker compose ps
@@ -53,6 +53,10 @@ curl -fsS http://127.0.0.1:3000/api/v1/health
 
 **宿主 3000 被占用时**：只改 `.env` 里的 `API_PORT=3011`，然后 `docker compose up -d api`。
 容器内端口恒为 3000，`PORT` 与环境无关；反代上游改成 `127.0.0.1:3011` 即可，healthcheck 不用动。
+
+> **必须加 `--build` 的场景**：`docker compose up` 默认复用已有镜像，不会因为
+> `server/src` 变化自动重建。改过服务端代码后必须 `docker compose up -d --build api`，
+> 否则容器仍在跑旧镜像（典型表现：新端点返回 404，而本地 `npm run test:e2e` 正常）。
 
 ---
 
