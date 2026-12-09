@@ -1,6 +1,7 @@
 import type { DataSource } from 'typeorm';
 import { StructuredLogger } from '../../common/logger/structured-logger.js';
 import { SystemConfig } from '../../modules/config/entities/system-config.entity.js';
+import type { SeedResult } from './seed-result.js';
 
 /** 写入 system_config 时记录的操作者标识。 */
 const SEED_UPDATED_BY = 'seed';
@@ -35,26 +36,43 @@ export const DEFAULT_SYSTEM_CONFIG: Record<string, string> = {
 };
 
 /**
- * 写入某 appid 的系统配置默认值。
+ * 写入某 appid 缺失的系统配置默认值。
  *
- * 按 `(app_id, config_key)` upsert，可重复执行；返回写入条数。
- * 已存在的键会被默认值覆盖 —— 种子只用于初始化/重置，不承担热更新职责。
+ * 非破坏性：先查该 appid 已存在的 config_key 集合，只插入缺失键；
+ * 已存在的键（可能被管理端改过）一律不覆盖。返回 inserted/skipped。
  */
-export async function seedSystemConfig(dataSource: DataSource, appId: string): Promise<number> {
+export async function seedSystemConfig(
+  dataSource: DataSource,
+  appId: string,
+): Promise<SeedResult> {
   const repository = dataSource.getRepository(SystemConfig);
-  const rows = Object.entries(DEFAULT_SYSTEM_CONFIG).map(([configKey, configValue]) => ({
-    appId,
-    configKey,
-    configValue,
-    updatedBy: SEED_UPDATED_BY,
-  }));
+  const existing = await repository.find({
+    where: { appId },
+    select: { configKey: true },
+  });
+  const existingKeys = new Set(existing.map((row) => row.configKey));
+  const missingEntries = Object.entries(DEFAULT_SYSTEM_CONFIG).filter(
+    ([configKey]) => !existingKeys.has(configKey),
+  );
 
-  await repository.upsert(rows, ['appId', 'configKey']);
+  if (missingEntries.length > 0) {
+    const rows = missingEntries.map(([configKey, configValue]) => ({
+      appId,
+      configKey,
+      configValue,
+      updatedBy: SEED_UPDATED_BY,
+    }));
+    await repository.insert(rows);
+  }
 
+  const result: SeedResult = {
+    inserted: missingEntries.length,
+    skipped: Object.keys(DEFAULT_SYSTEM_CONFIG).length - missingEntries.length,
+  };
   new StructuredLogger({ component: 'seed' }, 'info').info({
     where: 'seed.system_config',
-    what: 'upserted',
-    context: { appId, count: rows.length },
+    what: 'inserted',
+    context: { appId, inserted: result.inserted, skipped: result.skipped },
   });
-  return rows.length;
+  return result;
 }

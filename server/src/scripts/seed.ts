@@ -5,29 +5,44 @@ import { parseEnv } from '../common/config/env.schema.js';
 import { StructuredLogger } from '../common/logger/structured-logger.js';
 import { DEFAULT_MINI_APPS, seedMiniApps } from '../database/seeds/seed-mini-apps.js';
 import { seedSystemConfig } from '../database/seeds/seed-system-config.js';
+import type { SeedResult } from '../database/seeds/seed-result.js';
 
 /**
  * 种子数据执行入口。
  *
- * 可重复执行：system_config 按 `(app_id, config_key)`、mini_apps 按 `app_id` upsert。
- * 不走 Nest 启动流程，所以自己 `import 'dotenv/config'` 加载 .env。
+ * 非破坏性、可重复执行：已存在的 system_config / mini_apps 一律跳过，
+ * 只插入缺失项，绝不覆盖管理端修改。不走 Nest 启动流程，自己加载 .env。
  */
 
 const logger = new StructuredLogger({ component: 'seed-cli' }, 'info');
 
+/** 种子汇总：两类结果 + inserted/skipped 总和。 */
+interface SeedSummary {
+  config: SeedResult;
+  miniApps: SeedResult;
+  total: SeedResult;
+}
+
 /** 顺序执行两类种子并返回汇总。 */
-async function runSeeds(dataSource: DataSource): Promise<{ config: number; miniApps: number }> {
+async function runSeeds(dataSource: DataSource): Promise<SeedSummary> {
   const env = parseEnv(process.env);
   const appId = DEFAULT_MINI_APPS[0]?.appId;
   if (!appId) throw new Error('DEFAULT_MINI_APPS 为空，无法确定系统配置所属 appid');
 
-  const configCount = await seedSystemConfig(dataSource, appId);
-  const miniAppCount = await seedMiniApps(
+  const config = await seedSystemConfig(dataSource, appId);
+  const miniApps = await seedMiniApps(
     dataSource,
     env.WECHAT_APP_SECRET,
     Buffer.from(env.APP_SECRET_MASTER_KEY, 'hex'),
   );
-  return { config: configCount, miniApps: miniAppCount };
+  return {
+    config,
+    miniApps,
+    total: {
+      inserted: config.inserted + miniApps.inserted,
+      skipped: config.skipped + miniApps.skipped,
+    },
+  };
 }
 
 /** 入口：初始化连接 → 种子 → 汇总日志 → 释放连接；失败非 0 退出。 */
