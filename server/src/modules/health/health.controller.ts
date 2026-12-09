@@ -1,5 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import { DataSource } from 'typeorm';
+import { Public } from '../../common/decorators/public.js';
 import { StructuredLogger } from '../../common/logger/structured-logger.js';
 import { RedisService } from '../../common/redis/redis.service.js';
 
@@ -37,6 +38,7 @@ export interface HealthPayload {
  * 刻意不使用跨模块的探针令牌：同名令牌会被宿主模块自己的 provider 遮蔽，
  * 探针永远不生效而健康检查仍返回 'ok'，探活失真比直接报错更危险。
  */
+@Public()
 @Controller('health')
 export class HealthController {
   private readonly startedAt = Date.now();

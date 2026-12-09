@@ -4,6 +4,7 @@ import {
   randomBytes,
   timingSafeEqual,
 } from 'node:crypto';
+import { Injectable } from '@nestjs/common';
 
 const ALGORITHM = 'aes-256-cbc';
 const IV_LENGTH = 16;
@@ -68,5 +69,38 @@ export function safeEquals(a: string, b: string): boolean {
 function assertKey(key: Buffer): void {
   if (key.length !== KEY_LENGTH) {
     throw new Error(`AES-256 密钥长度非法，期望 ${KEY_LENGTH} 字节，实际 ${key.length}`);
+  }
+}
+
+/**
+ * 加密能力的注入式薄封装。
+ *
+ * 纯函数是唯一实现，本类只提供 Nest DI 入口（AdminGuard / AuthService 等注入）；
+ * 方法体只转调同名纯函数，不引入第二套逻辑。
+ */
+@Injectable()
+export class CryptoService {
+  encryptForClient(plaintext: string, key: Buffer): { encrypted: string; iv: string } {
+    return encryptForClient(plaintext, key);
+  }
+
+  decryptForClient(encryptedHex: string, ivHex: string, key: Buffer): string {
+    return decryptForClient(encryptedHex, ivHex, key);
+  }
+
+  encryptSecret(plaintext: string, masterKey: Buffer): Buffer {
+    return encryptSecret(plaintext, masterKey);
+  }
+
+  decryptSecret(payload: Buffer, masterKey: Buffer): string {
+    return decryptSecret(payload, masterKey);
+  }
+
+  randomToken(bytes?: number): string {
+    return randomToken(bytes);
+  }
+
+  safeEquals(a: string, b: string): boolean {
+    return safeEquals(a, b);
   }
 }

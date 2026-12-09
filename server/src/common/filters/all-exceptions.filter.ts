@@ -8,12 +8,34 @@ import {
 } from '../dto/api-error.js';
 import type { TracedRequest } from '../interceptors/logging.interceptor.js';
 import { StructuredLogger } from '../logger/structured-logger.js';
+import { WechatApiError, type WechatErrorKind } from '../wechat/wechat.service.js';
 
 /** 服务端异常对外文案：只回固定文案，堆栈与内部细节一律留在日志里。 */
 const SERVER_ERROR_MESSAGE = '服务异常';
 
 /** 限流兜底重试秒数，与客户端 `utils/rate-limit-handler.ts` 的默认 30 秒一致。 */
 const DEFAULT_RETRY_AFTER = 30;
+
+/** 微信错误分类 → HTTP 状态与错误信封（R63 映射表）。 */
+interface WechatErrorMapping {
+  status: number;
+  code: number;
+  error: string;
+  retryAfter?: number;
+}
+
+const WECHAT_ERROR_MAPPINGS: Record<WechatErrorKind, WechatErrorMapping> = {
+  CODE_INVALID: { status: 400, code: ApiErrorCode.PARAM_ERROR, error: '登录凭证无效，请重试' },
+  RATE_LIMITED: {
+    status: 429,
+    code: ApiErrorCode.RATE_LIMITED,
+    error: '登录请求过于频繁，请稍后再试',
+    retryAfter: DEFAULT_RETRY_AFTER,
+  },
+  RISK_BLOCKED: { status: 403, code: ApiErrorCode.PARAM_ERROR, error: '账号存在风险，请联系客服' },
+  SYSTEM_BUSY: { status: 502, code: ApiErrorCode.PARAM_ERROR, error: '微信服务繁忙，请稍后再试' },
+  UNKNOWN: { status: 500, code: ApiErrorCode.PARAM_ERROR, error: SERVER_ERROR_MESSAGE },
+};
 
 /**
  * 全局异常过滤器：把任何异常收敛成统一错误信封 `{code, error}`。
@@ -41,11 +63,18 @@ export class AllExceptionsFilter implements ExceptionFilter {
   }
 
   private resolveStatus(exception: unknown): number {
+    if (exception instanceof WechatApiError) {
+      return WECHAT_ERROR_MAPPINGS[exception.kind].status;
+    }
     if (exception instanceof HttpException) return exception.getStatus();
     return 500;
   }
 
   private resolveBody(exception: unknown, status: number): ApiErrorBody {
+    if (exception instanceof WechatApiError) {
+      const mapping = WECHAT_ERROR_MAPPINGS[exception.kind];
+      return buildApiError(mapping.code, mapping.error, mapping.retryAfter);
+    }
     if (!(exception instanceof HttpException)) {
       return buildApiError(ApiErrorCode.PARAM_ERROR, SERVER_ERROR_MESSAGE);
     }
@@ -74,14 +103,21 @@ export class AllExceptionsFilter implements ExceptionFilter {
   }
 
   private logException(exception: unknown, request: TracedRequest, status: number): void {
+    const context: Record<string, unknown> = {
+      method: request?.method,
+      path: request?.originalUrl ?? request?.url,
+      status,
+    };
+    if (exception instanceof WechatApiError) {
+      // 只记录微信错误码与文案；session_key 从不进入异常对象，天然不会落日志。
+      context.kind = exception.kind;
+      context.errcode = exception.errcode;
+      context.errmsg = exception.errmsg;
+    }
     this.logger.error({
       where: 'HTTP',
       what: 'exception',
-      context: {
-        method: request?.method,
-        path: request?.originalUrl ?? request?.url,
-        status,
-      },
+      context,
       error: exception,
       traceId: request?.traceId,
       appId: this.readAppId(request),
