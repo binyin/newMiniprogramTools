@@ -14,6 +14,7 @@ import { KeysModule } from './modules/keys/keys.module.js';
 import { QuotaModule } from './modules/quota/quota.module.js';
 import { TtsModule } from './modules/tts/tts.module.js';
 import { UsersModule } from './modules/users/users.module.js';
+import { VoicesModule } from './modules/voices/voices.module.js';
 
 /**
  * 应用根模块。
@@ -41,6 +42,7 @@ import { UsersModule } from './modules/users/users.module.js';
     QuotaModule,
     KeysModule,
     TtsModule,
+    VoicesModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: AuthGuard }],
 })
