@@ -197,9 +197,7 @@ export class VoicesService {
   /** 记录同意：幂等；撤销后重新授予刷新时间（R152）。 */
   async recordConsent(user: AuthUser, consentType: string): Promise<ConsentResult> {
     const type = validateConsentType(consentType);
-    const existing = await this.consentRepo.findOne({
-      where: { appId: user.appId, userId: user.id, consentType: type },
-    });
+    const existing = await this.findConsentRow(user, type);
     if (existing && existing.revokedAt === null) {
       return { grantedAt: toIso(existing.grantedAt) };
     }
@@ -391,26 +389,9 @@ export class VoicesService {
   ): Promise<Date> {
     const now = new Date();
     try {
-      if (existing) {
-        existing.revokedAt = null;
-        existing.grantedAt = now;
-        await this.consentRepo.save(existing);
-      } else {
-        await this.consentRepo.save(
-          this.consentRepo.create({
-            appId: user.appId,
-            userId: user.id,
-            consentType: type,
-            grantedAt: now,
-            revokedAt: null,
-          }),
-        );
-      }
-      return now;
+      await this.writeConsent(user, type, existing, now);
     } catch (error) {
-      const recovered = await this.consentRepo.findOne({
-        where: { appId: user.appId, userId: user.id, consentType: type },
-      });
+      const recovered = await this.findConsentRow(user, type);
       if (recovered) return new Date(recovered.grantedAt);
       this.logger.error({
         where: 'voices.saveConsent',
@@ -422,6 +403,66 @@ export class VoicesService {
       });
       throw error;
     }
+    // 以持久化值为准：`voice_consents.granted_at` 是 datetime（秒级），内存时间含毫秒，
+    // 直接返回会让「首次写入」与「再次读取」两次响应不一致（R152 幂等）。
+    return this.readPersistedGrantedAt(user, type, now);
+  }
+
+  /** 写同意行：复活已撤销行或新建行。 */
+  private async writeConsent(
+    user: AuthUser,
+    type: string,
+    existing: VoiceConsent | null,
+    now: Date,
+  ): Promise<void> {
+    if (existing) {
+      existing.revokedAt = null;
+      existing.grantedAt = now;
+      await this.consentRepo.save(existing);
+      return;
+    }
+    await this.consentRepo.save(
+      this.consentRepo.create({
+        appId: user.appId,
+        userId: user.id,
+        consentType: type,
+        grantedAt: now,
+        revokedAt: null,
+      }),
+    );
+  }
+
+  /**
+   * 回读同意行取持久化的 `granted_at`；回读不到或回读失败时兜底返回内存时间。
+   *
+   * 回读失败不阻断业务（记录已落库），只记日志（R152 幂等一致性）。
+   */
+  private async readPersistedGrantedAt(
+    user: AuthUser,
+    type: string,
+    fallback: Date,
+  ): Promise<Date> {
+    try {
+      const persisted = await this.findConsentRow(user, type);
+      return persisted ? new Date(persisted.grantedAt) : fallback;
+    } catch (error) {
+      this.logger.error({
+        where: 'voices.saveConsent',
+        what: '同意记录回读失败，使用内存时间兜底',
+        context: { appId: user.appId, openid: user.openid, consentType: type },
+        error,
+        appId: user.appId,
+        openid: user.openid,
+      });
+      return fallback;
+    }
+  }
+
+  /** 查同意行（app_id + user_id + consent_type）。 */
+  private async findConsentRow(user: AuthUser, type: string): Promise<VoiceConsent | null> {
+    return this.consentRepo.findOne({
+      where: { appId: user.appId, userId: user.id, consentType: type },
+    });
   }
 }
 

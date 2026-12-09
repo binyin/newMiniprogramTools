@@ -324,6 +324,25 @@ describe('VoicesService.recordConsent', () => {
       error: '参数缺失',
     });
   });
+
+  it('DB 按秒截断 datetime → 首次与重复调用的 grantedAt 完全一致（R152 幂等）', async () => {
+    const { service, consents } = build();
+    // 模拟 MySQL `datetime` 列（秒级，无小数秒）：save 时把 grantedAt 截断到整秒再落库
+    let stored: VoiceConsent | null = null;
+    consents.findOne.mockImplementation(async () => stored);
+    consents.save.mockImplementation(async (entity: VoiceConsent) => {
+      entity.grantedAt = new Date(Math.floor(entity.grantedAt.getTime() / 1000) * 1000);
+      stored = entity;
+      return entity;
+    });
+
+    const first = await service.recordConsent(makeAuthUser(), 'voice_clone');
+    const second = await service.recordConsent(makeAuthUser(), 'voice_clone');
+
+    // 持久化真值（整秒）而非内存时间（带毫秒）
+    expect(first.grantedAt).toMatch(/\.000Z$/);
+    expect(second.grantedAt).toBe(first.grantedAt);
+  });
 });
 
 describe('VoicesService.remove', () => {
