@@ -20,10 +20,9 @@
  *   - wx.getRecorderManager → 底层录音引擎
  */
 import { logger } from '../utils/logger.js'
-import { state } from '../runtime/state.js'
 import { StatusLogger, AsrStatus } from './story.status.js'
 import { aes256CbcDecrypt } from '../utils/crypto.js'
-import { callWithRecovery } from '../utils/cloud-recovery.js'
+import { apiRequest } from './http-client.js'
 
 export interface AsrConfig {
   maxDuration: number
@@ -79,8 +78,7 @@ export class AsrService {
     if (this.creds) return
 
     try {
-      const cloudFnResult = await callWithRecovery('baidu-asr-key', { openid, token })
-      const result = cloudFnResult.result || cloudFnResult
+      const result: any = await apiRequest('/keys/asr/baidu', { method: 'POST' })
 
       if (result?.code === 0) {
         this.creds = this.decryptCreds(result.encrypted, result.iv)
@@ -88,7 +86,7 @@ export class AsrService {
 
         const oauthToken = await this.ensureAccessToken()
       } else {
-        logger.error('ASR', 'PreloadFailed', new Error(result?.msg || 'preload failed'), { code: result?.code })
+        logger.error('ASR', 'PreloadFailed', new Error(result?.error || result?.msg || 'preload failed'), { code: result?.code })
       }
     } catch (e) {
       logger.error('ASR', 'PreloadError', e, { openid: !!openid })
@@ -105,17 +103,15 @@ export class AsrService {
     }
 
     const openid = wx.getStorageSync('openid') || ''
-    const token = state.authToken || ''
 
     try {
-      const cloudFnResult = await callWithRecovery('baidu-asr-key', { openid, token })
-      const result = cloudFnResult.result || cloudFnResult
+      const result: any = await apiRequest('/keys/asr/baidu', { method: 'POST' })
 
       if (result?.code === 0) {
         this.creds = this.decryptCreds(result.encrypted, result.iv)
         this.creds.appid = result.appid
       } else {
-        logger.error('ASR', 'LoadCredsFailed', new Error(result?.msg || 'load failed'), { code: result?.code, msg: result?.msg })
+        logger.error('ASR', 'LoadCredsFailed', new Error(result?.error || result?.msg || 'load failed'), { code: result?.code, error: result?.error })
       }
     } catch (e) {
       logger.error('ASR', 'InitCredentials', e, { openid: !!openid, error: e.message })

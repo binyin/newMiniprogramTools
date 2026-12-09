@@ -19,7 +19,7 @@ import { logger } from '../utils/logger.js'
 import { state } from '../runtime/state.js'
 import { Messages } from '../utils/messages'
 import { LLMStreamService, LLMConfig } from './llm.stream.js'
-import { callWithRecovery } from '../utils/cloud-recovery.js'
+import { apiRequest } from './http-client.js'
 
 export interface StoryResult {
   storyId: string
@@ -133,12 +133,10 @@ export class StoryGenerator {
     }
 
     try {
-      const res = await callWithRecovery('getConfig', {
-        keys: ['llm_base_url', 'llm_model', 'llm_provider', 'system_prompt', 'max_story_length', 'paragraph_length']
-      })
-      const result = res.result || {}
-      if (result.code === 0 && result.config) {
-        const cfg = result.config
+      const keys = ['llm_base_url', 'llm_model', 'llm_provider', 'system_prompt', 'max_story_length', 'paragraph_length']
+      const res: any = await apiRequest('/config?keys=' + keys.join(','))
+      if (res?.code === 0 && res.config) {
+        const cfg = res.config
         const config: LLMConfig = {
           baseUrl: cfg.llm_base_url,
           model: cfg.llm_model,

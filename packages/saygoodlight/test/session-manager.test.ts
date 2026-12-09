@@ -3,6 +3,8 @@ import { StorySessionManager, resolveVoiceConfig } from '../services/session-man
 import { MakeStoryCallbacks, MakeStoryStatus } from '../services/story.types'
 import * as customVoiceService from '../services/custom-voice.service'
 import * as apiKeyModule from '../services/api-key'
+const { configureHttpClient } = require('../services/http-client.js')
+const { state } = require('../runtime/state.js')
 
 vi.mock('../services/api-key', () => ({
   preloadApiKey: vi.fn(() => Promise.resolve('fake-key')),
@@ -15,6 +17,12 @@ describe('StorySessionManager', () => {
   let callbacks: MakeStoryCallbacks
 
   beforeEach(() => {
+    state.authToken = 'mock-token'
+    configureHttpClient({
+      baseUrl: 'https://api.test',
+      appId: 'wx-app',
+      session: { getToken: () => state.authToken, refresh: async () => state.authToken }
+    })
     callbacks = {
       onTextUpdate: vi.fn(),
       onAsrFinalResult: vi.fn(),
@@ -293,16 +301,17 @@ describe('StorySessionManager', () => {
       vi.mocked(apiKeyModule.getCachedApiKey).mockReturnValue('fake-key' as any)
     })
 
-    // Task 16 去云化后 callWithRecovery 不再走 wx.cloud.callFunction；
-    // 本断言待 Task 17 把 session-manager 内置角色预热迁到 /tts/edge 后重写。
-    it.skip('内置角色 → 调 edge-tts-proxy 云函数 (保留原预热)', async () => {
+    it('内置角色 → 预热 /tts/edge，发 WARMUP_TEXT 与 arraybuffer', async () => {
       ;(wx as any).setStorageSync('selectedRoleId', 'xiaoxiao')
-      const cloudFnSpy = vi.spyOn((wx as any).cloud, 'callFunction')
+      const reqSpy = vi.fn(({ success }: any) => success({ statusCode: 200, data: new ArrayBuffer(8) }))
+      ;(wx as any).request = reqSpy
       await (manager as any).warmupTts()
-      expect(cloudFnSpy).toHaveBeenCalledWith(expect.objectContaining({
-        name: 'edge-tts-proxy',
-        data: expect.objectContaining({ text: '' })
-      }))
+      expect(reqSpy).toHaveBeenCalled()
+      const callArg = reqSpy.mock.calls[0][0]
+      expect(callArg.url).toBe('https://api.test/api/v1/tts/edge')
+      expect(callArg.method).toBe('POST')
+      expect(callArg.data.text).toBe('。')
+      expect(callArg.responseType).toBe('arraybuffer')
     })
 
     it('custom 角色 → 预加载 siliconflow key + 调 SiliconFlow TTS (wx.request)', async () => {
@@ -319,23 +328,25 @@ describe('StorySessionManager', () => {
       expect(callArg.data.voice).toBe('speech:fake_uri')
     })
 
-    it('custom 角色 + URI 拿不到 → 优雅降级，不调 wx.request', async () => {
+    it('custom 角色 + URI 拿不到 → 优雅降级，不调 SiliconFlow TTS', async () => {
       ;(wx as any).setStorageSync('selectedRoleId', 'custom_notfound')
       vi.spyOn(customVoiceService, 'getVoiceUriByRoleId').mockResolvedValue(null as any)
-      const reqSpy = vi.fn()
+      const reqSpy = vi.fn(({ fail }: any) => fail?.({ errMsg: 'no network' }))
       ;(wx as any).request = reqSpy
       await (manager as any).warmupTts()
-      expect(reqSpy).not.toHaveBeenCalled()
+      const sfCalls = reqSpy.mock.calls.filter((c: any[]) => String(c[0].url).includes('api.siliconflow.cn'))
+      expect(sfCalls).toHaveLength(0)
     })
 
-    it('custom 角色 + 无 api key → 优雅降级，不调 wx.request', async () => {
+    it('custom 角色 + 无 api key → 优雅降级，不调 SiliconFlow TTS', async () => {
       ;(wx as any).setStorageSync('selectedRoleId', 'custom_nokey')
       vi.mocked(apiKeyModule.getCachedApiKey).mockReturnValue(null as any)
       vi.spyOn(customVoiceService, 'getVoiceUriByRoleId').mockResolvedValue('speech:fake_uri' as any)
-      const reqSpy = vi.fn()
+      const reqSpy = vi.fn(({ fail }: any) => fail?.({ errMsg: 'no network' }))
       ;(wx as any).request = reqSpy
       await (manager as any).warmupTts()
-      expect(reqSpy).not.toHaveBeenCalled()
+      const sfCalls = reqSpy.mock.calls.filter((c: any[]) => String(c[0].url).includes('api.siliconflow.cn'))
+      expect(sfCalls).toHaveLength(0)
     })
 
     it('custom 角色 + SiliconFlow 请求失败 → 仅记录日志，不抛错', async () => {

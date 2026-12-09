@@ -5,9 +5,9 @@ exports.clearCachedApiKey = clearCachedApiKey;
 exports.preloadApiKey = preloadApiKey;
 exports.fetchApiKey = fetchApiKey;
 const logger_js_1 = require("../utils/logger.js");
-const state_js_1 = require("../runtime/state.js");
 const crypto_js_1 = require("../utils/crypto.js");
-const cloud_recovery_js_1 = require("../utils/cloud-recovery.js");
+const http_client_js_1 = require("./http-client.js");
+const auth_js_1 = require("../runtime/auth.js");
 const keyCache = new Map();
 function getCachedApiKey(provider) {
     return keyCache.get(provider) || null;
@@ -29,20 +29,15 @@ async function preloadApiKey(provider = 'siliconflow') {
     return key;
 }
 async function fetchApiKey(provider = 'siliconflow') {
-    const wxAny = wx;
-    const openid = wxAny.getStorageSync('openid') || '';
-    const token = state_js_1.state.authToken || '';
-    if (!openid || !token) {
+    if (!auth_js_1.authSession.getToken())
         return null;
-    }
     try {
-        const res = await (0, cloud_recovery_js_1.callWithRecovery)('get-api-key', { openid, token, provider });
-        const result = res.result || {};
-        if (result.code === 0) {
-            const keyData = { encryptedKey: result.encryptedKey, iv: result.iv };
+        const res = await (0, http_client_js_1.apiRequest)('/keys/llm', { method: 'POST', data: { provider } });
+        if (res?.code === 0 && res.encryptedKey) {
+            const keyData = { encryptedKey: res.encryptedKey, iv: res.iv };
             return (0, crypto_js_1.aes256CbcDecrypt)(keyData.encryptedKey, undefined, keyData.iv);
         }
-        logger_js_1.logger.error('ApiKey', 'get-api-key failed', new Error(result.msg || 'get-api-key failed'), { code: result.code });
+        logger_js_1.logger.error('ApiKey', 'keys/llm failed', new Error(res?.error || res?.msg || 'keys/llm failed'), { code: res?.code });
         return null;
     }
     catch (e) {

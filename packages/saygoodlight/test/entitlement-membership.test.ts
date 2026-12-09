@@ -1,13 +1,34 @@
+/**
+ * EntitlementService 测试（Task 17 / R192）
+ * - checkQuota  → GET /api/v1/users/me
+ * - consumeQuota → POST /api/v1/quota/consume
+ * - membership 字段映射保持
+ */
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { EntitlementService } from '../services/entitlement.service'
-import * as cloudRecovery from '../utils/cloud-recovery.js'
 
-vi.mock('../utils/cloud-recovery.js', () => ({
-  callWithRecovery: vi.fn()
-}))
+const { configureHttpClient } = require('../services/http-client.js')
+const { EntitlementService } = require('../services/entitlement.service.js')
+const { state } = require('../runtime/state.js')
+
+function mockRequest(responder: (opts: any) => any) {
+  const fn = vi.fn((opts: any) => {
+    opts.success({ statusCode: 200, header: {}, ...responder(opts) })
+  })
+  ;(global as any).wx.request = fn
+  return fn
+}
+
+beforeEach(() => {
+  state.authToken = 'tok'
+  configureHttpClient({
+    baseUrl: 'https://api.test',
+    appId: 'wx-app',
+    session: { getToken: () => state.authToken, refresh: async () => state.authToken }
+  })
+})
 
 describe('EntitlementService membership cache', () => {
-  let svc: EntitlementService
+  let svc: any
   beforeEach(() => { svc = new EntitlementService() })
 
   it('init 首次调用 membership 为 null', () => {
@@ -37,42 +58,52 @@ describe('EntitlementService membership cache', () => {
   })
 })
 
-describe('EntitlementService checkQuota simplified', () => {
-  let svc: EntitlementService
-  beforeEach(() => {
-    vi.clearAllMocks()
-    svc = new EntitlementService()
-  })
-
-  it('checkQuota 成功后缓存简化字段', async () => {
+describe('EntitlementService checkQuota（HTTP /users/me）', () => {
+  it('成功后缓存简化字段，字段映射不变', async () => {
+    const request = mockRequest(() => ({
+      data: {
+        code: 0, allowed: true,
+        membership_type: 1,
+        expire_date: '2026-12-14T16:45:31.839Z',
+        daily_quota: 999,
+        remaining_quota: 998
+      }
+    }))
+    const svc: any = new EntitlementService()
     svc.init({ token: 't1', expires_timestamp: 9999 })
-    const fakeRes = {
-      code: 0, allowed: true,
-      membership_type: 1,
-      expire_date: '2026-12-14T16:45:31.839Z',
-      daily_quota: 999,
-      remaining_quota: 998
-    }
-    vi.mocked(cloudRecovery.callWithRecovery).mockResolvedValue({ result: fakeRes } as any)
-    await svc.checkQuota('openid_x', 't1')
+
+    const result = await svc.checkQuota('openid_x', 't1')
+
+    expect(result).toEqual({ allowed: true, reason: undefined })
     const m = svc.getMembership()
-    expect(m).not.toBeNull()
     expect(m!.membershipType).toBe(1)
     expect(m!.expireDate).toBe('2026-12-14')
     expect(m!.dailyQuota).toBe(999)
     expect(m!.remainingQuota).toBe(998)
     expect((m as any).customRoleCount).toBeUndefined()
+    const opts = request.mock.calls[0][0]
+    expect(opts.method).toBe('GET')
+    expect(opts.url).toBe('https://api.test/api/v1/users/me')
+    expect(opts.data).toBeUndefined()
   })
+})
 
-  it('consumeQuota 成功后 cache.remainingQuota 更新为返回值', async () => {
-    vi.mocked(cloudRecovery.callWithRecovery).mockResolvedValue({
-      result: { code: 0, remaining_quota: 7 }
-    } as any)
+describe('EntitlementService consumeQuota（HTTP /quota/consume）', () => {
+  it('POST /quota/consume，成功后 cache.remainingQuota 更新', async () => {
+    const request = mockRequest(() => ({
+      data: { code: 0, remaining_quota: 7, membership_type: 1, daily_quota: 10 }
+    }))
+    const svc: any = new EntitlementService()
     svc.init({ token: 't1', expires_timestamp: 9999 })
     svc.setMembership({ membershipType: 1, remainingQuota: 8 })
-    ;(global as any).wx = { getStorageSync: () => 'openid_x' }
-    await svc.consumeQuota('story_1', 'prompt')
+
+    const result = await svc.consumeQuota('story_1', 'prompt')
+
+    expect(result).toEqual({ remaining: 7, success: true })
     expect(svc.getMembership()?.remainingQuota).toBe(7)
-    delete (global as any).wx
+    const opts = request.mock.calls[0][0]
+    expect(opts.method).toBe('POST')
+    expect(opts.url).toBe('https://api.test/api/v1/quota/consume')
+    expect(opts.data).toEqual({ storyId: 'story_1', prompt: 'prompt' })
   })
 })

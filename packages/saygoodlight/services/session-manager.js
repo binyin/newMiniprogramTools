@@ -34,7 +34,7 @@ const story_session_1 = require("./story-session");
 const story_types_js_1 = require("./story.types.js");
 const cache_manager_1 = require("./cache-manager");
 const api_key_1 = require("./api-key");
-const cloud_recovery_js_1 = require("../utils/cloud-recovery.js");
+const http_client_js_1 = require("./http-client.js");
 const story_pipeline_tracker_1 = require("./story-pipeline-tracker");
 const voice_role_config_1 = require("./voice-role.config");
 const custom_voice_service_1 = require("./custom-voice.service");
@@ -91,12 +91,10 @@ class StorySessionManager {
     }
     async preloadLlmConfig() {
         try {
-            const res = await (0, cloud_recovery_js_1.callWithRecovery)('getConfig', {
-                keys: ['llm_base_url', 'llm_model', 'llm_provider', 'system_prompt', 'max_story_length', 'paragraph_length']
-            });
-            const result = res.result || {};
-            if (result.code === 0 && result.config) {
-                const cfg = result.config;
+            const keys = ['llm_base_url', 'llm_model', 'llm_provider', 'system_prompt', 'max_story_length', 'paragraph_length'];
+            const res = await (0, http_client_js_1.apiRequest)('/config?keys=' + keys.join(','));
+            if (res?.code === 0 && res.config) {
+                const cfg = res.config;
                 this.llmConfig = {
                     baseUrl: cfg.llm_base_url,
                     model: cfg.llm_model,
@@ -107,7 +105,7 @@ class StorySessionManager {
                 };
             }
             else {
-                logger_js_1.logger.error('SessionManager', 'LLM config preload failed', new Error('bad config'), { code: result.code });
+                logger_js_1.logger.error('SessionManager', 'LLM config preload failed', new Error('bad config'), { code: res?.code });
             }
         }
         catch (e) {
@@ -233,8 +231,11 @@ class StorySessionManager {
         await this.warmupEdgeTts();
     }
     async warmupEdgeTts() {
-        await (0, cloud_recovery_js_1.callWithRecovery)('edge-tts-proxy', { text: '', openid: this.openid, token: this.token })
-            .catch(() => logger_js_1.logger.info('SessionManager', 'EdgeTTS warmup ignored'));
+        await (0, http_client_js_1.apiRequest)('/tts/edge', {
+            method: 'POST',
+            data: { text: WARMUP_TEXT },
+            responseType: 'arraybuffer'
+        }).catch(() => logger_js_1.logger.info('SessionManager', 'EdgeTTS warmup ignored'));
     }
     async warmupSiliconflowTts(roleId) {
         await (0, api_key_1.preloadApiKey)('siliconflow').catch((e) => {

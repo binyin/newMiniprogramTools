@@ -1,7 +1,7 @@
 import { logger } from '../utils/logger.js'
-import { state } from '../runtime/state.js'
 import { aes256CbcDecrypt } from '../utils/crypto.js'
-import { callWithRecovery } from '../utils/cloud-recovery.js'
+import { apiRequest } from './http-client.js'
+import { authSession } from '../runtime/auth.js'
 
 export interface EncryptedKeyData {
   encryptedKey: string
@@ -30,23 +30,15 @@ export async function preloadApiKey(provider: string = 'siliconflow'): Promise<s
 }
 
 export async function fetchApiKey(provider: string = 'siliconflow'): Promise<string | null> {
-  const wxAny = wx as any
-  const openid = wxAny.getStorageSync('openid') || ''
-  const token = state.authToken || ''
-
-  if (!openid || !token) {
-    return null
-  }
+  if (!authSession.getToken()) return null
 
   try {
-    const res = await callWithRecovery('get-api-key', { openid, token, provider })
-    const result = res.result || {}
-
-    if (result.code === 0) {
-      const keyData: EncryptedKeyData = { encryptedKey: result.encryptedKey, iv: result.iv }
+    const res: any = await apiRequest('/keys/llm', { method: 'POST', data: { provider } })
+    if (res?.code === 0 && res.encryptedKey) {
+      const keyData: EncryptedKeyData = { encryptedKey: res.encryptedKey, iv: res.iv }
       return aes256CbcDecrypt(keyData.encryptedKey, undefined, keyData.iv)
     }
-    logger.error('ApiKey', 'get-api-key failed', new Error(result.msg || 'get-api-key failed'), { code: result.code })
+    logger.error('ApiKey', 'keys/llm failed', new Error(res?.error || res?.msg || 'keys/llm failed'), { code: res?.code })
     return null
   } catch (e: any) {
     logger.error('ApiKey', 'fetchKey failed', e)

@@ -129,10 +129,10 @@ function parseSuccess(method, path, data, options) {
         throw error;
     }
 }
-/** 4xx：解析失败返回原始字符串（不丢 body） */
+/** 4xx：解析失败返回原始字符串（不丢 body）；arraybuffer 需解码再解析 */
 function parseBody(method, path, data, options, statusCode) {
     if (options.responseType === 'arraybuffer')
-        return data;
+        return decodeArrayBufferBody(method, path, data, statusCode);
     if (data === '' || data == null)
         return null;
     if (typeof data !== 'string')
@@ -144,6 +144,47 @@ function parseBody(method, path, data, options, statusCode) {
         logger_1.logger.warn('Http', 'ResponseParseFailed', { method, path, statusCode, preview: data.slice(0, 200) });
         return data;
     }
+}
+/** 4xx arraybuffer：UTF-8 解码后尝试 JSON.parse，失败返回解码字符串（R190） */
+function decodeArrayBufferBody(method, path, data, statusCode) {
+    if (!(data instanceof ArrayBuffer))
+        return data;
+    const text = utf8Decode(new Uint8Array(data));
+    try {
+        return JSON.parse(text);
+    }
+    catch (e) {
+        logger_1.logger.warn('Http', 'ArrayBufferBodyNotJson', { method, path, statusCode, preview: text.slice(0, 200) });
+        return text;
+    }
+}
+/** 轻量 UTF-8 解码（不依赖 TextDecoder，兼容小程序运行时） */
+function utf8Decode(bytes) {
+    let result = '';
+    let i = 0;
+    while (i < bytes.length) {
+        const b1 = bytes[i++];
+        if (b1 < 0x80) {
+            result += String.fromCharCode(b1);
+        }
+        else if (b1 < 0xe0) {
+            const b2 = bytes[i++] & 0x3f;
+            result += String.fromCharCode(((b1 & 0x1f) << 6) | b2);
+        }
+        else if (b1 < 0xf0) {
+            const b2 = bytes[i++] & 0x3f;
+            const b3 = bytes[i++] & 0x3f;
+            result += String.fromCharCode(((b1 & 0x0f) << 12) | (b2 << 6) | b3);
+        }
+        else {
+            const b2 = bytes[i++] & 0x3f;
+            const b3 = bytes[i++] & 0x3f;
+            const b4 = bytes[i++] & 0x3f;
+            const cp = ((b1 & 0x07) << 18) | (b2 << 12) | (b3 << 6) | b4;
+            result += String.fromCodePoint(cp);
+        }
+    }
+    return result;
 }
 function normalizeMethod(method) {
     const upper = (method || 'GET').toUpperCase();

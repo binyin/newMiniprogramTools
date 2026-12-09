@@ -20,7 +20,7 @@ exports.EntitlementService = void 0;
  *   - 云函数 validateQuota/consumeQuota → 网络调用目标
  */
 const logger_js_1 = require("../utils/logger.js");
-const cloud_recovery_js_1 = require("../utils/cloud-recovery.js");
+const http_client_js_1 = require("./http-client.js");
 class EntitlementService {
     constructor() {
         this.cache = null;
@@ -44,8 +44,7 @@ class EntitlementService {
     async checkQuota(openid, token) {
         try {
             logger_js_1.logger.debug('Entitlement', 'checkQuota start', { openid: this.maskOpenid(openid) });
-            const result = await (0, cloud_recovery_js_1.callWithRecovery)('checkMembership', { openid, token });
-            const res = result?.result || result;
+            const res = await (0, http_client_js_1.apiRequest)('/users/me');
             const maskedOpenid = this.maskOpenid(openid);
             logger_js_1.logger.info('Entitlement', 'checkQuota response', { openid: maskedOpenid, code: res?.code, allowed: res?.allowed });
             if (res?.code === 0) {
@@ -65,27 +64,22 @@ class EntitlementService {
             logger_js_1.logger.error('Entitlement', 'consumeQuota', new Error('cache not initialized'), {});
             return { remaining: 0, success: false };
         }
-        const openid = wx.getStorageSync('openid') || '';
-        const token = this.cache.token;
-        const maskedOpenid = this.maskOpenid(openid);
-        logger_js_1.logger.debug('Entitlement', 'consumeQuota start', { storyId, openid: maskedOpenid });
-        if (!openid || !token) {
-            logger_js_1.logger.error('Entitlement', 'consumeQuota', new Error('missing credentials'), {
-                openid: maskedOpenid, hasOpenid: !!openid, hasToken: !!token
-            });
+        if (!this.cache.token) {
+            logger_js_1.logger.error('Entitlement', 'consumeQuota', new Error('missing token'), { storyId });
             return { remaining: 0, success: false };
         }
+        logger_js_1.logger.debug('Entitlement', 'consumeQuota start', { storyId });
         try {
-            const result = await (0, cloud_recovery_js_1.callWithRecovery)('consumeQuota', { openid, token, storyId, prompt });
-            const res = result?.result || result;
+            const res = await (0, http_client_js_1.apiRequest)('/quota/consume', { method: 'POST', data: { storyId, prompt } });
             if (res?.code === 0) {
                 this.updateRemainingQuota(res.remaining_quota);
                 return { remaining: res.remaining_quota, success: true };
             }
+            logger_js_1.logger.warn('Entitlement', 'consumeQuota denied', { storyId, code: res?.code, error: res?.error });
             return { remaining: 0, success: false };
         }
         catch (e) {
-            logger_js_1.logger.error('Entitlement', 'consumeQuota error', e, { storyId, openid: maskedOpenid });
+            logger_js_1.logger.error('Entitlement', 'consumeQuota error', e, { storyId });
             return { remaining: 0, success: false };
         }
     }

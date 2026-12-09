@@ -17,7 +17,7 @@
  *   - 云函数 validateQuota/consumeQuota → 网络调用目标
  */
 import { logger } from '../utils/logger.js'
-import { callWithRecovery } from '../utils/cloud-recovery.js'
+import { apiRequest } from './http-client.js'
 
 export interface MembershipCache {
   membershipType: number
@@ -60,8 +60,7 @@ export class EntitlementService {
   async checkQuota(openid: string, token: string): Promise<{ allowed: boolean; reason?: string }> {
     try {
       logger.debug('Entitlement', 'checkQuota start', { openid: this.maskOpenid(openid) })
-      const result = await callWithRecovery('checkMembership', { openid, token })
-      const res = result?.result || result
+      const res: any = await apiRequest('/users/me')
       const maskedOpenid = this.maskOpenid(openid)
       logger.info('Entitlement', 'checkQuota response', { openid: maskedOpenid, code: res?.code, allowed: res?.allowed })
       if (res?.code === 0) {
@@ -82,29 +81,23 @@ export class EntitlementService {
       return { remaining: 0, success: false }
     }
 
-    const openid = (wx as any).getStorageSync('openid') || ''
-    const token = this.cache.token
-    const maskedOpenid = this.maskOpenid(openid)
-
-    logger.debug('Entitlement', 'consumeQuota start', { storyId, openid: maskedOpenid })
-
-    if (!openid || !token) {
-      logger.error('Entitlement', 'consumeQuota', new Error('missing credentials'), {
-        openid: maskedOpenid, hasOpenid: !!openid, hasToken: !!token
-      })
+    if (!this.cache.token) {
+      logger.error('Entitlement', 'consumeQuota', new Error('missing token'), { storyId })
       return { remaining: 0, success: false }
     }
 
+    logger.debug('Entitlement', 'consumeQuota start', { storyId })
+
     try {
-      const result = await callWithRecovery('consumeQuota', { openid, token, storyId, prompt })
-      const res = result?.result || result
+      const res: any = await apiRequest('/quota/consume', { method: 'POST', data: { storyId, prompt } })
       if (res?.code === 0) {
         this.updateRemainingQuota(res.remaining_quota)
         return { remaining: res.remaining_quota, success: true }
       }
+      logger.warn('Entitlement', 'consumeQuota denied', { storyId, code: res?.code, error: res?.error })
       return { remaining: 0, success: false }
     } catch (e) {
-      logger.error('Entitlement', 'consumeQuota error', e as Error, { storyId, openid: maskedOpenid })
+      logger.error('Entitlement', 'consumeQuota error', e as Error, { storyId })
       return { remaining: 0, success: false }
     }
   }

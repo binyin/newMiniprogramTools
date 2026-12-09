@@ -22,7 +22,7 @@ const logger_js_1 = require("../utils/logger.js");
 const state_js_1 = require("../runtime/state.js");
 const messages_1 = require("../utils/messages");
 const llm_stream_js_1 = require("./llm.stream.js");
-const cloud_recovery_js_1 = require("../utils/cloud-recovery.js");
+const http_client_js_1 = require("./http-client.js");
 class StoryGenerator {
     constructor(callbacks) {
         this.paragraphs = [];
@@ -108,12 +108,10 @@ class StoryGenerator {
             return this.llmConfig;
         }
         try {
-            const res = await (0, cloud_recovery_js_1.callWithRecovery)('getConfig', {
-                keys: ['llm_base_url', 'llm_model', 'llm_provider', 'system_prompt', 'max_story_length', 'paragraph_length']
-            });
-            const result = res.result || {};
-            if (result.code === 0 && result.config) {
-                const cfg = result.config;
+            const keys = ['llm_base_url', 'llm_model', 'llm_provider', 'system_prompt', 'max_story_length', 'paragraph_length'];
+            const res = await (0, http_client_js_1.apiRequest)('/config?keys=' + keys.join(','));
+            if (res?.code === 0 && res.config) {
+                const cfg = res.config;
                 const config = {
                     baseUrl: cfg.llm_base_url,
                     model: cfg.llm_model,

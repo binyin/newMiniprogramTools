@@ -31,7 +31,7 @@ import { MakeStoryCallbacks, MakeStoryStatus } from './story.types.js'
 import { CacheManager } from './cache-manager'
 import { preloadApiKey, getCachedApiKey } from './api-key'
 import { LLMConfig } from './llm.stream.js'
-import { callWithRecovery } from '../utils/cloud-recovery.js'
+import { apiRequest } from './http-client.js'
 import { StoryPipelineTracker } from './story-pipeline-tracker'
 import { getVoiceRoleById, DEFAULT_ROLE_ID, DEFAULT_VOICE_ID } from './voice-role.config'
 import { getVoiceUriByRoleId } from './custom-voice.service'
@@ -98,22 +98,20 @@ export class StorySessionManager {
 
   private async preloadLlmConfig(): Promise<void> {
     try {
-      const res = await callWithRecovery('getConfig', {
-        keys: ['llm_base_url', 'llm_model', 'llm_provider', 'system_prompt', 'max_story_length', 'paragraph_length']
-      })
-      const result = res.result || {}
-      if (result.code === 0 && result.config) {
-      const cfg = result.config
-      this.llmConfig = {
-        baseUrl: cfg.llm_base_url,
-        model: cfg.llm_model,
-        provider: cfg.llm_provider,
-        maxTokens: cfg.max_story_length,
-        systemPrompt: cfg.system_prompt || '',
-        paragraphLength: cfg.paragraph_length
-      }
+      const keys = ['llm_base_url', 'llm_model', 'llm_provider', 'system_prompt', 'max_story_length', 'paragraph_length']
+      const res: any = await apiRequest('/config?keys=' + keys.join(','))
+      if (res?.code === 0 && res.config) {
+        const cfg = res.config
+        this.llmConfig = {
+          baseUrl: cfg.llm_base_url,
+          model: cfg.llm_model,
+          provider: cfg.llm_provider,
+          maxTokens: cfg.max_story_length,
+          systemPrompt: cfg.system_prompt || '',
+          paragraphLength: cfg.paragraph_length
+        }
       } else {
-        logger.error('SessionManager', 'LLM config preload failed', new Error('bad config'), { code: result.code })
+        logger.error('SessionManager', 'LLM config preload failed', new Error('bad config'), { code: res?.code })
       }
     } catch (e) {
       logger.error('SessionManager', 'LLM config preload failed', e)
@@ -252,8 +250,11 @@ export class StorySessionManager {
   }
 
   private async warmupEdgeTts(): Promise<void> {
-    await callWithRecovery('edge-tts-proxy', { text: '', openid: this.openid, token: this.token })
-      .catch(() => logger.info('SessionManager', 'EdgeTTS warmup ignored'))
+    await apiRequest('/tts/edge', {
+      method: 'POST',
+      data: { text: WARMUP_TEXT },
+      responseType: 'arraybuffer'
+    }).catch(() => logger.info('SessionManager', 'EdgeTTS warmup ignored'))
   }
 
   private async warmupSiliconflowTts(roleId: string): Promise<void> {

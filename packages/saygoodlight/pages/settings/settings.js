@@ -1,7 +1,7 @@
 const { logger, AppState } = require('../../utils/logger.js')
 const { Messages } = require('../../utils/messages.js')
 const { VOICE_ROLES, DEFAULT_ROLE_ID } = require('../../services/voice-role.config.js')
-const { loadCustomVoicesWithLimit, deleteCustomVoice, uploadCustomVoice, preheatVoice } = require('../../services/custom-voice.service.js')
+const { loadCustomVoicesWithLimit, deleteCustomVoice, uploadCustomVoice } = require('../../services/custom-voice.service.js')
 const { validateRoleName, truncateRoleNameForDisplay } = require('../../services/voice-name-validator.js')
 const { toDateOnly } = require('../../services/date.util.js')
 const { state } = require('../../runtime/state.js')
@@ -442,7 +442,6 @@ const code = this.data.redeemCode.trim()
       return
     }
     logger.info('Settings', 'onStartRecording ENTER', { isRecording: this.data.isRecording })
-    preheatVoice()
     this._disposeOldRecordingFile()
     const recorderManager = wx.getRecorderManager()
     this._registerRecorderListeners(recorderManager)

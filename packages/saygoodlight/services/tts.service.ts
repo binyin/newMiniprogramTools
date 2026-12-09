@@ -17,8 +17,7 @@
  * 备注: 主管线已使用 tts/ 子目录的 TtsSynthesizer+TtsQueue 替代本服务
  */
 import { logger } from '../utils/logger.js'
-import { setAuthToken } from '../runtime/state.js'
-import { callWithRecovery } from '../utils/cloud-recovery.js'
+import { authSession } from '../runtime/auth.js'
 import { getCachedApiKey, preloadApiKey } from './api-key'
 import { createTTSProvider } from './tts/factory'
 import { TTSError, type TtsProviderType } from './tts/types'
@@ -231,14 +230,10 @@ export class TtsService {
     try {
       logger.info('TTS', 'refreshing auth token for retry', { index, storyId })
       await sleep(400)
-      const authResult = await (wx as any).cloud.callFunction({ name: 'getAuth', data: {} })
-      const authData = authResult.result || {}
-      if (authData.code === 0) {
-        setAuthToken(authData.token)
-        logger.info('TTS', 'token refreshed, retrying', { index, storyId })
-        return await this.executeConvertCore(text, index, storyId)
-      }
-      throw new Error(`getAuth failed: code=${authData.code}`)
+      const token = await authSession.refresh()
+      if (!token) throw new Error('getAuth failed: empty token')
+      logger.info('TTS', 'token refreshed, retrying', { index, storyId })
+      return await this.executeConvertCore(text, index, storyId)
     } catch (refreshErr) {
       logger.error('TTS', 'token refresh failed', refreshErr, { index, storyId })
       throw refreshErr

@@ -23,10 +23,9 @@ exports.AsrService = void 0;
  *   - wx.getRecorderManager → 底层录音引擎
  */
 const logger_js_1 = require("../utils/logger.js");
-const state_js_1 = require("../runtime/state.js");
 const story_status_js_1 = require("./story.status.js");
 const crypto_js_1 = require("../utils/crypto.js");
-const cloud_recovery_js_1 = require("../utils/cloud-recovery.js");
+const http_client_js_1 = require("./http-client.js");
 const DEFAULT_CONFIG = {
     maxDuration: 15000,
     sampleRate: 16000,
@@ -60,15 +59,14 @@ class AsrService {
         if (this.creds)
             return;
         try {
-            const cloudFnResult = await (0, cloud_recovery_js_1.callWithRecovery)('baidu-asr-key', { openid, token });
-            const result = cloudFnResult.result || cloudFnResult;
+            const result = await (0, http_client_js_1.apiRequest)('/keys/asr/baidu', { method: 'POST' });
             if (result?.code === 0) {
                 this.creds = this.decryptCreds(result.encrypted, result.iv);
                 this.creds.appid = result.appid;
                 const oauthToken = await this.ensureAccessToken();
             }
             else {
-                logger_js_1.logger.error('ASR', 'PreloadFailed', new Error(result?.msg || 'preload failed'), { code: result?.code });
+                logger_js_1.logger.error('ASR', 'PreloadFailed', new Error(result?.error || result?.msg || 'preload failed'), { code: result?.code });
             }
         }
         catch (e) {
@@ -83,16 +81,14 @@ class AsrService {
             return;
         }
         const openid = wx.getStorageSync('openid') || '';
-        const token = state_js_1.state.authToken || '';
         try {
-            const cloudFnResult = await (0, cloud_recovery_js_1.callWithRecovery)('baidu-asr-key', { openid, token });
-            const result = cloudFnResult.result || cloudFnResult;
+            const result = await (0, http_client_js_1.apiRequest)('/keys/asr/baidu', { method: 'POST' });
             if (result?.code === 0) {
                 this.creds = this.decryptCreds(result.encrypted, result.iv);
                 this.creds.appid = result.appid;
             }
             else {
-                logger_js_1.logger.error('ASR', 'LoadCredsFailed', new Error(result?.msg || 'load failed'), { code: result?.code, msg: result?.msg });
+                logger_js_1.logger.error('ASR', 'LoadCredsFailed', new Error(result?.error || result?.msg || 'load failed'), { code: result?.code, error: result?.error });
             }
         }
         catch (e) {

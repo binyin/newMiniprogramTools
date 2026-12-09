@@ -117,6 +117,23 @@ describe('http-client 响应语义', () => {
     await expect(apiRequest('/bad')).resolves.toBe('plain text body')
   })
 
+  it('4xx arraybuffer 按 UTF-8 解码并 JSON.parse（避免 TTS 把 429 JSON 当音频）', async () => {
+    const body = JSON.stringify({ code: 429, error: '请求过于频繁，请稍后再试', retry_after: 3 })
+    const bytes = new TextEncoder().encode(body)
+    mockRequest(() => ({ statusCode: 429, data: bytes.buffer }))
+
+    const res: any = await apiRequest('/tts/edge', { method: 'POST', responseType: 'arraybuffer' })
+
+    expect(res).toEqual({ code: 429, error: '请求过于频繁，请稍后再试', retry_after: 3 })
+  })
+
+  it('4xx arraybuffer 非 JSON 时返回解码后的字符串', async () => {
+    const bytes = new TextEncoder().encode('plain text body')
+    mockRequest(() => ({ statusCode: 400, data: bytes.buffer }))
+
+    await expect(apiRequest('/bad', { responseType: 'arraybuffer' })).resolves.toBe('plain text body')
+  })
+
   it('5xx 抛错，信息含 method / path / status 与 body 前 500 字符', async () => {
     mockRequest(() => ({ statusCode: 500, data: 'x'.repeat(600) }))
     const err = await apiRequest('/boom', { method: 'POST' }).catch((e: Error) => e)
