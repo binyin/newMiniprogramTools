@@ -269,6 +269,7 @@ npm run start:dev
 
 ## 10. 相关文档
 
+- 服务端接口测试用例：`server/docs/interface-test-cases.md`
 - 设计文档：`docs/superpowers/specs/2026-12-07-自有服务器后端迁移-design.md`
 - 实施计划：`docs/superpowers/plans/2026-12-08-自有服务器后端迁移.md`
 - 项目总览：`PROJECT_GUIDE.md`
