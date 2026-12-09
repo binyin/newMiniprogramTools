@@ -161,7 +161,7 @@ describe('UsersService.getMe', () => {
     expect(me.remaining_quota).toBe(100);
   });
 
-  it('会员已过期 → 按免费用户算，配额取 default_daily_quota', async () => {
+  it('会员已过期 → 按免费用户算，membership_type=0、expire_date=null、配额 5', async () => {
     const past = new Date(Date.now() - DAY_MS);
     const { service } = build(makeUser({ membershipType: 1, membershipExpireDate: past }));
 
@@ -169,15 +169,17 @@ describe('UsersService.getMe', () => {
       makeAuthUser({ membershipType: 1, membershipExpireDate: past }),
     );
 
+    expect(me.membership_type).toBe(0);
     expect(me.daily_quota).toBe(5);
     expect(me.expire_date).toBeNull();
   });
 
-  it('非会员 expire_date 严格为 null（不是 undefined、不是空串）', async () => {
+  it('非会员 expire_date 严格为 null、membership_type=0', async () => {
     const { service } = build(makeUser({ membershipType: 0, membershipExpireDate: null }));
 
     const me = await service.getMe(makeAuthUser());
 
+    expect(me.membership_type).toBe(0);
     expect(me.expire_date).toBeNull();
   });
 

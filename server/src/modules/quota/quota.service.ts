@@ -127,7 +127,8 @@ export class QuotaService {
     });
     return {
       remaining_quota: remaining,
-      membership_type: row.membershipType,
+      // R143：按是否有效会员派生 1/0，过期会员不得误报为会员（库内原值不动）。
+      membership_type: isMember ? 1 : 0,
       daily_quota: quotaValue,
     };
   }

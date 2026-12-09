@@ -59,7 +59,8 @@ export class UsersService {
 
     const response: MeResponse = {
       allowed: remaining > 0,
-      membership_type: row.membershipType,
+      // R143：按是否有效会员派生 1/0，过期会员不得误报为会员（库内原值不动）。
+      membership_type: isMember ? 1 : 0,
       expire_date: isMember ? row.membershipExpireDate?.toISOString() ?? null : null,
       daily_quota: quotaValue,
       remaining_quota: remaining,

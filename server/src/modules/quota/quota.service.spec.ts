@@ -238,6 +238,20 @@ describe('QuotaService.consume', () => {
     expect(result.remaining_quota).toBe(998);
   });
 
+  it('会员已过期 → membership_type=0，按免费配额 5 扣减', async () => {
+    const past = new Date(Date.now() - DAY_MS);
+    const { service } = build(makeUser({ membershipType: 1, membershipExpireDate: past }));
+
+    const result = await service.consume(
+      makeAuthUser({ membershipType: 1, membershipExpireDate: past }),
+      {},
+    );
+
+    expect(result.membership_type).toBe(0);
+    expect(result.daily_quota).toBe(5);
+    expect(result.remaining_quota).toBe(4);
+  });
+
   it('用户行不存在 → NotFoundException（code=-3，用户不存在）', async () => {
     const { service } = build(null);
 
