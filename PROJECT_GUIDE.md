@@ -21,6 +21,15 @@ scripts/lib/pack-ignore.js     # 打包忽略规则解析（folder/file/suffix/p
 scripts/tests/                 # 守卫自身的回归测试（node --test scripts/tests/*.test.js）
 ```
 
+### 自建后端（server/）
+
+`server/` 是独立于小程序的 Node.js 服务（NestJS 12 + TypeORM + MySQL + Redis），承接 saygoodlight 原云函数能力，并可被其它工具复用。
+
+- 架构、基础模块、HTTP 接口、数据结构与运维命令见 `server/README.md`。
+- 服务通过 `X-App-Id` 做多租户隔离，通过 Bearer token 做登录鉴权；管理端使用 `X-Admin-Token`。
+- 本地开发用 `docker compose up -d mysql redis`，建表与种子用 `npm run migration:run` / `npm run seed`。
+- 生产部署由 Nginx / Caddy 做 TLS 与反向代理；服务端代码不参与小程序运行。
+
 ### 加载与隔离
 
 - `app.json` 使用 `subPackages` + `lazyCodeLoading: "requiredComponents"`，不配置 `preloadRule`。
