@@ -23,7 +23,8 @@
     "migration:revert": "npm run build && node dist/scripts/migration.js revert",
     "migration:show": "npm run build && node dist/scripts/migration.js show",
     "seed": "npm run build && node dist/scripts/seed.js",
-    "migrate:tcb": "node dist/scripts/migrate-from-tcb.js",
+    "migrate:tcb": "npm run build && node dist/scripts/migrate-from-tcb.js",
+    "reconcile": "npm run build && node dist/scripts/reconcile.js",
     "codes:generate": "node dist/scripts/generate-codes.js"
   },
   "dependencies": {
