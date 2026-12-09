@@ -2,7 +2,7 @@
  * 分包启动编排：替代独立小程序的 App()。
  *
  * 职责
- *   - boot()：幂等启动（云初始化、默认存储、控制器、录音授权、登录）
+ *   - boot()：幂等启动（HTTP 客户端、默认存储、控制器、录音授权、登录）
  *   - handleLaunchQuery(options)：保存分享 query，供暖启动消费
  *   - handleShow(options)：回到前台时保存 query 并恢复会话
  *   - onAuthReady(cb)：登录就绪回调
@@ -13,21 +13,35 @@
 import { logger, initRealtimeLog } from '../utils/logger'
 import { MakeStoryController } from '../services/makestory.controller'
 import { EntitlementService } from '../services/entitlement.service'
-import { recoverCloudSession } from '../utils/cloud-recovery'
-import { APP_LOG_TAG, CLOUD_ENV } from './config'
+import { apiRequest, configureHttpClient } from '../services/http-client'
+import { authSession } from './auth'
+import { API_BASE_URL, APP_ID, APP_LOG_TAG } from './config'
 import { markAuthReady, setAuthToken, setPendingShareQuery, state } from './state'
+
+const DEFAULT_CUSTOM_ROLE_LIMIT = 5
+const API_BASE_URL_STORAGE_KEY = 'api_base_url'
 
 let booted = false
 
-/** 初始化云开发（失败只记录，不阻断页面） */
-function initCloud(): void {
+/** 解析 API base：Storage 覆盖优先（联调/切域名），否则用配置 */
+function resolveApiBaseUrl(): string {
   try {
-    if (!wx.cloud) return
-    const started = Date.now()
-    wx.cloud.init({ env: CLOUD_ENV })
-    logger.info('App', 'CloudInitDone', { duration: Date.now() - started })
+    const override = wx.getStorageSync(API_BASE_URL_STORAGE_KEY)
+    if (typeof override === 'string' && override) return override
   } catch (e) {
-    logger.error('App', 'initCloud error', e, {})
+    logger.error('App', 'read api_base_url error', e, {})
+  }
+  return API_BASE_URL
+}
+
+/** 初始化 HTTP 客户端（失败只记录，不阻断页面） */
+function initHttp(): void {
+  try {
+    const started = Date.now()
+    configureHttpClient({ baseUrl: resolveApiBaseUrl(), appId: APP_ID, session: authSession })
+    logger.info('App', 'HttpInitDone', { duration: Date.now() - started })
+  } catch (e) {
+    logger.error('App', 'initHttp error', e, {})
   }
 }
 
@@ -72,11 +86,9 @@ async function initRecordingAuth(): Promise<void> {
 
 /** 拉取并缓存自定义角色数量上限 */
 async function loadRoleLimit(authData: any): Promise<void> {
-  const DEFAULT_CUSTOM_ROLE_LIMIT = 5
   try {
-    const result = await wx.cloud.callFunction({ name: 'getConfig', data: { key: 'custom_role_limit' } })
-    const configRes = result.result || {}
-    const limit = configRes.code === 0 && Number(configRes.config) > 0 ? Number(configRes.config) : DEFAULT_CUSTOM_ROLE_LIMIT
+    const res: any = await apiRequest('/config?key=custom_role_limit')
+    const limit = res && res.code === 0 && Number(res.config) > 0 ? Number(res.config) : DEFAULT_CUSTOM_ROLE_LIMIT
     authData.custom_role_limit = limit
     wx.setStorageSync('auth_data', authData)
     logger.info('App', 'roleLimit cached', { limit })
@@ -87,30 +99,29 @@ async function loadRoleLimit(authData: any): Promise<void> {
   }
 }
 
-/** 拉取登录态并初始化会员权益 */
+/** 登录并初始化会员权益 */
 async function initUserAndAuth(): Promise<void> {
   const started = Date.now()
   logger.info('App', 'GetAuthStart', { timestamp: started })
   try {
-    const authResult = await wx.cloud.callFunction({ name: 'getAuth', data: {} })
-    const authData = authResult.result || {}
-    logger.info('App', 'GetAuthDone', { duration: Date.now() - started, code: authData.code })
-    if (authData.code !== 0) {
-      logger.error('App', 'getAuth failed', new Error(authData.msg || 'getAuth failed'), { msg: authData.msg })
-      return
-    }
-    if (!authData.openid) {
+    const token = await authSession.ensureLogin()
+    const openid = wx.getStorageSync('openid')
+    const stored = wx.getStorageSync('auth_data')
+    const authData = stored && typeof stored === 'object' ? stored : {}
+    logger.info('App', 'GetAuthDone', { duration: Date.now() - started, code: 0 })
+    if (!openid) {
       logger.error('App', 'getAuth openid missing', new Error('getAuth openid missing'), {})
       return
     }
-    wx.setStorageSync('openid', authData.openid)
-    setAuthToken(authData.token)
+    setAuthToken(token)
+    authData.openid = authData.openid || openid
+    authData.token = authData.token || token
     wx.setStorageSync('auth_data', authData)
     wx.setStorageSync('userData', authData)
     await loadRoleLimit(authData)
     state.entitlement?.init(authData)
-    state.controller?.setCredentials(authData.openid, authData.token)
-    logger.info('App', 'getAuth suc', { msg: authData.msg })
+    state.controller?.setCredentials(openid, token)
+    logger.info('App', 'getAuth suc', { msg: 'http login ok' })
     notifyAuthReady()
   } catch (e) {
     logger.error('App', 'initUserAndAuth error', e, {})
@@ -128,14 +139,21 @@ function notifyAuthReady(): void {
   })
 }
 
-/** 恢复到前台时恢复云端会话 */
+/** 恢复到前台时刷新登录态与权益凭据 */
 export async function refreshSessionIfNeeded(): Promise<void> {
+  const started = Date.now()
   try {
-    const entitlement = state.entitlement
-    if (!entitlement || !entitlement.getState()) return
     const openid = wx.getStorageSync('openid')
     if (!openid) return
-    await recoverCloudSession()
+    const token = await authSession.refresh()
+    if (!token) return
+    const authData = wx.getStorageSync('auth_data')
+    if (authData) {
+      state.entitlement?.init(authData)
+      wx.setStorageSync('userData', authData)
+    }
+    state.controller?.setCredentials(openid, token)
+    logger.info('App', 'SessionRefreshed', { duration: Date.now() - started })
   } catch (e) {
     logger.error('App', 'refreshSessionIfNeeded error', e, {})
   }
@@ -144,8 +162,7 @@ export async function refreshSessionIfNeeded(): Promise<void> {
 /** 查询会员状态 */
 export async function checkMembership(openid: string): Promise<any> {
   try {
-    const result = await wx.cloud.callFunction({ name: 'checkMembership', data: { openid } })
-    const r = result.result || {}
+    const r: any = await apiRequest('/users/me')
     return {
       membership_type: r.membership_type || 0,
       remaining_quota: r.remaining_quota || 0,
@@ -220,7 +237,7 @@ export function boot(): void {
   const started = Date.now()
   initRealtimeLog(APP_LOG_TAG)
   logger.info('App', 'BootStart', { timestamp: started })
-  initCloud()
+  initHttp()
   state.entitlement = new EntitlementService()
   initStorage()
   const controllerStarted = Date.now()

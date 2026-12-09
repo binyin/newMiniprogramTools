@@ -158,7 +158,7 @@ describe('启动日志 - 源码审计', () => {
 
     const requiredLogs = [
       "logger.info('App', 'BootStart'",
-      "logger.info('App', 'CloudInitDone'",
+      "logger.info('App', 'HttpInitDone'",
       "logger.info('App', 'GetAuthStart'",
       "logger.info('App', 'GetAuthDone'",
       "logger.info('App', 'ControllerCreated'",

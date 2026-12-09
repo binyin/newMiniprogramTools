@@ -11,7 +11,7 @@ exports.getEntitlement = getEntitlement;
  * 分包启动编排：替代独立小程序的 App()。
  *
  * 职责
- *   - boot()：幂等启动（云初始化、默认存储、控制器、录音授权、登录）
+ *   - boot()：幂等启动（HTTP 客户端、默认存储、控制器、录音授权、登录）
  *   - handleLaunchQuery(options)：保存分享 query，供暖启动消费
  *   - handleShow(options)：回到前台时保存 query 并恢复会话
  *   - onAuthReady(cb)：登录就绪回调
@@ -22,21 +22,34 @@ exports.getEntitlement = getEntitlement;
 const logger_1 = require("../utils/logger");
 const makestory_controller_1 = require("../services/makestory.controller");
 const entitlement_service_1 = require("../services/entitlement.service");
-const cloud_recovery_1 = require("../utils/cloud-recovery");
+const http_client_1 = require("../services/http-client");
+const auth_1 = require("./auth");
 const config_1 = require("./config");
 const state_1 = require("./state");
+const DEFAULT_CUSTOM_ROLE_LIMIT = 5;
+const API_BASE_URL_STORAGE_KEY = 'api_base_url';
 let booted = false;
-/** 初始化云开发（失败只记录，不阻断页面） */
-function initCloud() {
+/** 解析 API base：Storage 覆盖优先（联调/切域名），否则用配置 */
+function resolveApiBaseUrl() {
     try {
-        if (!wx.cloud)
-            return;
-        const started = Date.now();
-        wx.cloud.init({ env: config_1.CLOUD_ENV });
-        logger_1.logger.info('App', 'CloudInitDone', { duration: Date.now() - started });
+        const override = wx.getStorageSync(API_BASE_URL_STORAGE_KEY);
+        if (typeof override === 'string' && override)
+            return override;
     }
     catch (e) {
-        logger_1.logger.error('App', 'initCloud error', e, {});
+        logger_1.logger.error('App', 'read api_base_url error', e, {});
+    }
+    return config_1.API_BASE_URL;
+}
+/** 初始化 HTTP 客户端（失败只记录，不阻断页面） */
+function initHttp() {
+    try {
+        const started = Date.now();
+        (0, http_client_1.configureHttpClient)({ baseUrl: resolveApiBaseUrl(), appId: config_1.APP_ID, session: auth_1.authSession });
+        logger_1.logger.info('App', 'HttpInitDone', { duration: Date.now() - started });
+    }
+    catch (e) {
+        logger_1.logger.error('App', 'initHttp error', e, {});
     }
 }
 /** 写入本地默认配置 */
@@ -81,11 +94,9 @@ async function initRecordingAuth() {
 }
 /** 拉取并缓存自定义角色数量上限 */
 async function loadRoleLimit(authData) {
-    const DEFAULT_CUSTOM_ROLE_LIMIT = 5;
     try {
-        const result = await wx.cloud.callFunction({ name: 'getConfig', data: { key: 'custom_role_limit' } });
-        const configRes = result.result || {};
-        const limit = configRes.code === 0 && Number(configRes.config) > 0 ? Number(configRes.config) : DEFAULT_CUSTOM_ROLE_LIMIT;
+        const res = await (0, http_client_1.apiRequest)('/config?key=custom_role_limit');
+        const limit = res && res.code === 0 && Number(res.config) > 0 ? Number(res.config) : DEFAULT_CUSTOM_ROLE_LIMIT;
         authData.custom_role_limit = limit;
         wx.setStorageSync('auth_data', authData);
         logger_1.logger.info('App', 'roleLimit cached', { limit });
@@ -96,30 +107,29 @@ async function loadRoleLimit(authData) {
         logger_1.logger.warn('App', 'getConfig roleLimit failed, fallback to default', { error: e.message });
     }
 }
-/** 拉取登录态并初始化会员权益 */
+/** 登录并初始化会员权益 */
 async function initUserAndAuth() {
     const started = Date.now();
     logger_1.logger.info('App', 'GetAuthStart', { timestamp: started });
     try {
-        const authResult = await wx.cloud.callFunction({ name: 'getAuth', data: {} });
-        const authData = authResult.result || {};
-        logger_1.logger.info('App', 'GetAuthDone', { duration: Date.now() - started, code: authData.code });
-        if (authData.code !== 0) {
-            logger_1.logger.error('App', 'getAuth failed', new Error(authData.msg || 'getAuth failed'), { msg: authData.msg });
-            return;
-        }
-        if (!authData.openid) {
+        const token = await auth_1.authSession.ensureLogin();
+        const openid = wx.getStorageSync('openid');
+        const stored = wx.getStorageSync('auth_data');
+        const authData = stored && typeof stored === 'object' ? stored : {};
+        logger_1.logger.info('App', 'GetAuthDone', { duration: Date.now() - started, code: 0 });
+        if (!openid) {
             logger_1.logger.error('App', 'getAuth openid missing', new Error('getAuth openid missing'), {});
             return;
         }
-        wx.setStorageSync('openid', authData.openid);
-        (0, state_1.setAuthToken)(authData.token);
+        (0, state_1.setAuthToken)(token);
+        authData.openid = authData.openid || openid;
+        authData.token = authData.token || token;
         wx.setStorageSync('auth_data', authData);
         wx.setStorageSync('userData', authData);
         await loadRoleLimit(authData);
         state_1.state.entitlement?.init(authData);
-        state_1.state.controller?.setCredentials(authData.openid, authData.token);
-        logger_1.logger.info('App', 'getAuth suc', { msg: authData.msg });
+        state_1.state.controller?.setCredentials(openid, token);
+        logger_1.logger.info('App', 'getAuth suc', { msg: 'http login ok' });
         notifyAuthReady();
     }
     catch (e) {
@@ -137,16 +147,23 @@ function notifyAuthReady() {
         }
     });
 }
-/** 恢复到前台时恢复云端会话 */
+/** 恢复到前台时刷新登录态与权益凭据 */
 async function refreshSessionIfNeeded() {
+    const started = Date.now();
     try {
-        const entitlement = state_1.state.entitlement;
-        if (!entitlement || !entitlement.getState())
-            return;
         const openid = wx.getStorageSync('openid');
         if (!openid)
             return;
-        await (0, cloud_recovery_1.recoverCloudSession)();
+        const token = await auth_1.authSession.refresh();
+        if (!token)
+            return;
+        const authData = wx.getStorageSync('auth_data');
+        if (authData) {
+            state_1.state.entitlement?.init(authData);
+            wx.setStorageSync('userData', authData);
+        }
+        state_1.state.controller?.setCredentials(openid, token);
+        logger_1.logger.info('App', 'SessionRefreshed', { duration: Date.now() - started });
     }
     catch (e) {
         logger_1.logger.error('App', 'refreshSessionIfNeeded error', e, {});
@@ -155,8 +172,7 @@ async function refreshSessionIfNeeded() {
 /** 查询会员状态 */
 async function checkMembership(openid) {
     try {
-        const result = await wx.cloud.callFunction({ name: 'checkMembership', data: { openid } });
-        const r = result.result || {};
+        const r = await (0, http_client_1.apiRequest)('/users/me');
         return {
             membership_type: r.membership_type || 0,
             remaining_quota: r.remaining_quota || 0,
@@ -236,7 +252,7 @@ function boot() {
     const started = Date.now();
     (0, logger_1.initRealtimeLog)(config_1.APP_LOG_TAG);
     logger_1.logger.info('App', 'BootStart', { timestamp: started });
-    initCloud();
+    initHttp();
     state_1.state.entitlement = new entitlement_service_1.EntitlementService();
     initStorage();
     const controllerStarted = Date.now();
