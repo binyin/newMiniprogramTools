@@ -1,8 +1,8 @@
 /**
- * LLMStreamService = 单活跃 LLM 流式会话，SSE/腾讯云AI
+ * LLMStreamService = 单活跃 LLM 流式会话，SSE
  *
  * 职责:
- *   1. 管理单个活跃 LLM 流式请求 (SSE chunked / 腾讯云AI SDK)
+ *   1. 管理单个活跃 LLM 流式请求 (SSE chunked)
  *   2. 解析 SSE 事件，提取 token，段落边界时触发 onParagraph
  *   3. 支持中止流式请求 (abort)
  *   4. 记录 TTFT (首 token 时间) 等性能指标
@@ -31,7 +31,7 @@ export interface LLMStreamCallbacks {
 export interface LLMConfig {
   baseUrl: string
   model: string
-  provider: 'deepseek' | 'siliconflow' | 'tencent'
+  provider: 'deepseek' | 'siliconflow'
   systemPrompt?: string
   maxTokens?: number
   temperature?: number
@@ -86,11 +86,6 @@ class LLMSteamSession {
       { role: 'system', content: systemPrompt },
       { role: 'user', content: `你是一个儿童故事专家，请根据以下user-tip直接生成一个儿童睡前故事。1.禁用特殊符号(*-~【】). 2.类似'嗯嗯'、'听不清'、'哦哦'、'啦啦' 等碎语，返回[IGNORE]. user-tip：${prompt}` }
     ]
-
-    if (this.config.provider === 'tencent') {
-      await this.tencentStreamChat(messages)
-      return
-    }
 
     let apiKey = getCachedApiKey(this.config.provider)
     if (!apiKey) {
@@ -201,44 +196,6 @@ class LLMSteamSession {
         })
       }
     })
-  }
-
-  private async tencentStreamChat(messages: any[]): Promise<void> {
-    const startTime = Date.now()
-    this.requestStartTime = startTime
-    logger.info('LLMStream', 'TencentStreamChat', { model: this.config.model, messages })
-
-    try {
-      const wxAny = wx as any
-      const model = wxAny.cloud.extend.AI.createModel("hunyuan-v3")
-      const res = await model.streamText({
-        data: { model: this.config.model, messages }
-      })
-
-      for await (const event of res.eventStream as any) {
-        if (this.aborted) break
-        if (event.data === "[DONE]") break
-
-        try {
-          const data = JSON.parse(event.data)
-          const text = data?.choices?.[0]?.delta?.content
-          if (text) this.handleToken(text)
-        } catch (e) {
-          logger.warn('LLMStream', 'Tencent parse failed', e, { data: event.data?.substring(0, 50) })
-        }
-      }
-
-      this.flushRemaining()
-    } catch (err: any) {
-      if (this.aborted) return
-      const errMsg = err.errMsg || err.message || 'unknown'
-      logger.error('LLMStream', 'Tencent request failed', new Error(errMsg), {
-        elapsed: Date.now() - startTime,
-        provider: 'tencent',
-        model: this.config.model
-      })
-      this.callbacks.onError?.(Messages.system.streamFailed)
-    }
   }
 
   private handleChunk(data: ArrayBuffer): void {

@@ -3,6 +3,7 @@ import { state } from '../../runtime/state.js'
 import { Messages } from '../../utils/messages'
 import { ToastHandler } from '../../services/toast-handler'
 import { handleRateLimit } from '../../utils/rate-limit-handler'
+import { apiRequest } from '../../services/http-client'
 
 export const TOUCH_CONSTANTS = {
   LONG_PRESS_DURATION_MS: 320,
@@ -711,55 +712,53 @@ export class IndexLogic {
     }
   }
 
-  static onRedeemCode(page: any): void {
+  static async onRedeemCode(page: any): Promise<void> {
     const code = page.data.redeemCode
+    const toast = new ToastHandler(page)
     if (!code || code.length !== 12) {
-      const toast = new ToastHandler(page)
       toast.showProgress(Messages.redeem.inputHint)
       return
     }
-    wx.cloud.callFunction({
-      name: 'redeemCode',
-      data: { code },
-      success: (res: any) => {
-        const toast = new ToastHandler(page)
-        if (handleRateLimit(res.result)) return
-        if (res.result?.code === 0) {
-          wx.showToast({ title: Messages.redeem.success, icon: 'success' })
-          const expireTime = res.result.expireTime
-          page.setData({
-            isVip: true,
-            expireTime: expireTime,
-            redeemCode: '',
-            membershipText: `会员(有效期至${expireTime})`
-          })
-          const users = wx.getStorageSync('users') || {}
-          users.expire_time = new Date(expireTime).getTime()
-          wx.setStorageSync('users', users)
 
-          const authData = wx.getStorageSync('auth_data') || {}
-          authData.membership = {
-            ...authData.membership,
-            membership_type: 1,
-            expire_date: expireTime
-          }
-          wx.setStorageSync('auth_data', authData)
-          state.entitlement?.setMembership({
-            membershipType: 1,
-            level: res.result?.active_membership_level || 'standard',
-            expireDate: (res.result?.expire_date || res.result?.max_expire_date || res.result?.standard_expire_date || '').split('T')[0] || null,
-            standardExpireDate: res.result?.standard_expire_date || null,
-            maxExpireDate: res.result?.max_expire_date || null
-          })
-        } else {
-          toast.showError(res.result?.error || Messages.redeem.failed)
-        }
-      },
-      fail: () => {
-        const toast = new ToastHandler(page)
-        toast.showError(Messages.redeem.networkError)
+    try {
+      const res: any = await apiRequest('/redeem', { method: 'POST', data: { code } })
+      if (handleRateLimit(res)) return
+      if (res?.code !== 0) {
+        toast.showError(res?.error || Messages.redeem.failed)
+        return
       }
-    })
+
+      wx.showToast({ title: Messages.redeem.success, icon: 'success' })
+      const expireDate = String(res.expire_date || '').split('T')[0]
+      page.setData({
+        isVip: true,
+        expireTime: expireDate,
+        redeemCode: '',
+        membershipText: `会员(有效期至${expireDate})`
+      })
+      const users = wx.getStorageSync('users') || {}
+      users.expire_time = Date.parse(res.expire_date)
+      wx.setStorageSync('users', users)
+
+      const authData = wx.getStorageSync('auth_data') || {}
+      authData.membership = {
+        ...authData.membership,
+        membership_type: 1,
+        expire_date: expireDate
+      }
+      wx.setStorageSync('auth_data', authData)
+
+      state.entitlement?.setMembership({
+        membershipType: 1,
+        level: 'standard',
+        expireDate,
+        standardExpireDate: null,
+        maxExpireDate: null
+      })
+    } catch (e) {
+      logger.error('Index', 'onRedeemCode failed', e, { code })
+      toast.showError(Messages.redeem.networkError)
+    }
   }
 
   static onAutoPlayNext(page: any): void {

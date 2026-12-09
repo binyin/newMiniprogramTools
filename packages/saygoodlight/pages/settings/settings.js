@@ -6,6 +6,7 @@ const { validateRoleName, truncateRoleNameForDisplay } = require('../../services
 const { toDateOnly } = require('../../services/date.util.js')
 const { state } = require('../../runtime/state.js')
 const bootstrap = require('../../runtime/bootstrap.js')
+const { apiRequest } = require('../../services/http-client.js')
 
 const VOICE_CLONE_TEXT = '在一无所知中，梦里的一天结束了。一个新的轮回便会开始，让我们走进故事世界。'
 
@@ -108,19 +109,12 @@ Page({
 
   async _refreshMembershipFromCloud() {
     const openid = wx.getStorageSync('openid')
-    const authData = wx.getStorageSync('auth_data')
-    const token = authData?.token
-    if (!openid || !token) return
+    if (!openid) return
 
     try {
-      const result = await wx.cloud.callFunction({
-        name: 'checkMembership',
-        data: { openid, token }
-      })
-      const res = result.result || {}
-      const expireDateRaw = res.expire_date || res.standard_expire_date || res.max_expire_date || null
-      const expireDate = toDateOnly(expireDateRaw)
-      if (res.code === 0) {
+      const res = await apiRequest('/users/me')
+      if (res && res.code === 0) {
+        const expireDate = toDateOnly(res.expire_date)
         const entitlement = bootstrap.getEntitlement()
         entitlement && entitlement.setMembership({
           membershipType: res.membership_type || 0,
@@ -326,27 +320,18 @@ const code = this.data.redeemCode.trim()
       const maskedCode = code.substring(0, 3) + '****'
 
     try {
-      const openid = wx.getStorageSync('openid')
-      const authData = wx.getStorageSync('auth_data') || {}
-      const token = authData.token
-      const result = await wx.cloud.callFunction({
-        name: 'redeemCode',
-        data: { code, openid, token }
-      })
-
-      const res = result.result || {}
+      const res = (await apiRequest('/redeem', { method: 'POST', data: { code } })) || {}
       if (res.code === 429) {
         wx.showToast({ title: `操作太频繁，请${res.retry_after || 30}秒后再试`, icon: 'none', duration: 3000 })
         this.setData({ redeemLoading: false })
         return
       }
       if (res.code === 0) {
-        const expireDateRaw = res.expire_date || res.standard_expire_date || res.max_expire_date || null
-        const expireDate = toDateOnly(expireDateRaw)
+        const expireDate = toDateOnly(res.expire_date)
         this.setData({
           redeemMessage: Messages.redeem.success,
           membershipType: 1,
-          membershipLevel: res.active_membership_level || 'standard',
+          membershipLevel: 'standard',
           expireDate,
           showFadeOut: true,
           redeemCode: ''
@@ -356,23 +341,18 @@ const code = this.data.redeemCode.trim()
         authData.membership = {
           ...authData.membership,
           membership_type: 1,
-          expire_date: expireDate,
-          active_membership_level: res.active_membership_level,
-          standard_expire_date: res.standard_expire_date,
-          max_expire_date: res.max_expire_date
+          expire_date: expireDate
         }
         wx.setStorageSync('auth_data', authData)
 
         const entitlement = bootstrap.getEntitlement()
         entitlement && entitlement.setMembership({
           membershipType: 1,
-          level: res.active_membership_level || 'standard',
-          standardExpireDate: res.standard_expire_date || null,
-          maxExpireDate: res.max_expire_date || null,
+          level: 'standard',
           expireDate
         })
 
-        logger.logUserAction('redeem_submit', { preState: AppState.Idle, postState: AppState.Idle, code: maskedCode, result: 'success', level: res.active_membership_level, expireDate })
+        logger.logUserAction('redeem_submit', { preState: AppState.Idle, postState: AppState.Idle, code: maskedCode, result: 'success', level: 'standard', expireDate })
       } else {
         logger.logUserAction('redeem_submit', { preState: AppState.Idle, postState: AppState.Idle, code: maskedCode, result: 'failed', reason: res.error })
         this.setData({ redeemMessage: res.error || Messages.redeem.failed })
@@ -662,7 +642,7 @@ const code = this.data.redeemCode.trim()
     }
   },
 
-  // 文件读取为二进制（避免 base64 +33% 开销，wx.cloud.callFunction 二进制传输）
+  // 文件读取为二进制（避免 base64 额外开销）
   _fileToBuffer(filePath) {
     const startTs = Date.now()
     return new Promise((resolve, reject) => {

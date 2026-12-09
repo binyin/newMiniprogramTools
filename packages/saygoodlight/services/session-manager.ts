@@ -87,7 +87,7 @@ export class StorySessionManager {
       })
     ])
 
-    if (this.llmConfig && this.llmConfig.provider !== 'tencent') {
+    if (this.llmConfig) {
       await preloadApiKey(this.llmConfig.provider).catch((e) => {
         logger.error('SessionManager', 'ApiKey preload failed', { error: e?.message })
       })

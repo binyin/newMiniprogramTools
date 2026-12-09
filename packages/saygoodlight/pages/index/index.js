@@ -10,6 +10,7 @@ const { startAuthSuccessFlash } = require('./auth-success.js')
 const { resolveVoiceConfig } = require('../../services/session-manager.js')
 const { state } = require('../../runtime/state.js')
 const bootstrap = require('../../runtime/bootstrap.js')
+const { apiRequest } = require('../../services/http-client.js')
 
 Page({
   data: IndexLogic.getPageData(),
@@ -167,7 +168,6 @@ Page({
       this._claimShareReward({
         shareId: share.shareId,
         fromOpenid: share.fromOpenid,
-        toOpenid: openid,
         prompt: share.prompt || '',
         voiceUri: voiceUri || '',
         voiceId: share.voiceId || ''
@@ -220,19 +220,18 @@ Page({
     }
   },
 
-  async _claimShareReward({ shareId, fromOpenid, toOpenid, prompt, voiceUri, voiceId }) {
+  async _claimShareReward({ shareId, fromOpenid, prompt, voiceUri, voiceId }) {
     try {
-      const result = await wx.cloud.callFunction({
-        name: 'share-reward',
-        data: { action: 'claim', shareId, fromOpenid, toOpenid, prompt, voiceUri, voiceId }
+      const res = await apiRequest('/shares/claim', {
+        method: 'POST',
+        data: { shareId, fromOpenid, prompt, voiceUri, voiceId }
       })
-      const res = result.result || {}
-      if (res.code === 0) {
+      if (res && res.code === 0) {
         logger.info('Page', 'ShareRewardClaimed', { fromAdded: res.fromAdded, toAdded: res.toAdded, isNewReceiver: res.isNewReceiver })
-      } else if (res.code === -2) {
+      } else if (res && res.code === -4) {
         logger.info('Page', 'ShareRewardAlreadyClaimed', { shareId })
       } else {
-        logger.warn('Page', 'ShareRewardClaimFailed', { code: res.code, error: res.error })
+        logger.warn('Page', 'ShareRewardClaimFailed', { code: res && res.code, error: res && res.error })
       }
     } catch (e) {
       logger.warn('Page', 'ShareRewardClaimFailed', { code: -1, error: e.message })

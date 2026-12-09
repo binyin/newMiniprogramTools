@@ -6,6 +6,7 @@ const state_js_1 = require("../../runtime/state.js");
 const messages_1 = require("../../utils/messages");
 const toast_handler_1 = require("../../services/toast-handler");
 const rate_limit_handler_1 = require("../../utils/rate-limit-handler");
+const http_client_1 = require("../../services/http-client");
 exports.TOUCH_CONSTANTS = {
     LONG_PRESS_DURATION_MS: 320,
     SHORT_PRESS_MAX_MS: 400,
@@ -611,56 +612,51 @@ class IndexLogic {
             toast.showError(messages_1.Messages.story.noAudio);
         }
     }
-    static onRedeemCode(page) {
+    static async onRedeemCode(page) {
         const code = page.data.redeemCode;
+        const toast = new toast_handler_1.ToastHandler(page);
         if (!code || code.length !== 12) {
-            const toast = new toast_handler_1.ToastHandler(page);
             toast.showProgress(messages_1.Messages.redeem.inputHint);
             return;
         }
-        wx.cloud.callFunction({
-            name: 'redeemCode',
-            data: { code },
-            success: (res) => {
-                const toast = new toast_handler_1.ToastHandler(page);
-                if ((0, rate_limit_handler_1.handleRateLimit)(res.result))
-                    return;
-                if (res.result?.code === 0) {
-                    wx.showToast({ title: messages_1.Messages.redeem.success, icon: 'success' });
-                    const expireTime = res.result.expireTime;
-                    page.setData({
-                        isVip: true,
-                        expireTime: expireTime,
-                        redeemCode: '',
-                        membershipText: `会员(有效期至${expireTime})`
-                    });
-                    const users = wx.getStorageSync('users') || {};
-                    users.expire_time = new Date(expireTime).getTime();
-                    wx.setStorageSync('users', users);
-                    const authData = wx.getStorageSync('auth_data') || {};
-                    authData.membership = {
-                        ...authData.membership,
-                        membership_type: 1,
-                        expire_date: expireTime
-                    };
-                    wx.setStorageSync('auth_data', authData);
-                    state_js_1.state.entitlement?.setMembership({
-                        membershipType: 1,
-                        level: res.result?.active_membership_level || 'standard',
-                        expireDate: (res.result?.expire_date || res.result?.max_expire_date || res.result?.standard_expire_date || '').split('T')[0] || null,
-                        standardExpireDate: res.result?.standard_expire_date || null,
-                        maxExpireDate: res.result?.max_expire_date || null
-                    });
-                }
-                else {
-                    toast.showError(res.result?.error || messages_1.Messages.redeem.failed);
-                }
-            },
-            fail: () => {
-                const toast = new toast_handler_1.ToastHandler(page);
-                toast.showError(messages_1.Messages.redeem.networkError);
+        try {
+            const res = await (0, http_client_1.apiRequest)('/redeem', { method: 'POST', data: { code } });
+            if ((0, rate_limit_handler_1.handleRateLimit)(res))
+                return;
+            if (res?.code !== 0) {
+                toast.showError(res?.error || messages_1.Messages.redeem.failed);
+                return;
             }
-        });
+            wx.showToast({ title: messages_1.Messages.redeem.success, icon: 'success' });
+            const expireDate = String(res.expire_date || '').split('T')[0];
+            page.setData({
+                isVip: true,
+                expireTime: expireDate,
+                redeemCode: '',
+                membershipText: `会员(有效期至${expireDate})`
+            });
+            const users = wx.getStorageSync('users') || {};
+            users.expire_time = Date.parse(res.expire_date);
+            wx.setStorageSync('users', users);
+            const authData = wx.getStorageSync('auth_data') || {};
+            authData.membership = {
+                ...authData.membership,
+                membership_type: 1,
+                expire_date: expireDate
+            };
+            wx.setStorageSync('auth_data', authData);
+            state_js_1.state.entitlement?.setMembership({
+                membershipType: 1,
+                level: 'standard',
+                expireDate,
+                standardExpireDate: null,
+                maxExpireDate: null
+            });
+        }
+        catch (e) {
+            logger_1.logger.error('Index', 'onRedeemCode failed', e, { code });
+            toast.showError(messages_1.Messages.redeem.networkError);
+        }
     }
     static onAutoPlayNext(page) {
         const history = IndexLogic.loadHistory();

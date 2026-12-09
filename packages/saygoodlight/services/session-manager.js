@@ -82,7 +82,7 @@ class StorySessionManager {
                 logger_js_1.logger.error('SessionManager', 'LLM config preload failed', e);
             })
         ]);
-        if (this.llmConfig && this.llmConfig.provider !== 'tencent') {
+        if (this.llmConfig) {
             await (0, api_key_1.preloadApiKey)(this.llmConfig.provider).catch((e) => {
                 logger_js_1.logger.error('SessionManager', 'ApiKey preload failed', { error: e?.message });
             });

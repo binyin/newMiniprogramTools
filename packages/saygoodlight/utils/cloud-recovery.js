@@ -4,7 +4,7 @@ exports.callWithRecovery = callWithRecovery;
 /**
  * 通用 API 调用入口（Task 16 / R184）
  *
- * 已去云化：不再有 wx.cloud.init / callFunction / 云函数名映射。
+ * 已去云化：不再有云开发初始化 / 云函数调用 / 云函数名映射。
  * 会话过期（401）自动刷新并重放一次的行为由 http-client 统一实现。
  */
 const http_client_js_1 = require("../services/http-client.js");
