@@ -39,6 +39,8 @@ const EnvSchema = z.object({
   BAIDU_ASR_SECRET_KEY: z.string().min(1),
 
   WECHAT_API_BASE: z.string().url().default('https://api.weixin.qq.com'),
+  /** saygoodlight 小程序 appSecret，仅供种子脚本加密写入 mini_apps，不下发客户端。 */
+  WECHAT_APP_SECRET: z.string().min(1, 'WECHAT_APP_SECRET 不能为空'),
 });
 
 export type Env = z.infer<typeof EnvSchema>;
@@ -52,6 +54,7 @@ export const SENSITIVE_KEYS = new Set([
   'SILICON_FLOW_API_KEY',
   'BAIDU_ASR_API_KEY',
   'BAIDU_ASR_SECRET_KEY',
+  'WECHAT_APP_SECRET',
 ]);
 
 export function maskValue(key: string, value: string): string {

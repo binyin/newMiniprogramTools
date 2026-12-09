@@ -8,6 +8,7 @@ import { LoggerModuleRoot } from './common/logger/logger.module.js';
 import { RateLimitModule } from './common/rate-limit/rate-limit.module.js';
 import { RedisModule } from './common/redis/redis.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
+import { SystemConfigModule } from './modules/config/config.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 
 /**
@@ -29,6 +30,7 @@ import { HealthModule } from './modules/health/health.module.js';
     CryptoModule,
     HealthModule,
     AuthModule,
+    SystemConfigModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: AuthGuard }],
 })

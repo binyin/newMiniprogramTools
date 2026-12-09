@@ -54,6 +54,11 @@ export class AppConfig {
     return this.config.get('WECHAT_API_BASE', { infer: true });
   }
 
+  /** saygoodlight 小程序 appSecret（仅服务端使用，不写日志、不下发）。 */
+  get wechatAppSecret(): string {
+    return this.config.get('WECHAT_APP_SECRET', { infer: true });
+  }
+
   get thirdPartyKeys(): {
     deepseek: string;
     siliconflow: string;

@@ -20,6 +20,7 @@ const VALID_ENV = {
   BAIDU_ASR_API_KEY: 'baidu-api-key',
   BAIDU_ASR_SECRET_KEY: 'baidu-secret-key',
   WECHAT_API_BASE: 'https://api.weixin.qq.com',
+  WECHAT_APP_SECRET: 'test-wechat-app-secret',
 };
 
 /**
