@@ -62,5 +62,4 @@ scripts/            # 架构检查脚本
 
 ## 已安装工具
 
-1. `tcb` - CloudBase CLI (3.0.4), 注意看帮助(./tool-tcb-help.md)，命令格式和老版不同。
 2. `cli` - 微信开发者工具别名

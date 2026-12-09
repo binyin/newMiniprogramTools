@@ -33,14 +33,7 @@ release 发布分支
 - 日志分析指南 ./log-analysis.md
 - 数据库操作指南 ./docs/tcb-db-operations.md
 
-## 云函数部署铁律
-- **单个更新云函数时只更新代码**：用 `tcb fn code update <name> --dir <path>`，**绝对不能用** `tcb fn deploy`。
-- `tcb fn code update` 如果目标函数在 `cloudbaserc.json` 中有 `envVariables`，会**覆盖**服务器端全部环境变量。因此部署前必须确认不会冲掉已有的密钥配置。
-- tcb fn log <function-name> --limit 3 **查看云函数<function-name>的最近3条日志**
-- 不确定时，先用 `tcb fn config list <name>` 查看当前环境变量再操作。
-- **新云函数首次部署**：必须用 `echo "y" | tcb fn deploy <name>` 创建，再用 `tcb fn code update` 增量更新。
 
 ## 已安装工具
 
-1. `tcb` - CloudBase CLI (3.0.4), 注意看帮助(./tool-tcb-help.md)，命令格式和老版不同。
-2. `cli` - 微信开发者工具别名
+1. `cli` - 微信开发者工具别名
