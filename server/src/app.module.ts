@@ -10,6 +10,8 @@ import { RedisModule } from './common/redis/redis.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { SystemConfigModule } from './modules/config/config.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { QuotaModule } from './modules/quota/quota.module.js';
+import { UsersModule } from './modules/users/users.module.js';
 
 /**
  * 应用根模块。
@@ -31,6 +33,8 @@ import { HealthModule } from './modules/health/health.module.js';
     HealthModule,
     AuthModule,
     SystemConfigModule,
+    UsersModule,
+    QuotaModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: AuthGuard }],
 })
