@@ -482,51 +482,92 @@ API_PORT=3011 bash scripts/deploy.sh
 
 ## 4. 日常升级（发布新版本）
 
-```bash
-cd /opt/mytool/server
+### 4.1 标准流程：合并到 `main` 即自动发布
 
-# 1) 备份旧镜像，供回滚
-docker tag mytool-server:latest mytool-server:backup-$(date +%Y%m%d%H%M)
+改动落在 `server/**`（或发布脚本、工作流本身）并合并到 `main` 后，GitHub Actions 自动完成：
 
-# 2) 备份数据库（强烈建议）
-./scripts/backup-db.sh
+1. **CI**（`.github/workflows/ci.yml`）：类型检查、Lint、单元测试、编译、镜像构建，任一失败即停；
+2. **发布**（`.github/workflows/deploy.yml`）：CI 全绿后 SSH 到服务器，执行仓库里的 `scripts/cd-release.sh`。
 
-# 3) 拉新代码
-git fetch --all && git checkout master && git pull --ff-only
+服务器脚本按固定顺序执行，任一步失败都会**自动回滚到上一版镜像**：
 
-# 4) 构建新镜像
-docker compose build --build-arg NPM_REGISTRY=https://registry.npmmirror.com
-
-# 5) 先迁移（新镜像里带着新迁移脚本）
-docker compose run --rm --no-deps api node dist/scripts/migration.js run
-
-# 6) 重建并等健康
-docker compose up -d --wait
-docker compose ps
+```
+加锁（同一时间只允许一个发布）
+→ 前置检查（.env / Docker / 端口）
+→ 同步代码（git fetch + reset 到目标提交）
+→ 确认 MySQL/Redis → 备份数据库
+→ 保存回滚镜像 → 构建新镜像 → 数据库迁移 → 种子
+→ 启动 api 并等健康 → 接口验收 → 写发布标记 .release
 ```
 
-顺序不能颠倒：**先备份 → 再构建 → 再迁移 → 最后重启**。
-迁移失败就不要启动新容器，按 §5 回滚；数据库迁移只回退一步，且要确认业务影响后再执行：
+- 全程日志：GitHub Actions 页面 + 服务器 `/var/log/mytool-cd.log`。
+- 发布期间不要在服务器上改代码或执行 `docker compose`；脚本检测到服务器仓库有未提交的**跟踪文件**会拒绝发布（确认可丢弃时传 `FORCE_RESET=1`）。
+- 回滚镜像保留 5 个（`mytool-server:rollback-<时间戳>`），由脚本自动清理旧标签。
+
+### 4.2 一次性配置（新服务器 / 换仓库时做一次）
+
+**前提**：服务器已按 STEP 1~10 完成首次安装，`/opt/mytool/server/.env` 已存在且权限 600，SSH 用户能免密执行 `docker`。
+
+在 GitHub 仓库 `Settings → Secrets and variables → Actions` 配置：
+
+| 类型 | 名称 | 说明 |
+| --- | --- | --- |
+| Secret | `DEPLOY_SSH_HOST` | 服务器 IP 或域名 |
+| Secret | `DEPLOY_SSH_USER` | SSH 用户；留空按 `root` |
+| Secret | `DEPLOY_SSH_PORT` | SSH 端口；留空按 `22` |
+| Secret | `DEPLOY_SSH_KEY` | 部署私钥全文（`-----BEGIN ...`），对应公钥写入服务器 `~/.ssh/authorized_keys` |
+| Secret | `DEPLOY_SSH_KNOWN_HOSTS` | 可选。服务器主机公钥（`ssh-keyscan -p <端口> <主机>` 的输出）；不填则每次发布实时扫描 |
+| Variable | `DEPLOY_PATH` | 服务器仓库目录；留空按 `/opt/mytool` |
+| Variable | `NPM_REGISTRY` | 构建期 npm 源；留空按 `https://registry.npmmirror.com` |
+
+建议在 `Settings → Environments` 创建 `production` 并配置审批人：发布会停在等待审批，批准后才碰服务器。
+
+私钥生成（在开发机执行，公钥追加到服务器）：
 
 ```bash
-docker compose run --rm --no-deps api node dist/scripts/migration.js revert
+ssh-keygen -t ed25519 -C "github-actions-mytool" -f ~/.ssh/mytool-ci -N ""
+ssh-copy-id -i ~/.ssh/mytool-ci.pub root@<服务器IP>
+# 把 ~/.ssh/mytool-ci 的内容整段粘贴到 DEPLOY_SSH_KEY
 ```
+
+### 4.3 手工发布（Actions 不可用时的兜底）
+
+```bash
+ssh root@<服务器IP>
+cd /opt/mytool
+bash scripts/cd-release.sh                          # 发布 origin/main 最新提交
+TARGET_SHA=<40位提交SHA> bash scripts/cd-release.sh  # 发布指定提交
+```
+
+脚本头部注释列出了全部开关（`SKIP_BACKUP=1`、`SKIP_SEED=1`、`FORCE_RESET=1` 等），与流水线使用同一套逻辑。
+
+### 4.4 回滚
+
+自动：发布失败时脚本自己回滚，服务保持旧版本，Actions 显示失败原因。
+
+手工（发布成功但业务异常）：见 §5。
 
 ---
 
 ## 5. 回滚
 
-代码问题（镜像回滚）：
+代码问题（手工回退镜像）：
 
 ```bash
-docker images | grep mytool-server          # 找到 backup- 开头的 tag
-docker tag mytool-server:backup-202612091030 mytool-server:latest
+cd /opt/mytool/server
+docker images | grep 'mytool-server.*rollback-'          # 脚本保存的回滚镜像
+docker tag mytool-server:rollback-20261210-103000 mytool-server:latest
 docker compose up -d --wait
 docker compose ps
 ```
 
 数据问题（迁移写坏数据）：先按 §6.2 恢复备份，再按上面回退镜像。
 **恢复会覆盖当前数据，执行前确认备份时间点。**
+数据库迁移只回退一步，且要确认业务影响后再执行：
+
+```bash
+docker compose run --rm --no-deps api node dist/scripts/migration.js revert
+```
 
 ---
 
@@ -640,6 +681,11 @@ docker compose up -d --wait     # 重建 api 使新环境变量生效
 | 上传音色 413 | 反代配置 | `client_max_body_size 12m;` 后 `nginx -t && systemctl reload nginx` |
 | 限流把所有人当一个 IP | `grep TRUST_PROXY .env` | 挂反代必须 `true`，改完 `docker compose up -d api` |
 | 磁盘满 | `df -h`、`docker system df` | `docker image prune`（**不要加 `-a`**，会删掉回滚用的备份 tag）；旧备份按 `RETENTION_DAYS` 清理 |
+| Actions 发布失败 | Actions 日志 + 服务器 `tail -n 100 /var/log/mytool-cd.log` | 按失败步骤处理；脚本已自动回滚，确认服务健康后重跑 |
+| 发布报「另一个发布进程正在运行」 | `ps aux \| grep cd-release` | 等前一次结束；确认僵死后 `kill`，锁随进程释放 |
+| 发布报「服务器仓库存在未提交的本地修改」 | `cd /opt/mytool && git status` | 先备份改动；确认可丢弃后 `FORCE_RESET=1` 重跑 |
+| Actions 报缺少 Secret | 仓库 Settings → Secrets and variables → Actions | 按 §4.2 补齐后重跑 workflow |
+| 发布后仍是旧代码 | `cat /opt/mytool/.release`、`git -C /opt/mytool log -1 --oneline` | 确认发布提交与预期一致；检查 Actions 是否部署了 `main` 最新 SHA |
 
 日志是单行 JSON，常用字段：`where`/`what`（位置与动作）、`context`（请求上下文）、`result`（状态码与耗时）、`error`（堆栈与驱动错误码）、`traceId`（按它查单次请求）、`appId`（接入方）。
 轮转已在 compose 配置（api 10MB×5、mysql/redis 10MB×3），无需额外 logrotate。
@@ -663,6 +709,9 @@ docker compose logs --since 1h api | grep '"level":"error"'
 - [ ] STEP 10 验收四条全过，STEP 12 HTTPS 健康检查通过
 - [ ] 每日备份已生效并**实际恢复演练过一次**
 - [ ] `.env` 与 `/opt/backup` 已在第二处安全保存
+- [ ] 发布用的 SSH 私钥只存在于 GitHub Secrets，未提交到仓库
+- [ ] `production` Environment 已配置审批人（需要人工确认才发布）
+- [ ] 发布权限最小化：`DEPLOY_SSH_USER` 只允许执行 docker 与 git，不用个人日常账号
 
 ---
 
@@ -670,6 +719,9 @@ docker compose logs --since 1h api | grep '"level":"error"'
 
 - 服务端总览与接口清单：`server/README.md`
 - 接口测试用例：`server/docs/interface-test-cases.md`
+- CI 工作流：`.github/workflows/ci.yml`（类型检查 / Lint / 单测 / 编译 / 镜像构建）
+- 发布工作流：`.github/workflows/deploy.yml`（SSH 发布 + 自动回滚）
+- 服务器发布脚本：`scripts/cd-release.sh`（流水线与手工发布共用）
 - 业务侧部署说明（ICP 备案、上线阶段、客户端转译、验收标准）：`packages/saygoodlight/docs/self-hosted-backend.md`
 - 迁移设计与偏差记录：`docs/superpowers/specs/`
 - 日志规范：`packages/saygoodlight/log-std.md`

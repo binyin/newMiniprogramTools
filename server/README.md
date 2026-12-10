@@ -279,6 +279,10 @@ npm run start:dev
 备份脚本为 `server/scripts/backup-db.sh`。
 仓库根目录还提供一键部署脚本 `scripts/deploy.sh`（环境检查 → 生成配置 → 构建 → 迁移 → 种子 → 验收），幂等可重跑。
 
+日常发布已接入 GitHub Actions：合并到 `main` 后自动跑 CI（`.github/workflows/ci.yml`），
+再通过 `.github/workflows/deploy.yml` 调用 `scripts/cd-release.sh` 完成「备份 → 构建 → 迁移 → 重启 → 验收 → 失败回滚」。
+配置方式见部署手册 §4。
+
 ## 10. 相关文档
 
 - 服务端接口测试用例：`server/docs/interface-test-cases.md`

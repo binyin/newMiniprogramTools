@@ -1,0 +1,140 @@
+name: Deploy Server
+
+# 发布策略：
+#   - 合并到 main 且改动落在 server/**（或发布脚本/工作流本身）时自动发布；
+#   - 也可以在 Actions 页面手工触发，指定任意提交用于回滚/补发；
+#   - 发布前复用 CI 工作流，CI 不全绿不会碰服务器。
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'server/**'
+      - 'scripts/cd-release.sh'
+      - '.github/workflows/ci.yml'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: '要部署的提交 SHA（40 位）；留空则发布触发分支的最新提交'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+# 同一时间只允许一个发布；不取消正在进行的发布，避免服务器停在半途
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    name: 质量门禁
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: 发布到生产服务器
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # 建议在仓库 Settings → Environments 里创建 production 并配置审批人
+    environment: production
+    env:
+      DEPLOY_SSH_HOST: ${{ secrets.DEPLOY_SSH_HOST }}
+      DEPLOY_SSH_USER: ${{ secrets.DEPLOY_SSH_USER }}
+      DEPLOY_SSH_PORT: ${{ secrets.DEPLOY_SSH_PORT }}
+      DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+      DEPLOY_SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_SSH_KNOWN_HOSTS }}
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+      NPM_REGISTRY: ${{ vars.NPM_REGISTRY }}
+      TARGET_SHA: ${{ inputs.ref || github.sha }}
+    steps:
+      - name: 检出代码（发布脚本）
+        uses: actions/checkout@v7
+
+      - name: 校验发布参数
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          missing=()
+          [[ -n "${DEPLOY_SSH_HOST}" ]] || missing+=("DEPLOY_SSH_HOST")
+          [[ -n "${DEPLOY_SSH_KEY}" ]] || missing+=("DEPLOY_SSH_KEY")
+          if (( ${#missing[@]} > 0 )); then
+            echo "::error title=缺少仓库 Secret::${missing[*]}（Settings → Secrets and variables → Actions）"
+            exit 1
+          fi
+
+          TARGET_SHA="${TARGET_SHA:-${GITHUB_SHA}}"
+          if [[ ! "${TARGET_SHA}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error title=提交 SHA 非法::${TARGET_SHA}（需要 40 位小写十六进制）"
+            exit 1
+          fi
+
+          DEPLOY_PATH="${DEPLOY_PATH:-/opt/mytool}"
+          if [[ ! "${DEPLOY_PATH}" =~ ^/[A-Za-z0-9._/-]+$ ]]; then
+            echo "::error title=部署路径非法::${DEPLOY_PATH}"
+            exit 1
+          fi
+
+          NPM_REGISTRY="${NPM_REGISTRY:-https://registry.npmmirror.com}"
+          if [[ ! "${NPM_REGISTRY}" =~ ^https?://[A-Za-z0-9._/:@-]+$ ]]; then
+            echo "::error title=npm 源非法::${NPM_REGISTRY}"
+            exit 1
+          fi
+
+          {
+            echo "SSH_USER=${DEPLOY_SSH_USER:-root}"
+            echo "SSH_PORT=${DEPLOY_SSH_PORT:-22}"
+            echo "RESOLVED_PATH=${DEPLOY_PATH}"
+            echo "RESOLVED_REGISTRY=${NPM_REGISTRY}"
+            echo "RESOLVED_SHA=${TARGET_SHA}"
+          } >> "${GITHUB_ENV}"
+
+      - name: 准备 SSH
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "${DEPLOY_SSH_KEY}" | tr -d '\r' > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+
+          if [[ -n "${DEPLOY_SSH_KNOWN_HOSTS:-}" ]]; then
+            printf '%s\n' "${DEPLOY_SSH_KNOWN_HOSTS}" | tr -d '\r' > ~/.ssh/known_hosts
+          else
+            ssh-keyscan -p "${SSH_PORT}" -H "${DEPLOY_SSH_HOST}" > ~/.ssh/known_hosts 2>/dev/null
+          fi
+          [[ -s ~/.ssh/known_hosts ]] || { echo "::error title=无法获取服务器主机指纹::ssh-keyscan ${DEPLOY_SSH_HOST}:${SSH_PORT}"; exit 1; }
+
+      - name: 执行服务器发布
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # 脚本通过 stdin 送到服务器执行：始终使用本次提交里的最新版本，
+          # 不依赖服务器上已存在的旧副本。
+          remote_cmd="DEPLOY_DIR='${RESOLVED_PATH}' TARGET_SHA='${RESOLVED_SHA}' DEPLOY_BRANCH='main' NPM_REGISTRY='${RESOLVED_REGISTRY}' bash -s"
+
+          ssh -i ~/.ssh/deploy_key -p "${SSH_PORT}" \
+            -o IdentitiesOnly=yes \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            -o ConnectTimeout=20 \
+            -o ServerAliveInterval=30 \
+            -o ServerAliveCountMax=20 \
+            "${SSH_USER}@${DEPLOY_SSH_HOST}" "${remote_cmd}" < scripts/cd-release.sh
+
+      - name: 写入发布摘要
+        if: success()
+        shell: bash
+        run: |
+          {
+            echo "### 生产发布完成"
+            echo ""
+            echo "- 提交：\`${RESOLVED_SHA}\`"
+            echo "- 服务器：\`${DEPLOY_SSH_HOST}\`（\`${RESOLVED_PATH}\`）"
+            echo "- npm 源：\`${RESOLVED_REGISTRY}\`"
+            echo "- 日志：服务器 \`/var/log/mytool-cd.log\`"
+          } >> "${GITHUB_STEP_SUMMARY}"

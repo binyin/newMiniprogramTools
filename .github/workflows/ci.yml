@@ -1,0 +1,84 @@
+name: CI
+
+# 触发方式：
+#   1) PR / 推送时做质量门禁；
+#   2) 被 deploy.yml 以 workflow_call 复用，发布前必须全绿。
+# 集成测试（test/integration）需要真实 MySQL/Redis，不在 CI 中运行；发布脚本会在服务器上做接口验收。
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    name: server · 类型检查 / Lint / 单测 / 编译
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v7
+
+      - name: 安装 Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22.22.3'
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      # 与 Dockerfile 保持一致：--ignore-scripts 绕开 msedge-tts 的 only-allow pnpm 预安装脚本
+      - name: 安装依赖
+        run: npm ci --legacy-peer-deps --ignore-scripts
+
+      - name: 类型检查
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: 单元测试
+        run: npm test
+
+      - name: 编译
+        run: npm run build
+
+  miniprogram:
+    name: 小程序 · 架构与分包体积
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v7
+
+      - name: 安装 Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22.22.3'
+
+      - name: 架构检查
+        run: node scripts/check-architecture.js
+
+      - name: 分包体积检查
+        run: node scripts/check-package-size.js
+
+  docker:
+    name: server · 镜像构建
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v7
+
+      # 在合并前验证 Dockerfile 可构建，避免发布时才在服务器上失败
+      - name: 构建镜像
+        run: docker build --build-arg NPM_REGISTRY=https://registry.npmjs.org -t mytool-server:ci server
