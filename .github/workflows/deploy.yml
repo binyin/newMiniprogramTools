@@ -108,6 +108,38 @@ jobs:
           fi
           [[ -s ~/.ssh/known_hosts ]] || { echo "::error title=无法获取服务器主机指纹::ssh-keyscan ${DEPLOY_SSH_HOST}:${SSH_PORT}"; exit 1; }
 
+      - name: 首次安装：落地 server/.env
+        shell: bash
+        env:
+          SERVER_ENV: ${{ secrets.SERVER_ENV }}
+        run: |
+          set -euo pipefail
+
+          if [[ -z "${SERVER_ENV:-}" ]]; then
+            echo "未配置 SERVER_ENV Secret，跳过首次落盘（发布脚本要求服务器已有 server/.env）"
+            exit 0
+          fi
+
+          ssh_base=(-i ~/.ssh/deploy_key -p "${SSH_PORT}"
+            -o IdentitiesOnly=yes
+            -o BatchMode=yes
+            -o StrictHostKeyChecking=yes
+            -o ConnectTimeout=20
+            -o ServerAliveInterval=30
+            -o ServerAliveCountMax=20
+            "${SSH_USER}@${DEPLOY_SSH_HOST}")
+
+          state="$(ssh "${ssh_base[@]}" "if [ -s '${RESOLVED_PATH}/server/.env' ]; then echo exists; else echo missing; fi")"
+          if [[ "${state}" == "exists" ]]; then
+            echo "服务器已存在非空 server/.env，跳过（绝不覆盖）"
+            exit 0
+          fi
+
+          # 通过 stdin 传输，内容不出现在命令行/日志；umask 077 保证权限 600
+          printf '%s\n' "${SERVER_ENV}" | ssh "${ssh_base[@]}" \
+            "umask 077; mkdir -p '${RESOLVED_PATH}/server' && cat > '${RESOLVED_PATH}/server/.env'"
+          echo "已写入 ${RESOLVED_PATH}/server/.env（600）"
+
       - name: 执行服务器发布
         shell: bash
         run: |

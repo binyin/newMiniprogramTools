@@ -487,7 +487,7 @@ API_PORT=3011 bash scripts/deploy.sh
 改动落在 `server/**`（或发布脚本、工作流本身）并合并到 `main` 后，GitHub Actions 自动完成：
 
 1. **CI**（`.github/workflows/ci.yml`）：类型检查、Lint、单元测试、编译、镜像构建，任一失败即停；
-2. **发布**（`.github/workflows/deploy.yml`）：CI 全绿后 SSH 到服务器，执行仓库里的 `scripts/cd-release.sh`。
+2. **发布**（`.github/workflows/deploy.yml`）：CI 全绿后 SSH 到服务器；若服务器缺 `server/.env` 且配置了 `SERVER_ENV` Secret，先落盘（已存在则跳过，绝不覆盖），再执行仓库里的 `scripts/cd-release.sh`。
 
 服务器脚本按固定顺序执行，任一步失败都会**自动回滚到上一版镜像**：
 
@@ -506,7 +506,10 @@ API_PORT=3011 bash scripts/deploy.sh
 
 ### 4.2 一次性配置（新服务器 / 换仓库时做一次）
 
-**前提**：服务器已按 STEP 1~10 完成首次安装，`/opt/mytool/server/.env` 已存在且权限 600，SSH 用户能免密执行 `docker`。
+**前提**：SSH 用户能免密执行 `docker`，服务器仓库目录已 clone（目录不存在时发布脚本会拒绝）。`server/.env` 有两种来源：
+
+- 已按 STEP 1~10 完成首次安装：文件必须存在且权限 600；
+- 全新服务器：配置 `SERVER_ENV` Secret（完整 `.env` 内容），首次发布会自动写入 600；文件已存在时**绝不覆盖**。
 
 在 GitHub 仓库 `Settings → Secrets and variables → Actions` 配置：
 
@@ -519,12 +522,15 @@ API_PORT=3011 bash scripts/deploy.sh
 | Secret | `DEPLOY_SSH_KNOWN_HOSTS` | 可选。服务器主机公钥（`ssh-keyscan -p <端口> <主机>` 的输出）；不填则每次发布实时扫描 |
 | Variable | `DEPLOY_PATH` | 服务器仓库目录；留空按 `/opt/mytool` |
 | Variable | `NPM_REGISTRY` | 构建期 npm 源；留空按 `https://registry.npmmirror.com` |
+| Secret | `SERVER_ENV` | 可选。首次安装自动写入服务器 `server/.env` 的完整内容（600）；文件已存在时**绝不覆盖**。设置：`gh secret set SERVER_ENV < server/.env` |
 
 命名兼容：
 - 已按 `ORACLE_HOST` / `ORACLE_USER` / `ORACLE_PORT` / `ORACLE_SSH_KEY` 命名的 Secrets 可直接使用，工作流优先取 `DEPLOY_SSH_*`，为空时回退到 `ORACLE_*`；
 - `DEPLOY_PATH` 放 Variable 或 Secret 都可以。
 
 如需人工审批，可在 `Settings → Environments` 创建 `production` 并配置审批人，再在工作流里启用 `environment`；不需要审批时无需任何 Environment。
+
+`SERVER_ENV` 会把完整运行时密钥加密保存到 GitHub（仓库公开不影响：Actions Secrets 只对拥有写权限的流程可见）。如果不想让 GitHub 长期持有全量密钥，首次落盘成功后执行 `gh secret delete SERVER_ENV`，之后以服务器文件为准；代价是换新服务器时要重新配置。
 
 私钥生成（在开发机执行，公钥追加到服务器）：
 
