@@ -592,6 +592,8 @@ cd /opt/mytool/server
 
 脚本行为：`mysqldump --single-transaction --routines --triggers` → gzip → 原子落盘 `/opt/backup/mytool/mytool-YYYY-MM-DD-HHMM.sql.gz` → `gzip -t` 校验，失败自动清理半成品并以非 0 退出（不锁表）。
 
+发布脚本以非 root 用户运行时，如果 `/opt/backup` 不可写，会自动改用 `<仓库目录>/backups`（可用 `BACKUP_DIR` 覆盖）；该目录已加入 `.gitignore`。
+
 可调参数（环境变量）：
 
 | 变量 | 默认 | 说明 |

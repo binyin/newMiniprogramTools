@@ -17,6 +17,7 @@
 #   NPM_REGISTRY   构建期 npm 源                          默认：https://registry.npmmirror.com
 #   HEALTH_TIMEOUT_SECONDS  健康检查超时（秒）             默认：180
 #   SKIP_BACKUP / SKIP_MIGRATION / SKIP_SEED / SKIP_VERIFY 置 1 跳过对应步骤
+#   BACKUP_DIR     数据库备份目录                          默认：/opt/backup/mytool（不可写回退 $DEPLOY_DIR/backups）
 #   FORCE_RESET=1  丢弃服务器仓库中的本地修改（默认拒绝发布）
 #   KEEP_ROLLBACK_TAGS  保留的回滚镜像个数                 默认：5
 #   LOCK_FILE / LOG_FILE  锁与日志位置（LOG_FILE=none 关闭文件日志）
@@ -52,6 +53,7 @@ SKIP_BACKUP="${SKIP_BACKUP:-0}"
 SKIP_MIGRATION="${SKIP_MIGRATION:-0}"
 SKIP_SEED="${SKIP_SEED:-0}"
 SKIP_VERIFY="${SKIP_VERIFY:-0}"
+BACKUP_DIR="${BACKUP_DIR:-}"
 FORCE_RESET="${FORCE_RESET:-0}"
 KEEP_ROLLBACK_TAGS="${KEEP_ROLLBACK_TAGS:-5}"
 LOCK_FILE="${LOCK_FILE:-/var/lock/mytool-cd.lock}"
@@ -217,9 +219,21 @@ backup_database() {
     return 0
   fi
   [[ -x "${SERVER_DIR}/scripts/backup-db.sh" ]] || die "缺少可执行的 ${SERVER_DIR}/scripts/backup-db.sh"
-  ( cd "${SERVER_DIR}" && ./scripts/backup-db.sh ) \
+
+  local dir="${BACKUP_DIR}"
+  if [[ -z "${dir}" ]]; then
+    if mkdir -p /opt/backup/mytool 2>/dev/null && [[ -w /opt/backup/mytool ]]; then
+      dir=/opt/backup/mytool
+    else
+      dir="${REPO_DIR}/backups"
+      warn "/opt/backup 不可写，备份改存 ${dir}（可用 BACKUP_DIR 覆盖）"
+    fi
+  fi
+  mkdir -p "${dir}" || die "无法创建备份目录 ${dir}"
+
+  ( cd "${SERVER_DIR}" && BACKUP_DIR="${dir}" ./scripts/backup-db.sh ) \
     || die "数据库备份失败，已停止发布（确认风险后可加 SKIP_BACKUP=1）"
-  ok "数据库备份完成"
+  ok "数据库备份完成：${dir}"
 }
 
 # ---------------------------------------------------------------------------

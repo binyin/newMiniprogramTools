@@ -11,3 +11,4 @@ openspec/
 packages/*/cloudfunctions/
 .secrets.env
 .release
+backups/
