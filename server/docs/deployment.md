@@ -520,7 +520,11 @@ API_PORT=3011 bash scripts/deploy.sh
 | Variable | `DEPLOY_PATH` | 服务器仓库目录；留空按 `/opt/mytool` |
 | Variable | `NPM_REGISTRY` | 构建期 npm 源；留空按 `https://registry.npmmirror.com` |
 
-建议在 `Settings → Environments` 创建 `production` 并配置审批人：发布会停在等待审批，批准后才碰服务器。
+命名兼容：
+- 已按 `ORACLE_HOST` / `ORACLE_USER` / `ORACLE_PORT` / `ORACLE_SSH_KEY` 命名的 Secrets 可直接使用，工作流优先取 `DEPLOY_SSH_*`，为空时回退到 `ORACLE_*`；
+- `DEPLOY_PATH` 放 Variable 或 Secret 都可以。
+
+如需人工审批，可在 `Settings → Environments` 创建 `production` 并配置审批人，再在工作流里启用 `environment`；不需要审批时无需任何 Environment。
 
 私钥生成（在开发机执行，公钥追加到服务器）：
 
@@ -710,7 +714,7 @@ docker compose logs --since 1h api | grep '"level":"error"'
 - [ ] 每日备份已生效并**实际恢复演练过一次**
 - [ ] `.env` 与 `/opt/backup` 已在第二处安全保存
 - [ ] 发布用的 SSH 私钥只存在于 GitHub Secrets，未提交到仓库
-- [ ] `production` Environment 已配置审批人（需要人工确认才发布）
+- [ ] （可选）需要人工审批时，`production` Environment 已配置审批人
 - [ ] 发布权限最小化：`DEPLOY_SSH_USER` 只允许执行 docker 与 git，不用个人日常账号
 
 ---

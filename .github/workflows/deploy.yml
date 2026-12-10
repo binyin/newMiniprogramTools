@@ -37,16 +37,16 @@ jobs:
     needs: ci
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    # 建议在仓库 Settings → Environments 里创建 production 并配置审批人
-    environment: production
     env:
-      DEPLOY_SSH_HOST: ${{ secrets.DEPLOY_SSH_HOST }}
-      DEPLOY_SSH_USER: ${{ secrets.DEPLOY_SSH_USER }}
-      DEPLOY_SSH_PORT: ${{ secrets.DEPLOY_SSH_PORT }}
-      DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+      # 优先 DEPLOY_*；兼容已按 ORACLE_* 命名的 Secrets
+      DEPLOY_SSH_HOST: ${{ secrets.DEPLOY_SSH_HOST || secrets.ORACLE_HOST }}
+      DEPLOY_SSH_USER: ${{ secrets.DEPLOY_SSH_USER || secrets.ORACLE_USER }}
+      DEPLOY_SSH_PORT: ${{ secrets.DEPLOY_SSH_PORT || secrets.ORACLE_PORT }}
+      DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY || secrets.ORACLE_SSH_KEY }}
       DEPLOY_SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_SSH_KNOWN_HOSTS }}
-      DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
-      NPM_REGISTRY: ${{ vars.NPM_REGISTRY }}
+      # DEPLOY_PATH 放 Variable 或 Secret 均可
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH || secrets.DEPLOY_PATH }}
+      NPM_REGISTRY: ${{ vars.NPM_REGISTRY || secrets.NPM_REGISTRY }}
       TARGET_SHA: ${{ inputs.ref || github.sha }}
     steps:
       - name: 检出代码（发布脚本）
@@ -61,7 +61,7 @@ jobs:
           [[ -n "${DEPLOY_SSH_HOST}" ]] || missing+=("DEPLOY_SSH_HOST")
           [[ -n "${DEPLOY_SSH_KEY}" ]] || missing+=("DEPLOY_SSH_KEY")
           if (( ${#missing[@]} > 0 )); then
-            echo "::error title=缺少仓库 Secret::${missing[*]}（Settings → Secrets and variables → Actions）"
+            echo "::error title=缺少仓库 Secret::${missing[*]}（Settings → Secrets and variables → Actions；也接受 ORACLE_HOST / ORACLE_USER / ORACLE_PORT / ORACLE_SSH_KEY）"
             exit 1
           fi
 
